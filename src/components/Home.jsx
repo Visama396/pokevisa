@@ -61,6 +61,14 @@ const GAMES = [
     descKey: "CloverPit-style slot machine — beat your debt to Team Rocket",
     color: "pink",
   },
+  {
+    href: "/champions",
+    img: null,
+    emoji: "🏆",
+    titleKey: "champ.title",
+    descKey: "champ.homeDesc",
+    color: "blue",
+  },
 ];
 
 const COLOR_MAP = {
@@ -74,6 +82,16 @@ const COLOR_MAP = {
 };
 
 const CHANGELOG = [
+  {
+    date: "2026-12-18",
+    title: "Pokémon Champions companion",
+    items: [
+      "New /champions section: Regulation M-A to M-D roster with localized names, abilities, items and Champions move descriptions",
+      "Mechanics & Status guide with Champions paralysis/sleep/freeze changes, core rules, full type chart and field/volatile conditions",
+      "1v1 comparison, 66 SP team builder with auto-suggested sets, and team-vs-team matchup matrix with counterplay suggestions",
+      "Data from the MIT-licensed PokéPC Dataset (Pokémon Champions game data)",
+    ],
+  },
   {
     date: "2026-08-25",
     title: "PokéSlots: drives, mints, seeds & scarves",

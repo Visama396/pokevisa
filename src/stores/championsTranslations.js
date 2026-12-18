@@ -1,0 +1,836 @@
+// UI and guide strings for the Pokémon Champions companion. Kept separate from
+// src/stores/translations.js so the feature's many labels and rules text stay
+// grouped together; translations.js spreads this object into the shared `ui`
+// table, so components still use the normal `t(key, language)` helper.
+
+const L = (en, es, fr, de, it, ja, ko, zhHans, zhHant) => ({
+  en, es, fr, de, it, ja, ko, "zh-hans": zhHans, "zh-hant": zhHant,
+});
+
+export const championsTranslations = {
+  "champ.title": L(
+    "Pokémon Champions", "Pokémon Champions", "Pokémon Champions", "Pokémon Champions", "Pokémon Champions",
+    "ポケモンチャンピオンズ", "포켓몬 챔피언스", "宝可梦 冠军", "寶可夢 冠軍"
+  ),
+  "champ.homeDesc": L(
+    "Roster, learnsets, mechanics, team builder and matchup lab for Pokémon Champions",
+    "Pokédex, movimientos, mecánicas, creador de equipos y análisis de enfrentamientos de Pokémon Champions",
+    "Pokédex, attaques, mécaniques, créateur d'équipe et analyse des matchs pour Pokémon Champions",
+    "Pokédex, Attacken, Mechaniken, Teambuilder und Matchup-Analyse für Pokémon Champions",
+    "Pokédex, mosse, meccaniche, team builder e analisi degli scontri per Pokémon Champions",
+    "ポケモンチャンピオンズの図鑑・わざ・仕様・チーム構築・相性分析",
+    "포켓몬 챔피언스 도감·기술·메커니즘·팀 빌더·상성 분석",
+    "宝可梦 冠军的图鉴、招式、机制、队伍构筑与对局分析",
+    "寶可夢 冠軍的圖鑑、招式、機制、隊伍構築與對局分析"
+  ),
+  "champ.subtitle": L(
+    "Roster, mechanics, team builder and battle-planning tools",
+    "Pokédex, mecánicas, creador de equipos y herramientas de estrategia",
+    "Pokédex, mécaniques, créateur d'équipe et outils de stratégie",
+    "Pokédex, Mechaniken, Teambuilder und Strategie-Tools",
+    "Pokédex, meccaniche, team builder e strumenti strategici",
+    "図鑑・仕様・チーム構築・対戦準備ツール",
+    "도감·메커니즘·팀 빌더·대전 준비 도구",
+    "图鉴、机制、队伍构筑与对战准备工具",
+    "圖鑑、機制、隊伍構築與對戰準備工具"
+  ),
+  "champ.tabRoster": L(
+    "Roster", "Pokédex", "Pokédex", "Pokédex", "Pokédex",
+    "図鑑", "도감", "图鉴", "圖鑑"
+  ),
+  "champ.tabMechanics": L(
+    "Mechanics & Status", "Mecánicas y estados", "Mécaniques et statuts", "Mechaniken & Status", "Meccaniche e stati",
+    "仕様と状態異常", "메커니즘과 상태이상", "机制与状态", "機制與狀態"
+  ),
+  "champ.tabCompare": L(
+    "1v1 Compare", "Comparar 1v1", "Comparer 1v1", "1-gegen-1-Vergleich", "Confronto 1v1",
+    "1対1比較", "1대1 비교", "1对1对比", "1對1對比"
+  ),
+  "champ.tabTeam": L(
+    "Team Builder", "Creador de equipos", "Créateur d'équipe", "Teambuilder", "Team Builder",
+    "チーム構築", "팀 빌더", "队伍构筑", "隊伍構築"
+  ),
+  "champ.tabTeamCompare": L(
+    "Team Compare", "Comparar equipos", "Comparer les équipes", "Teams vergleichen", "Confronta team",
+    "チーム比較", "팀 비교", "队伍对比", "隊伍對比"
+  ),
+  "champ.loading": L(
+    "Loading Champions data…", "Cargando datos de Champions…", "Chargement des données Champions…", "Champions-Daten werden geladen…", "Caricamento dati Champions…",
+    "チャンピオンズのデータを読み込み中…", "챔피언스 데이터 불러오는 중…", "正在加载冠军数据…", "正在載入冠軍資料…"
+  ),
+  "champ.loadError": L(
+    "Could not load Champions data.", "No se pudieron cargar los datos de Champions.", "Impossible de charger les données Champions.", "Champions-Daten konnten nicht geladen werden.", "Impossibile caricare i dati Champions.",
+    "チャンピオンズのデータを読み込めませんでした。", "챔피언스 데이터를 불러오지 못했습니다.", "无法加载冠军数据。", "無法載入冠軍資料。"
+  ),
+  "champ.footerSource": L(
+    "Data: PokéPC Dataset (MIT) — Champions descriptions and learnsets mirror the game data.",
+    "Datos: PokéPC Dataset (MIT): descripciones y movimientos de Champions según los datos del juego.",
+    "Données : PokéPC Dataset (MIT) — descriptions et attaques Champions issues des données du jeu.",
+    "Daten: PokéPC Dataset (MIT) — Champions-Beschreibungen und Attacken entsprechen den Spieldaten.",
+    "Dati: PokéPC Dataset (MIT) — descrizioni e mosse di Champions riflettono i dati di gioco.",
+    "データ：PokéPC Dataset（MIT）— チャンピオンズの説明とわざはゲームデータ準拠。",
+    "데이터: PokéPC Dataset (MIT) — 챔피언스 설명과 기술은 게임 데이터 기준.",
+    "数据：PokéPC Dataset（MIT）——冠军的说明与招式取自游戏数据。",
+    "資料：PokéPC Dataset（MIT）——冠軍的說明與招式取自遊戲資料。"
+  ),
+
+  // Roster + details
+  "champ.searchPlaceholder": L(
+    "Search name, move or ability…", "Buscar nombre, movimiento o habilidad…", "Rechercher nom, attaque ou talent…", "Name, Attacke oder Fähigkeit suchen…", "Cerca nome, mossa o abilità…",
+    "名前・わざ・特性を検索…", "이름·기술·특성 검색…", "搜索名称、招式或特性…", "搜尋名稱、招式或特性…"
+  ),
+  "champ.regulation": L(
+    "Regulation", "Reglamento", "Règlement", "Reglement", "Regolamento",
+    "レギュレーション", "규정", "规则", "規則"
+  ),
+  "champ.allCategories": L(
+    "All categories", "Todas las categorías", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie",
+    "すべての分類", "모든 분류", "全部分类", "全部分類"
+  ),
+  "champ.catBase": L(
+    "Standard", "Estándar", "Standard", "Standard", "Standard",
+    "通常", "일반", "通常", "通常"
+  ),
+  "champ.catMega": L(
+    "Mega", "Mega", "Méga", "Mega", "Mega",
+    "メガ", "메가", "超级", "超級"
+  ),
+  "champ.catRegional": L(
+    "Regional", "Regionales", "Régionaux", "Regional", "Regionali",
+    "リージョン", "리전폼", "地区形态", "地區形態"
+  ),
+  "champ.catForm": L(
+    "Other forms", "Otras formas", "Autres formes", "Andere Formen", "Altre forme",
+    "その他の姿", "기타 폼", "其他形态", "其他形態"
+  ),
+  "champ.sortDex": L(
+    "National №", "N.º Nacional", "N° National", "National-Nr.", "N. Nazionale",
+    "全国No.", "전국 번호", "全国编号", "全國編號"
+  ),
+  "champ.sortName": L(
+    "Name", "Nombre", "Nom", "Name", "Nome",
+    "名前", "이름", "名称", "名稱"
+  ),
+  "champ.sortBst": L(
+    "BST", "Total base", "Total de base", "Basis-Summe", "Totale base",
+    "種族値合計", "종족값 합계", "种族值总和", "種族值總和"
+  ),
+  "champ.sortSpeed": L(
+    "Speed", "Velocidad", "Vitesse", "Initiative", "Velocità",
+    "素早さ", "스피드", "速度", "速度"
+  ),
+  "champ.sortMoves": L(
+    "Move sort", "Ordenar movimientos", "Trier les attaques", "Attacken sortieren", "Ordina mosse",
+    "わざの並び替え", "기술 정렬", "招式排序", "招式排序"
+  ),
+  "champ.defaultOrder": L(
+    "Default", "Predeterminado", "Par défaut", "Standard", "Predefinito",
+    "既定", "기본", "默认", "預設"
+  ),
+  "champ.noResults": L(
+    "No Pokémon match your filters.", "Ningún Pokémon coincide con los filtros.", "Aucun Pokémon ne correspond à ces filtres.", "Kein Pokémon passt zu diesen Filtern.", "Nessun Pokémon corrisponde ai filtri.",
+    "条件に合うポケモンがいません。", "조건에 맞는 포켓몬이 없습니다.", "没有符合筛选条件的宝可梦。", "沒有符合篩選條件的寶可夢。"
+  ),
+  "champ.legalIn": L(
+    "Legal in", "Legal en", "Autorisé en", "Erlaubt in", "Legale in",
+    "使用可能", "사용 가능", "可用规则", "可用規則"
+  ),
+  "champ.close": L(
+    "Close", "Cerrar", "Fermer", "Schließen", "Chiudi",
+    "閉じる", "닫기", "关闭", "關閉"
+  ),
+  "champ.addToTeam": L(
+    "Add to team", "Añadir al equipo", "Ajouter à l'équipe", "Zum Team hinzufügen", "Aggiungi al team",
+    "チームに追加", "팀에 추가", "加入队伍", "加入隊伍"
+  ),
+  "champ.comparePokemon": L(
+    "Compare", "Comparar", "Comparer", "Vergleichen", "Confronta",
+    "比較", "비교", "对比", "對比"
+  ),
+  "champ.baseStats": L(
+    "Base Stats", "Estadísticas base", "Stats de base", "Basiswerte", "Statistiche base",
+    "種族値", "종족값", "种族值", "種族值"
+  ),
+  "champ.total": L(
+    "Total", "Total", "Total", "Gesamt", "Totale",
+    "合計", "합계", "合计", "合計"
+  ),
+  "champ.abilities": L(
+    "Abilities", "Habilidades", "Talents", "Fähigkeiten", "Abilità",
+    "特性", "특성", "特性", "特性"
+  ),
+  "champ.hiddenAbility": L(
+    "Hidden", "Oculta", "Caché", "Versteckt", "Nascosta",
+    "隠れ", "숨겨진", "隐藏", "隱藏"
+  ),
+  "champ.typeDefenses": L(
+    "Type Defenses", "Defensas de tipo", "Défenses de type", "Typverteidigung", "Difese di tipo",
+    "タイプ相性", "타입 상성", "属性防御", "屬性防禦"
+  ),
+  "champ.weaknesses": L(
+    "Weaknesses", "Debilidades", "Faiblesses", "Schwächen", "Debolezze",
+    "弱点", "약점", "弱点", "弱點"
+  ),
+  "champ.resistances": L(
+    "Resistances", "Resistencias", "Résistances", "Resistenzen", "Resistenze",
+    "耐性", "반감", "抗性", "抗性"
+  ),
+  "champ.immunities": L(
+    "Immunities", "Inmunidades", "Immunités", "Immunitäten", "Immunità",
+    "無効", "무효", "免疫", "免疫"
+  ),
+  "champ.learnset": L(
+    "Champions Learnset", "Movimientos en Champions", "Attaques dans Champions", "Attacken in Champions", "Mosse in Champions",
+    "チャンピオンズのわざ", "챔피언스 기술", "冠军可用招式", "冠軍可用招式"
+  ),
+  "champ.allMoves": L(
+    "All", "Todos", "Toutes", "Alle", "Tutte",
+    "すべて", "전체", "全部", "全部"
+  ),
+  "champ.physical": L(
+    "Physical", "Físico", "Physique", "Physisch", "Fisico",
+    "物理", "물리", "物理", "物理"
+  ),
+  "champ.special": L(
+    "Special", "Especial", "Spécial", "Speziell", "Speciale",
+    "特殊", "특수", "特殊", "特殊"
+  ),
+  "champ.status": L(
+    "Status", "Estado", "Statut", "Status", "Stato",
+    "変化", "변화", "变化", "變化"
+  ),
+  "champ.power": L(
+    "Power", "Potencia", "Puissance", "Stärke", "Potenza",
+    "威力", "위력", "威力", "威力"
+  ),
+  "champ.accuracy": L(
+    "Accuracy", "Precisión", "Précision", "Genauigkeit", "Precisione",
+    "命中", "명중", "命中", "命中"
+  ),
+  "champ.pp": L(
+    "PP", "PP", "PP", "AP", "PP",
+    "PP", "PP", "PP", "PP"
+  ),
+  "champ.priority": L(
+    "Priority", "Prioridad", "Priorité", "Priorität", "Priorità",
+    "優先度", "우선도", "优先度", "優先度"
+  ),
+  "champ.alwaysHits": L(
+    "Always hits", "Siempre acierta", "Touche toujours", "Trifft immer", "Colpisce sempre",
+    "必ず命中", "항상 명중", "必定命中", "必定命中"
+  ),
+  "champ.height": L(
+    "Height", "Altura", "Taille", "Größe", "Altezza",
+    "高さ", "키", "身高", "身高"
+  ),
+  "champ.weight": L(
+    "Weight", "Peso", "Poids", "Gewicht", "Peso",
+    "重さ", "무게", "体重", "體重"
+  ),
+  "champ.filterMoves": L(
+    "Filter moves…", "Filtrar movimientos…", "Filtrer les attaques…", "Attacken filtern…", "Filtra mosse…",
+    "わざを絞り込む…", "기술 필터…", "筛选招式…", "篩選招式…"
+  ),
+  "champ.noMoves": L(
+    "No moves match this filter.", "Ningún movimiento coincide con el filtro.", "Aucune attaque ne correspond à ce filtre.", "Keine Attacke passt zu diesem Filter.", "Nessuna mossa corrisponde al filtro.",
+    "条件に合うわざがありません。", "조건에 맞는 기술이 없습니다.", "没有符合筛选条件的招式。", "沒有符合篩選條件的招式。"
+  ),
+
+  // Mechanics & status guide
+  "champ.statusConditions": L(
+    "Status Conditions", "Estados alterados", "Statuts", "Statusveränderungen", "Stati",
+    "状態異常", "상태이상", "异常状态", "異常狀態"
+  ),
+  "champ.statusNote": L(
+    "Pokémon Champions changes the odds and durations of several status conditions.",
+    "Pokémon Champions cambia las probabilidades y duración de varios estados.",
+    "Pokémon Champions modifie les chances et la durée de plusieurs statuts.",
+    "Pokémon Champions ändert die Chancen und Dauer mehrerer Statusveränderungen.",
+    "Pokémon Champions cambia probabilità e durata di diversi stati.",
+    "ポケモンチャンピオンズでは、一部の状態異常の確率と継続ターンが変更されています。",
+    "포켓몬 챔피언스는 일부 상태이상의 확률과 지속 턴을 변경했습니다.",
+    "宝可梦 冠军调整了部分异常状态的概率与持续回合。",
+    "寶可夢 冠軍調整了部分異常狀態的機率與持續回合。"
+  ),
+  "champ.fieldConditions": L(
+    "Field & Volatile Conditions", "Condiciones de campo y volatiles", "Conditions de terrain et volatiles", "Feld- & volatile Zustände", "Condizioni di campo e volatili",
+    "フィールド・揮発性状態", "필드·휘발성 상태", "场地与临时状态", "場地與臨時狀態"
+  ),
+  "champ.searchConditions": L(
+    "Search conditions…", "Buscar condiciones…", "Rechercher des conditions…", "Zustände suchen…", "Cerca condizioni…",
+    "状態を検索…", "상태 검색…", "搜索状态…", "搜尋狀態…"
+  ),
+  "champ.coreRules": L(
+    "Core Rules", "Reglas básicas", "Règles de base", "Grundregeln", "Regole base",
+    "基本ルール", "기본 규칙", "核心规则", "核心規則"
+  ),
+  "champ.typeChart": L(
+    "Type Chart", "Tabla de tipos", "Table des types", "Typentabelle", "Tabella dei tipi",
+    "タイプ相性表", "타입 상성표", "属性相性表", "屬性相性表"
+  ),
+  "champ.attackType": L(
+    "Attacking", "Atacante", "Attaquant", "Angreifend", "Attaccante",
+    "攻撃側", "공격", "攻击方", "攻擊方"
+  ),
+  "champ.defenseType": L(
+    "Defending", "Defensor", "Défenseur", "Verteidigend", "Difensore",
+    "防御側", "방어", "防守方", "防守方"
+  ),
+  "champ.typeChartHint": L(
+    "Each cell shows the damage multiplier when the row type attacks the column type.",
+    "Cada celda muestra el multiplicador de daño cuando el tipo de la fila ataca al de la columna.",
+    "Chaque case indique le multiplicateur de dégâts lorsque le type de la ligne attaque celui de la colonne.",
+    "Jede Zelle zeigt den Schadensmultiplikator, wenn der Zeilentyp den Spaltentyp angreift.",
+    "Ogni cella mostra il moltiplicatore di danno quando il tipo di riga attacca quello di colonna.",
+    "行のタイプが列のタイプを攻撃したときのダメージ倍率です。",
+    "행 타입이 열 타입을 공격할 때의 데미지 배율입니다.",
+    "每格表示该行属性攻击该列属性时的伤害倍率。",
+    "每格表示該列屬性攻擊該行屬性時的傷害倍率。"
+  ),
+  "champ.typeChartAxes": L(
+    "Left column: attacker's move type. Top row: defender's type.",
+    "Columna izquierda: tipo del movimiento del atacante. Fila superior: tipo del defensor.",
+    "Colonne de gauche : type de l'attaque de l'attaquant. Ligne du haut : type du défenseur.",
+    "Linke Spalte: Typ der Attacke des Angreifers. Obere Zeile: Typ des Verteidigers.",
+    "Colonna di sinistra: tipo della mossa dell'attaccante. Riga superiore: tipo del difensore.",
+    "左の列：攻撃側のわざのタイプ。上の行：防御側のタイプ。",
+    "왼쪽 열: 공격 기술의 타입. 위쪽 행: 방어 타입.",
+    "左列：攻击方招式的属性。首行：防守方的属性。",
+    "左欄：攻擊方招式的屬性。首行：防守方的屬性。"
+  ),
+  "champ.status.burn.name": L(
+    "Burn", "Quemadura", "Brûlure", "Verbrennung", "Scottatura",
+    "やけど", "화상", "灼伤", "灼傷"
+  ),
+  "champ.status.burn.desc": L(
+    "Loses 1/16 of max HP at the end of each turn. Physical moves deal half damage. Fire types cannot be burned.",
+    "Pierde 1/16 del PS máximo al final de cada turno. Los movimientos físicos infligen la mitad de daño. Los tipo Fuego no pueden quemarse.",
+    "Perd 1/16 des PV max à la fin de chaque tour. Les attaques physiques infligent moitié moins de dégâts. Les types Feu ne peuvent pas être brûlés.",
+    "Verliert am Ende jedes Zuges 1/16 der maximalen KP. Physische Attacken verursachen halben Schaden. Feuer-Typen können nicht verbrennen.",
+    "Perde 1/16 dei PS massimi a fine turno. Le mosse fisiche infliggono metà danno. I tipi Fuoco non possono bruciarsi.",
+    "毎ターン終了時に最大HPの1/16を失う。物理わざのダメージは半分になる。ほのおタイプはやけどにならない。",
+    "매 턴 종료 시 최대 HP의 1/16을 잃는다. 물리 기술 피해가 절반이 된다. 불꽃 타입은 화상이 되지 않는다.",
+    "每回合结束时损失最大ＨＰ的1/16。物理招式伤害减半。火属性不会陷入灼伤。",
+    "每回合結束時損失最大ＨＰ的1/16。物理招式傷害減半。火屬性不會陷入灼傷。"
+  ),
+  "champ.status.paralysis.name": L(
+    "Paralysis", "Parálisis", "Paralysie", "Paralyse", "Paralisi",
+    "まひ", "마비", "麻痹", "麻痺"
+  ),
+  "champ.status.paralysis.desc": L(
+    "Speed is halved. 12.5% chance to be unable to move each turn (25% in main-series games). Electric types cannot be paralyzed.",
+    "La Velocidad se reduce a la mitad. 12,5 % de probabilidad de no poder moverse cada turno (25 % en la serie principal). Los tipo Eléctrico no pueden paralizarse.",
+    "La Vitesse est divisée par deux. 12,5 % de chance de ne pas pouvoir attaquer à chaque tour (25 % dans la série principale). Les types Électrik ne peuvent pas être paralysés.",
+    "Die Initiative wird halbiert. 12,5 % Chance, pro Zug nicht handeln zu können (25 % in der Hauptreihe). Elektro-Typen können nicht paralysiert werden.",
+    "La Velocità è dimezzata. 12,5% di probabilità di non potersi muovere ogni turno (25% nella serie principale). I tipi Elettro non possono essere paralizzati.",
+    "素早さが半分になる。毎ターン12.5%の確率で動けない（本編では25%）。でんきタイプはまひにならない。",
+    "스피드가 절반이 된다. 매 턴 12.5% 확률로 움직이지 못한다(본편은 25%). 전기 타입은 마비가 되지 않는다.",
+    "速度减半。每回合有12.5%概率无法行动（正作中为25%）。电属性不会陷入麻痹。",
+    "速度減半。每回合有12.5%機率無法行動（正作為25%）。電屬性不會陷入麻痺。"
+  ),
+  "champ.status.poison.name": L(
+    "Poison", "Envenenamiento", "Empoisonnement", "Vergiftung", "Avvelenamento",
+    "どく", "독", "中毒", "中毒"
+  ),
+  "champ.status.poison.desc": L(
+    "Loses 1/8 of max HP at the end of each turn. Poison and Steel types cannot normally be poisoned.",
+    "Pierde 1/8 del PS máximo al final de cada turno. Los tipos Veneno y Acero no suelen poder envenenarse.",
+    "Perd 1/8 des PV max à la fin de chaque tour. Les types Poison et Acier ne peuvent normalement pas être empoisonnés.",
+    "Verliert am Ende jedes Zuges 1/8 der maximalen KP. Gift- und Stahl-Typen können normalerweise nicht vergiftet werden.",
+    "Perde 1/8 dei PS massimi a fine turno. I tipi Veleno e Acciaio normalmente non possono avvelenarsi.",
+    "毎ターン終了時に最大HPの1/8を失う。どく・はがねタイプは通常どくにならない。",
+    "매 턴 종료 시 최대 HP의 1/8을 잃는다. 독·강철 타입은 보통 중독되지 않는다.",
+    "每回合结束时损失最大ＨＰ的1/8。毒与钢属性通常不会中毒。",
+    "每回合結束時損失最大ＨＰ的1/8。毒與鋼屬性通常不會中毒。"
+  ),
+  "champ.status.badlyPoisoned.name": L(
+    "Badly Poisoned", "Envenenamiento grave", "Empoisonnement grave", "Schwere Vergiftung", "Avvelenamento grave",
+    "もうどく", "맹독", "剧毒", "劇毒"
+  ),
+  "champ.status.badlyPoisoned.desc": L(
+    "Damage rises each turn: 1/16 of max HP, then 2/16, 3/16 and so on. Switching out resets it.",
+    "El daño aumenta cada turno: 1/16 del PS máximo, luego 2/16, 3/16, etc. Cambiar de Pokémon lo reinicia.",
+    "Les dégâts augmentent à chaque tour : 1/16 des PV max, puis 2/16, 3/16, etc. Le changement de Pokémon réinitialise le compteur.",
+    "Der Schaden steigt pro Zug: 1/16 der maximalen KP, dann 2/16, 3/16 usw. Ein Wechsel setzt ihn zurück.",
+    "Il danno aumenta ogni turno: 1/16 dei PS massimi, poi 2/16, 3/16 e così via. Il cambio azzera il conteggio.",
+    "毎ターン受けるダメージが1/16、2/16、3/16…と増える。交代すると1/16に戻る。",
+    "매 턴 피해가 최대 HP의 1/16, 2/16, 3/16…으로 증가한다. 교체하면 초기화된다.",
+    "每回合伤害递增：最大ＨＰ的1/16、2/16、3/16……换下后重置。",
+    "每回合傷害遞增：最大ＨＰ的1/16、2/16、3/16……換下後重置。"
+  ),
+  "champ.status.sleep.name": L(
+    "Sleep", "Sueño", "Sommeil", "Schlaf", "Sonno",
+    "ねむり", "잠", "睡眠", "睡眠"
+  ),
+  "champ.status.sleep.desc": L(
+    "Cannot move. In Pokémon Champions, 33.3% chance to wake on turn 2 and guaranteed on turn 3.",
+    "No puede moverse. En Pokémon Champions, 33,3 % de probabilidad de despertar en el turno 2 y despertar garantizado en el turno 3.",
+    "Ne peut pas agir. Dans Pokémon Champions, 33,3 % de chance de se réveiller au tour 2 et réveil garanti au tour 3.",
+    "Kann nicht handeln. In Pokémon Champions 33,3 % Chance aufzuwachen, im 3. Zug garantiert.",
+    "Non può muoversi. In Pokémon Champions, 33,3% di probabilità di svegliarsi al turno 2 e sveglia garantita al turno 3.",
+    "動けない。ポケモンチャンピオンズでは2ターン目に33.3%で目を覚まし、3ターン目には必ず目を覚ます。",
+    "움직이지 못한다. 포켓몬 챔피언스에서는 2턴째에 33.3% 확률로 깨어나고 3턴째에는 반드시 깨어난다.",
+    "无法行动。在宝可梦 冠军中，第2回合有33.3%概率醒来，第3回合必定醒来。",
+    "無法行動。在寶可夢 冠軍中，第2回合有33.3%機率醒來，第3回合必定醒來。"
+  ),
+  "champ.status.freeze.name": L(
+    "Freeze", "Congelación", "Gel", "Einfrieren", "Congelamento",
+    "こおり", "얼음", "冰冻", "冰凍"
+  ),
+  "champ.status.freeze.desc": L(
+    "Cannot move unless thawed by a move. In Pokémon Champions, 25% chance to thaw each turn and guaranteed on turn 3.",
+    "No puede moverse salvo que se descongele con un movimiento. En Pokémon Champions, 25 % de probabilidad de descongelarse cada turno y garantizado en el turno 3.",
+    "Ne peut pas agir sauf si une attaque le dégèle. Dans Pokémon Champions, 25 % de chance de dégeler chaque tour et dégel garanti au tour 3.",
+    "Kann nicht handeln, außer eine Attacke taut es auf. In Pokémon Champions 25 % Chance pro Zug aufzutauen, im 3. Zug garantiert.",
+    "Non può muoversi se non viene scongelato da una mossa. In Pokémon Champions, 25% di probabilità di scongelarsi ogni turno e scongelamento garantito al turno 3.",
+    "わざで溶かされない限り動けない。ポケモンチャンピオンズでは毎ターン25%で溶け、3ターン目には必ず溶ける。",
+    "기술로 해동되지 않으면 움직이지 못한다. 포켓몬 챔피언스에서는 매 턴 25% 확률로 해동되고 3턴째에는 반드시 해동된다.",
+    "除非被招式解冻，否则无法行动。在宝可梦 冠军中，每回合有25%概率解冻，第3回合必定解冻。",
+    "除非被招式解凍，否則無法行動。在寶可夢 冠軍中，每回合有25%機率解凍，第3回合必定解凍。"
+  ),
+  "champ.status.confusion.name": L(
+    "Confusion", "Confusión", "Confusion", "Verwirrung", "Confusione",
+    "こんらん", "혼란", "混乱", "混亂"
+  ),
+  "champ.status.confusion.desc": L(
+    "Lasts 1–4 turns. Each turn there is a 1/3 chance the Pokémon hurts itself instead of attacking.",
+    "Dura de 1 a 4 turnos. Cada turno hay 1/3 de probabilidad de que el Pokémon se golpee a sí mismo en vez de atacar.",
+    "Dure 1 à 4 tours. Chaque tour, 1/3 de chance que le Pokémon se blesse lui-même au lieu d'attaquer.",
+    "Dauert 1–4 Züge. Pro Zug besteht eine 1/3-Chance, dass das Pokémon sich selbst verletzt statt anzugreifen.",
+    "Dura 1–4 turni. Ogni turno c'è 1/3 di probabilità che il Pokémon colpisca se stesso invece di attaccare.",
+    "1〜4ターン続く。毎ターン1/3の確率で、攻撃の代わりに自分を攻撃する。",
+    "1~4턴 지속된다. 매 턴 1/3 확률로 공격 대신 자신을 때린다.",
+    "持续1～4回合。每回合有1/3概率攻击自己而不是出招。",
+    "持續1～4回合。每回合有1/3機率攻擊自己而不是出招。"
+  ),
+  "champ.status.flinch.name": L(
+    "Flinch", "Retroceso", "Peur", "Zurückschrecken", "Tentennamento",
+    "ひるみ", "풀죽음", "畏缩", "畏縮"
+  ),
+  "champ.status.flinch.desc": L(
+    "Cannot move for the rest of the turn. Only works if the target has not moved yet.",
+    "No puede moverse durante el resto del turno. Solo funciona si el objetivo aún no se ha movido.",
+    "Ne peut pas agir pour le reste du tour. Ne fonctionne que si la cible ne s'est pas encore déplacée.",
+    "Kann sich für den Rest des Zuges nicht bewegen. Funktioniert nur, wenn das Ziel noch nicht gehandelt hat.",
+    "Non può muoversi per il resto del turno. Funziona solo se il bersaglio non ha ancora agito.",
+    "そのターンの残り行動できなくなる。相手がまだ行動していない場合にのみ有効。",
+    "그 턴 남은 동안 움직이지 못한다. 대상이 아직 행동하지 않았을 때만 통한다.",
+    "本回合剩余时间无法行动。仅当目标尚未行动时有效。",
+    "本回合剩餘時間無法行動。僅當目標尚未行動時有效。"
+  ),
+  "champ.rule.sp.title": L(
+    "Stat Points (SP)", "Puntos de estadística (SP)", "Points de stat (SP)", "Statuspunkte (SP)", "Punti statistica (SP)",
+    "能力ポイント（SP）", "능력 포인트(SP)", "能力点数（SP）", "能力點數（SP）"
+  ),
+  "champ.rule.sp.desc": L(
+    "Level 50 with 31 IVs. Each Pokémon has 66 SP, max 32 per stat. HP = base + SP + 75; other stats = floor((base + SP + 20) × nature).",
+    "Nivel 50 con 31 IV. Cada Pokémon tiene 66 SP, máximo 32 por estadística. PS = base + SP + 75; resto = suelo((base + SP + 20) × naturaleza).",
+    "Niveau 50 avec 31 IV. Chaque Pokémon a 66 SP, max 32 par stat. PV = base + SP + 75 ; autres stats = plancher((base + SP + 20) × nature).",
+    "Level 50 mit 31 DV. Jedes Pokémon hat 66 SP, maximal 32 pro Wert. KP = Basis + SP + 75; andere Werte = floor((Basis + SP + 20) × Wesen).",
+    "Livello 50 con 31 IV. Ogni Pokémon ha 66 SP, massimo 32 per statistica. PS = base + SP + 75; altre stat = floor((base + SP + 20) × natura).",
+    "レベル50・個体値31。各ポケモンは合計66SP、1能力最大32SP。HP＝種族値＋SP＋75、他＝floor((種族値＋SP＋20)×性格補正)。",
+    "레벨 50·개체값 31. 포켓몬당 총 66SP, 능력치당 최대 32SP. HP=종족값+SP+75, 그 외=floor((종족값+SP+20)×성격).",
+    "50级、个体值31。每只宝可梦共有66SP，单项最多32SP。ＨＰ＝种族值＋SP＋75；其他＝floor((种族值＋SP＋20)×性格修正)。",
+    "50級、個體值31。每隻寶可夢共有66SP，單項最多32SP。ＨＰ＝種族值＋SP＋75；其他＝floor((種族值＋SP＋20)×性格修正)。"
+  ),
+  "champ.rule.nature.title": L(
+    "Natures", "Naturalezas", "Natures", "Wesen", "Nature",
+    "性格", "성격", "性格", "性格"
+  ),
+  "champ.rule.nature.desc": L(
+    "A nature raises one non-HP stat by 10% and lowers another by 10%. Neutral natures change nothing.",
+    "Una naturaleza aumenta una estadística (no PS) un 10 % y reduce otra un 10 %. Las neutrales no cambian nada.",
+    "Une nature augmente une stat (hors PV) de 10 % et en baisse une autre de 10 %. Les neutres ne changent rien.",
+    "Ein Wesen erhöht einen Wert (außer KP) um 10 % und senkt einen anderen um 10 %. Neutrale Wesen ändern nichts.",
+    "La natura aumenta una statistica (non PS) del 10% e ne riduce un'altra del 10%. Le neutrali non cambiano nulla.",
+    "性格はHP以外の1能力を10%上げ、別の1能力を10%下げる。無補正の性格は変化なし。",
+    "성격은 HP를 제외한 한 능력치를 10% 올리고 다른 능력치를 10% 내린다. 무보정 성격은 변화 없다.",
+    "性格使一项非ＨＰ能力提高10%，另一项降低10%。无修正性格不产生变化。",
+    "性格使一項非ＨＰ能力提高10%，另一項降低10%。無修正性格不產生變化。"
+  ),
+  "champ.rule.damage.title": L(
+    "Damage & STAB", "Daño y STAB", "Dégâts et STAB", "Schaden & STAB", "Danno e STAB",
+    "ダメージとタイプ一致", "데미지와 자속", "伤害与本系加成", "傷害與本系加成"
+  ),
+  "champ.rule.damage.desc": L(
+    "Moves matching a user's type get ×1.5 STAB. Type effectiveness multiplies damage (×2, ×4, ×0.5, ×0.25, ×0). Critical hits deal ×1.5.",
+    "Los movimientos del mismo tipo que el usuario reciben STAB ×1,5. La eficacia de tipo multiplica el daño (×2, ×4, ×0,5, ×0,25, ×0). Los golpes críticos infligen ×1,5.",
+    "Les attaques du même type que le lanceur bénéficient du STAB ×1,5. L'efficacité de type multiplie les dégâts (×2, ×4, ×0,5, ×0,25, ×0). Les coups critiques infligent ×1,5.",
+    "Attacken vom Typ des Anwenders erhalten ×1,5 STAB. Typeneffektivität multipliziert den Schaden (×2, ×4, ×0,5, ×0,25, ×0). Volltreffer verursachen ×1,5.",
+    "Le mosse dello stesso tipo dell'utilizzatore hanno STAB ×1,5. L'efficacia di tipo moltiplica il danno (×2, ×4, ×0,5, ×0,25, ×0). I colpi critici infliggono ×1,5.",
+    "使用者と同じタイプのわざは×1.5のタイプ一致補正。タイプ相性はダメージに倍率（×2・×4・×0.5・×0.25・×0）。急所は×1.5。",
+    "사용자와 같은 타입 기술은 위력 1.5배(자속). 타입 상성은 피해에 배율(×2·×4·×0.5·×0.25·×0). 급소는 1.5배.",
+    "与使用者属性相同的招式获得×1.5本系加成。属性相性会乘以伤害（×2、×4、×0.5、×0.25、×0）。击中要害为×1.5。",
+    "與使用者屬性相同的招式獲得×1.5本系加成。屬性相性會乘以傷害（×2、×4、×0.5、×0.25、×0）。擊中要害為×1.5。"
+  ),
+  "champ.rule.crit.title": L(
+    "Critical Hits", "Golpes críticos", "Coups critiques", "Volltreffer", "Colpi critici",
+    "急所", "급소", "击中要害", "擊中要害"
+  ),
+  "champ.rule.crit.desc": L(
+    "A normal move has a 1/24 chance (≈4.17%) of landing a critical hit for ×1.5 damage. High-crit-ratio moves and crit boosts raise it to 1/8 (12.5%), 1/2 (50%), then 100%.",
+    "Un movimiento normal tiene 1/24 de probabilidad (≈4,17 %) de asestar un golpe crítico, que inflige ×1,5 de daño. Los movimientos con alta probabilidad de crítico y las mejoras de crítico la elevan a 1/8 (12,5 %), 1/2 (50 %) y finalmente 100 %.",
+    "Une attaque normale a 1/24 de chances (≈ 4,17 %) d'infliger un coup critique, qui multiplie les dégâts par 1,5. Les attaques à fort taux de critique et les boosts de critique portent cette chance à 1/8 (12,5 %), 1/2 (50 %), puis 100 %.",
+    "Eine normale Attacke hat eine 1/24-Chance (≈ 4,17 %), einen Volltreffer (×1,5 Schaden) zu landen. Attacken mit erhöhter Volltrefferquote und Volltreffer-Boni steigern sie auf 1/8 (12,5 %), 1/2 (50 %) und schließlich 100 %.",
+    "Una mossa normale ha 1/24 di probabilità (≈ 4,17%) di infliggere un colpo critico, che moltiplica i danni per 1,5. Le mosse con alta probabilità di critico e i potenziamenti del critico la portano a 1/8 (12,5%), 1/2 (50%) e infine 100%.",
+    "通常のわざは1/24（約4.17%）の確率で急所に当たり、ダメージが×1.5になる。急所に当たりやすいわざや急所率アップで1/8（12.5%）、1/2（50%）、さらに100%まで上昇する。",
+    "일반 기술은 1/24(약 4.17%) 확률로 급소에 맞아 데미지가 ×1.5가 된다. 급소에 맞기 쉬운 기술이나 급소율 상승으로 1/8(12.5%), 1/2(50%), 최종적으로 100%까지 올라간다.",
+    "普通招式有1/24（约4.17%）的概率击中要害，造成×1.5伤害。易中要害的招式和要害率提升可将概率提高到1/8（12.5%）、1/2（50%），甚至100%。",
+    "普通招式有1/24（約4.17%）的機率擊中要害，造成×1.5傷害。易中要害的招式和要害率提升可將機率提高到1/8（12.5%）、1/2（50%），甚至100%。"
+  ),
+  "champ.rule.speed.title": L(
+    "Speed & Turn Order", "Velocidad y orden de turnos", "Vitesse et ordre des tours", "Initiative & Zugreihenfolge", "Velocità e ordine di turno",
+    "素早さと行動順", "스피드와 행동 순서", "速度与行动顺序", "速度與行動順序"
+  ),
+  "champ.rule.speed.desc": L(
+    "The faster Pokémon moves first; equal Speed is a Speed tie. Paralysis halves Speed, Tailwind doubles it and Trick Room reverses the order.",
+    "El Pokémon más rápido se mueve primero; a igual Velocidad hay empate. La parálisis reduce la Velocidad a la mitad, Viento Afín la duplica e Espacio Raro invierte el orden.",
+    "Le Pokémon le plus rapide agit en premier ; à Vitesse égale, égalité. La paralysie divise la Vitesse par deux, Vent Arrière la double et Distorsion inverse l'ordre.",
+    "Das schnellere Pokémon handelt zuerst; gleiche Initiative ergibt einen Gleichstand. Paralyse halbiert die Initiative, Rückenwind verdoppelt sie und Bizarroraum kehrt die Reihenfolge um.",
+    "Il Pokémon più veloce agisce per primo; a parità di Velocità c'è un pareggio. La paralisi dimezza la Velocità, Ventoincoda la raddoppia e Distorsione inverte l'ordine.",
+    "素早さが高い方が先に行動。同値なら素早さ勝負。まひで半減、おいかぜで2倍、トリックルームで順序が逆転。",
+    "스피드가 높은 쪽이 먼저 행동하며 동일하면 스피드 동률. 마비는 절반, 순풍은 2배, 트릭룸은 순서를 반전.",
+    "速度较高者先行动；速度相同则随机决定。麻痹使速度减半，顺风使其翻倍，戏法空间会颠倒顺序。",
+    "速度較高者先行動；速度相同則隨機決定。麻痺使速度減半，順風使其翻倍，戲法空間會顛倒順序。"
+  ),
+  "champ.rule.regs.title": L(
+    "Regulations & Forms", "Reglamentos y formas", "Règlements et formes", "Reglements & Formen", "Regolamenti e forme",
+    "レギュレーションと姿", "규정과 폼", "规则与形态", "規則與形態"
+  ),
+  "champ.rule.regs.desc": L(
+    "Pick a regulation to see only Pokémon legal in that rule set. Megas, regional forms and other forms inherit their base species' Champions learnset.",
+    "Elige un reglamento para ver solo los Pokémon legales en ese conjunto. Las Megas, formas regionales y otras formas heredan los movimientos de su especie base.",
+    "Choisissez un règlement pour voir uniquement les Pokémon autorisés. Les Méga-Évolutions, formes régionales et autres formes héritent des attaques de leur espèce de base.",
+    "Wähle ein Reglement, um nur die dort erlaubten Pokémon zu sehen. Megas, Regionalformen und andere Formen erben die Attacken ihrer Basisart.",
+    "Scegli un regolamento per vedere solo i Pokémon legali in quel formato. Mega, forme regionali e altre forme ereditano le mosse della specie base.",
+    "レギュレーションを選ぶと、そのルールで使用可能なポケモンだけを表示。メガ・リージョン・その他の姿は基本種のチャンピオンズわざを引き継ぎます。",
+    "규정을 선택하면 해당 규칙에서 사용 가능한 포켓몬만 표시됩니다. 메가·리전폼·기타 폼은 기본 종의 챔피언스 기술을 물려받습니다.",
+    "选择规则即可只查看该规则下可用的宝可梦。超级进化、地区形态和其他形态继承基础种的冠军招式。",
+    "選擇規則即可只查看該規則下可用的寶可夢。超級進化、地區形態和其他形態繼承基礎種的冠軍招式。"
+  ),
+
+  // 1v1 Compare
+  "champ.pickPokemon": L(
+    "Choose a Pokémon", "Elige un Pokémon", "Choisir un Pokémon", "Pokémon wählen", "Scegli un Pokémon",
+    "ポケモンを選ぶ", "포켓몬 선택", "选择宝可梦", "選擇寶可夢"
+  ),
+  "champ.pickOpponent": L(
+    "Choose an opponent", "Elige un rival", "Choisir un adversaire", "Gegner wählen", "Scegli un avversario",
+    "相手を選ぶ", "상대 선택", "选择对手", "選擇對手"
+  ),
+  "champ.vs": L(
+    "VS", "VS", "VS", "VS", "VS",
+    "VS", "VS", "VS", "VS"
+  ),
+  "champ.statComparison": L(
+    "Stat Comparison", "Comparación de estadísticas", "Comparaison des stats", "Wertevergleich", "Confronto statistiche",
+    "能力値比較", "능력치 비교", "能力值对比", "能力值對比"
+  ),
+  "champ.speedOrder": L(
+    "Speed order", "Orden de velocidad", "Ordre de vitesse", "Initiative-Reihenfolge", "Ordine di velocità",
+    "素早さ順", "스피드 순서", "速度顺序", "速度順序"
+  ),
+  "champ.movesFirst": L(
+    "moves first", "ataca primero", "agit en premier", "handelt zuerst", "agisce per primo",
+    "が先に行動", "이(가) 먼저 행동", "先行动", "先行動"
+  ),
+  "champ.speedTie": L(
+    "Speed tie", "Empate de Velocidad", "Égalité de Vitesse", "Initiative-Gleichstand", "Parità di Velocità",
+    "素早さ同値", "스피드 동률", "速度相同", "速度相同"
+  ),
+  "champ.bestMoves": L(
+    "Best moves", "Mejores movimientos", "Meilleures attaques", "Beste Attacken", "Mosse migliori",
+    "おすすめわざ", "최적 기술", "最佳招式", "最佳招式"
+  ),
+  "champ.damageEstimate": L(
+    "Estimated damage: Lv. 50, neutral, 0 SP, no items",
+    "Daño estimado: Nv. 50, neutro, 0 SP, sin objetos",
+    "Dégâts estimés : N. 50, neutre, 0 SP, sans objet",
+    "Geschätzter Schaden: Lv. 50, neutral, 0 SP, ohne Items",
+    "Danno stimato: Liv. 50, neutro, 0 SP, senza strumenti",
+    "推定ダメージ：Lv.50・無補正・0SP・道具なし",
+    "예상 피해: Lv.50·무보정·0SP·도구 없음",
+    "预计伤害：50级、无性格修正、0SP、无道具",
+    "預計傷害：50級、無性格修正、0SP、無道具"
+  ),
+  "champ.matchupFavors": L(
+    "Matchup favors", "El enfrentamiento favorece a", "Le match favorise", "Matchup begünstigt", "Lo scontro favorisce",
+    "有利なのは", "유리한 쪽", "对局有利于", "對局有利於"
+  ),
+  "champ.evenMatchup": L(
+    "Even matchup", "Enfrentamiento parejo", "Match équilibré", "Ausgeglichenes Matchup", "Scontro equilibrato",
+    "互角の対戦", "호각 승부", "势均力敌", "勢均力敵"
+  ),
+  "champ.matchupNote": L(
+    "Rule-based estimate from stats, types and learnsets. It ignores most Abilities, held items, weather and field effects.",
+    "Estimación por reglas a partir de estadísticas, tipos y movimientos. Ignora la mayoría de habilidades, objetos, clima y efectos de campo.",
+    "Estimation basée sur les stats, types et attaques. Elle ignore la plupart des talents, objets, météos et effets de terrain.",
+    "Regelbasierte Schätzung aus Werten, Typen und Attacken. Die meisten Fähigkeiten, Items, Wetter- und Feldeffekte werden ignoriert.",
+    "Stima basata su statistiche, tipi e mosse. Ignora la maggior parte di abilità, strumenti, meteo ed effetti di campo.",
+    "能力値・タイプ・わざからルールベースで推定。多くの特性・道具・天候・フィールド効果は考慮しません。",
+    "능력치·타입·기술을 바탕으로 규칙 기반 추정. 대부분의 특성·도구·날씨·필드 효과는 반영하지 않습니다.",
+    "根据能力值、属性与招式按规则估算，未计入大部分特性、道具、天气与场地效果。",
+    "根據能力值、屬性與招式按規則估算，未計入大部分特性、道具、天氣與場地效果。"
+  ),
+  "champ.damage": L(
+    "Damage", "Daño", "Dégâts", "Schaden", "Danno",
+    "ダメージ", "피해", "伤害", "傷害"
+  ),
+  "champ.defensiveProfile": L(
+    "Defensive profile", "Perfil defensivo", "Profil défensif", "Defensives Profil", "Profilo difensivo",
+    "防御相性", "방어 프로필", "防御配置", "防禦配置"
+  ),
+  "champ.selectBoth": L(
+    "Choose two Pokémon to compare their stats, Speed and best moves.",
+    "Elige dos Pokémon para comparar sus estadísticas, Velocidad y mejores movimientos.",
+    "Choisissez deux Pokémon pour comparer leurs stats, leur Vitesse et leurs meilleures attaques.",
+    "Wähle zwei Pokémon, um Werte, Initiative und beste Attacken zu vergleichen.",
+    "Scegli due Pokémon per confrontare statistiche, Velocità e mosse migliori.",
+    "2匹のポケモンを選ぶと、能力値・素早さ・おすすめわざを比較できます。",
+    "두 포켓몬을 선택하면 능력치·스피드·최적 기술을 비교합니다.",
+    "选择两只宝可梦以对比能力值、速度与最佳招式。",
+    "選擇兩隻寶可夢以對比能力值、速度與最佳招式。"
+  ),
+
+  // Team Builder
+  "champ.teamA": L(
+    "Team A", "Equipo A", "Équipe A", "Team A", "Team A",
+    "チームA", "팀 A", "队伍 A", "隊伍 A"
+  ),
+  "champ.teamB": L(
+    "Team B", "Equipo B", "Équipe B", "Team B", "Team B",
+    "チームB", "팀 B", "队伍 B", "隊伍 B"
+  ),
+  "champ.teamEditorHint": L(
+    "Build up to six Pokémon with natures, 66 SP, abilities, items and four moves. Your teams are saved in this browser.",
+    "Crea hasta seis Pokémon con naturaleza, 66 SP, habilidad, objeto y cuatro movimientos. Tus equipos se guardan en este navegador.",
+    "Composez jusqu'à six Pokémon avec nature, 66 SP, talent, objet et quatre attaques. Vos équipes sont enregistrées dans ce navigateur.",
+    "Baue bis zu sechs Pokémon mit Wesen, 66 SP, Fähigkeit, Item und vier Attacken. Deine Teams werden in diesem Browser gespeichert.",
+    "Crea fino a sei Pokémon con natura, 66 SP, abilità, strumento e quattro mosse. I team vengono salvati in questo browser.",
+    "性格・66SP・特性・道具・4わざを設定して最大6匹のチームを作成。チームはこのブラウザに保存されます。",
+    "성격·66SP·특성·도구·기술 4개를 설정해 최대 6마리 팀을 만드세요. 팀은 이 브라우저에 저장됩니다.",
+    "设置性格、66SP、特性、道具与四个招式，最多组建六只宝可梦的队伍。队伍保存在此浏览器中。",
+    "設定性格、66SP、特性、道具與四個招式，最多組建六隻寶可夢的隊伍。隊伍儲存在此瀏覽器中。"
+  ),
+  "champ.emptySlot": L(
+    "Empty slot", "Ranura vacía", "Emplacement vide", "Leerer Platz", "Slot vuoto",
+    "空き枠", "빈 슬롯", "空位", "空位"
+  ),
+  "champ.addPokemon": L(
+    "Add Pokémon", "Añadir Pokémon", "Ajouter un Pokémon", "Pokémon hinzufügen", "Aggiungi Pokémon",
+    "ポケモンを追加", "포켓몬 추가", "添加宝可梦", "添加寶可夢"
+  ),
+  "champ.remove": L(
+    "Remove", "Quitar", "Retirer", "Entfernen", "Rimuovi",
+    "外す", "제거", "移除", "移除"
+  ),
+  "champ.clear": L(
+    "Clear", "Limpiar", "Effacer", "Leeren", "Pulisci",
+    "クリア", "비우기", "清空", "清空"
+  ),
+  "champ.clearTeam": L(
+    "Clear team", "Vaciar equipo", "Vider l'équipe", "Team leeren", "Svuota team",
+    "チームをクリア", "팀 비우기", "清空队伍", "清空隊伍"
+  ),
+  "champ.copyAToB": L(
+    "Copy A to B", "Copiar A en B", "Copier A vers B", "A nach B kopieren", "Copia A in B",
+    "AをBにコピー", "A를 B로 복사", "将 A 复制到 B", "將 A 複製到 B"
+  ),
+  "champ.swapTeams": L(
+    "Swap A/B", "Intercambiar A/B", "Échanger A/B", "A/B tauschen", "Scambia A/B",
+    "A/Bを入れ替え", "A/B 교체", "交换 A/B", "交換 A/B"
+  ),
+  "champ.nature": L(
+    "Nature", "Naturaleza", "Nature", "Wesen", "Natura",
+    "性格", "성격", "性格", "性格"
+  ),
+  "champ.statPoints": L(
+    "Stat Points", "Puntos de estadística", "Points de stat", "Statuspunkte", "Punti statistica",
+    "能力ポイント", "능력 포인트", "能力点数", "能力點數"
+  ),
+  "champ.spTotal": L(
+    "SP used", "SP usados", "SP utilisés", "SP verbraucht", "SP usati",
+    "使用SP", "사용 SP", "已用SP", "已用SP"
+  ),
+  "champ.spLeft": L(
+    "SP left", "SP restantes", "SP restants", "SP übrig", "SP rimasti",
+    "残りSP", "남은 SP", "剩余SP", "剩餘SP"
+  ),
+  "champ.spHint": L(
+    "1 SP adds 1 stat before nature. Max 32 per stat, 66 total.",
+    "1 SP añade 1 punto antes de la naturaleza. Máx. 32 por estadística, 66 en total.",
+    "1 SP ajoute 1 point avant la nature. Max 32 par stat, 66 au total.",
+    "1 SP gibt 1 Punkt vor dem Wesen. Max. 32 pro Wert, 66 insgesamt.",
+    "1 SP aggiunge 1 punto prima della natura. Max 32 per statistica, 66 in totale.",
+    "1SPで性格補正前に1ポイント上昇。1能力最大32、合計66まで。",
+    "1SP당 성격 보정 전 능력치 1 상승. 능력치당 최대 32, 총 66.",
+    "1SP在性格修正前增加1点能力。单项最多32，总计66。",
+    "1SP在性格修正前增加1點能力。單項最多32，總計66。"
+  ),
+  "champ.heldItem": L(
+    "Held item", "Objeto equipado", "Objet tenu", "Getragenes Item", "Strumento",
+    "持ち物", "지닌 물건", "携带道具", "攜帶道具"
+  ),
+  "champ.noItem": L(
+    "No item", "Sin objeto", "Aucun objet", "Kein Item", "Nessuno strumento",
+    "道具なし", "도구 없음", "无道具", "無道具"
+  ),
+  "champ.ability": L(
+    "Ability", "Habilidad", "Talent", "Fähigkeit", "Abilità",
+    "特性", "특성", "特性", "特性"
+  ),
+  "champ.moves": L(
+    "Moves", "Movimientos", "Attaques", "Attacken", "Mosse",
+    "わざ", "기술", "招式", "招式"
+  ),
+  "champ.addMove": L(
+    "Add move", "Añadir movimiento", "Ajouter une attaque", "Attacke hinzufügen", "Aggiungi mossa",
+    "わざを追加", "기술 추가", "添加招式", "添加招式"
+  ),
+  "champ.autoBuild": L(
+    "Auto-suggest set", "Sugerir conjunto", "Suggérer un set", "Set vorschlagen", "Suggerisci set",
+    "構成を自動提案", "세트 자동 제안", "自动推荐配置", "自動推薦配置"
+  ),
+  "champ.clearSlot": L(
+    "Clear slot", "Vaciar ranura", "Vider l'emplacement", "Platz leeren", "Svuota slot",
+    "枠をクリア", "슬롯 비우기", "清空槽位", "清空槽位"
+  ),
+  "champ.teamCoverage": L(
+    "Team type coverage", "Cobertura de tipos del equipo", "Couverture des types de l'équipe", "Typabdeckung des Teams", "Copertura dei tipi del team",
+    "チームのタイプ補完", "팀 타입 상성", "队伍属性覆盖", "隊伍屬性覆蓋"
+  ),
+  "champ.sharedWeaknesses": L(
+    "Shared weaknesses", "Debilidades compartidas", "Faiblesses communes", "Gemeinsame Schwächen", "Debolezze condivise",
+    "共通の弱点", "공통 약점", "共同弱点", "共同弱點"
+  ),
+  "champ.noSharedWeaknesses": L(
+    "No shared weaknesses", "Sin debilidades compartidas", "Aucune faiblesse commune", "Keine gemeinsamen Schwächen", "Nessuna debolezza condivisa",
+    "共通の弱点なし", "공통 약점 없음", "没有共同弱点", "沒有共同弱點"
+  ),
+  "champ.teamNeedPokemon": L(
+    "Add at least one Pokémon to this team.", "Añade al menos un Pokémon a este equipo.", "Ajoutez au moins un Pokémon à cette équipe.", "Füge mindestens ein Pokémon zu diesem Team hinzu.", "Aggiungi almeno un Pokémon a questo team.",
+    "このチームにポケモンを1匹以上追加してください。", "이 팀에 포켓몬을 하나 이상 추가하세요.", "请为该队伍至少添加一只宝可梦。", "請為該隊伍至少添加一隻寶可夢。"
+  ),
+  "champ.weakTo": L(
+    "Weak to", "Débil a", "Faible contre", "Schwach gegen", "Debole a",
+    "弱点", "약점", "弱于", "弱於"
+  ),
+  "champ.bestAnswer": L(
+    "Best answer", "Mejor respuesta", "Meilleure réponse", "Beste Antwort", "Migliore risposta",
+    "最適な受け役", "최적 대응", "最佳应对", "最佳應對"
+  ),
+
+  // Team Compare
+  "champ.teamCompareHint": L(
+    "Compare Team A against Team B. Edit both lineups in the Team Builder tab.",
+    "Compara el Equipo A con el Equipo B. Edita ambas alineaciones en la pestaña Creador de equipos.",
+    "Comparez l'Équipe A à l'Équipe B. Modifiez les deux compositions dans l'onglet Créateur d'équipe.",
+    "Vergleiche Team A mit Team B. Bearbeite beide Aufstellungen im Teambuilder.",
+    "Confronta Team A e Team B. Modifica entrambe le squadre nella scheda Team Builder.",
+    "チームAとチームBを比較します。両方の編成はチーム構築タブで編集できます。",
+    "팀 A와 팀 B를 비교합니다. 두 팀 모두 팀 빌더 탭에서 편집하세요.",
+    "对比队伍 A 与队伍 B。可在队伍构筑标签中编辑双方阵容。",
+    "對比隊伍 A 與隊伍 B。可在隊伍構築標籤中編輯雙方陣容。"
+  ),
+  "champ.teamOverview": L(
+    "Team overview", "Resumen del equipo", "Aperçu de l'équipe", "Teamübersicht", "Panoramica team",
+    "チーム概要", "팀 개요", "队伍概览", "隊伍概覽"
+  ),
+  "champ.averageBST": L(
+    "Average BST", "Total base medio", "Total de base moyen", "Durchschn. Basis-Summe", "Totale base medio",
+    "平均種族値合計", "평균 종족값 합계", "平均种族值总和", "平均種族值總和"
+  ),
+  "champ.fastest": L(
+    "Fastest", "Más rápido", "Le plus rapide", "Schnellstes", "Più veloce",
+    "最速", "가장 빠름", "最快", "最快"
+  ),
+  "champ.matchupMatrix": L(
+    "Matchup matrix", "Matriz de enfrentamientos", "Matrice des matchs", "Matchup-Matrix", "Matrice degli scontri",
+    "相性マトリクス", "상성 매트릭스", "对局矩阵", "對局矩陣"
+  ),
+  "champ.matchupMatrixHint": L(
+    "Each cell shows Team A's best type multiplier against Team B. ▲ means Team A is faster, ▼ slower.",
+    "Cada celda muestra el mejor multiplicador de tipo del Equipo A contra el Equipo B. ▲ indica que A es más rápido, ▼ más lento.",
+    "Chaque case montre le meilleur multiplicateur de type de l'Équipe A contre l'Équipe B. ▲ signifie que A est plus rapide, ▼ plus lent.",
+    "Jede Zelle zeigt den besten Typmultiplikator von Team A gegen Team B. ▲ bedeutet A ist schneller, ▼ langsamer.",
+    "Ogni cella mostra il miglior moltiplicatore di tipo del Team A contro il Team B. ▲ indica che A è più veloce, ▼ più lento.",
+    "各マスはチームAのチームBに対する最良のタイプ倍率。▲はAが速い、▼は遅い。",
+    "각 칸은 팀 A가 팀 B에게 유리한 최고 타입 배율. ▲는 A가 빠름, ▼는 느림.",
+    "每格显示队伍 A 对队伍 B 的最佳属性倍率。▲表示 A 更快，▼表示更慢。",
+    "每格顯示隊伍 A 對隊伍 B 的最佳屬性倍率。▲表示 A 更快，▼表示更慢。"
+  ),
+  "champ.teamNeedsBoth": L(
+    "Fill at least one slot in both Team A and Team B.", "Rellena al menos una ranura en el Equipo A y en el Equipo B.", "Remplissez au moins un emplacement dans l'Équipe A et l'Équipe B.", "Fülle mindestens einen Platz in Team A und Team B.", "Riempì almeno uno slot sia nel Team A sia nel Team B.",
+    "チームAとチームBの両方に1匹以上入れてください。", "팀 A와 팀 B 양쪽에 하나 이상 채우세요.", "队伍 A 和队伍 B 各至少填入一个槽位。", "隊伍 A 與隊伍 B 各至少填入一個槽位。"
+  ),
+  "champ.teamAThreats": L(
+    "Team A's biggest threats", "Mayores amenazas del Equipo A", "Menaces principales de l'Équipe A", "Größte Bedrohungen von Team A", "Principali minacce del Team A",
+    "チームAの脅威", "팀 A의 위협 요소", "队伍 A 的主要威胁", "隊伍 A 的主要威脅"
+  ),
+  "champ.teamBThreats": L(
+    "Team B's biggest threats", "Mayores amenazas del Equipo B", "Menaces principales de l'Équipe B", "Größte Bedrohungen von Team B", "Principali minacce del Team B",
+    "チームBの脅威", "팀 B의 위협 요소", "队伍 B 的主要威胁", "隊伍 B 的主要威脅"
+  ),
+  "champ.counterplay": L(
+    "Counterplay plan", "Plan de contraataque", "Plan de contre-jeu", "Konterplan", "Piano di contromisura",
+    "対策プラン", "대응 플랜", "应对方案", "應對方案"
+  ),
+  "champ.counterplayHint": L(
+    "Suggested Team A answers for each Team B Pokémon, based on type matchups, damage and Speed.",
+    "Respuestas sugeridas del Equipo A para cada Pokémon del Equipo B, según tipos, daño y Velocidad.",
+    "Réponses suggérées de l'Équipe A pour chaque Pokémon de l'Équipe B, selon les types, les dégâts et la Vitesse.",
+    "Vorgeschlagene Antworten von Team A auf jedes Pokémon von Team B, basierend auf Typen, Schaden und Initiative.",
+    "Risposte suggerite del Team A per ogni Pokémon del Team B, in base a tipi, danno e Velocità.",
+    "チームBの各ポケモンに対するチームAの推奨回答。タイプ相性・ダメージ・素早さを考慮。",
+    "팀 B의 각 포켓몬에 대한 팀 A의 추천 대응. 타입 상성·피해·스피드 기준.",
+    "根据属性相性、伤害与速度，为队伍 B 的每只宝可梦推荐队伍 A 的应对方案。",
+    "根據屬性相性、傷害與速度，為隊伍 B 的每隻寶可夢推薦隊伍 A 的應對方案。"
+  ),
+  "champ.answers": L(
+    "Answers", "Respuestas", "Réponses", "Antworten", "Risposte",
+    "回答", "대응", "应对", "應對"
+  ),
+  "champ.bestMove": L(
+    "Best move", "Mejor movimiento", "Meilleure attaque", "Beste Attacke", "Mossa migliore",
+    "最適わざ", "최적 기술", "最佳招式", "最佳招式"
+  ),
+  "champ.incoming": L(
+    "Incoming", "Daño recibido", "Dégâts subis", "Eingehend", "Danno subito",
+    "受けるダメージ", "받는 피해", "受到伤害", "受到傷害"
+  ),
+  "champ.favorable": L(
+    "Favorable", "Favorable", "Favorable", "Günstig", "Favorevole",
+    "有利", "유리", "有利", "有利"
+  ),
+  "champ.unfavorable": L(
+    "Unfavorable", "Desfavorable", "Défavorable", "Ungünstig", "Sfavorevole",
+    "不利", "불리", "不利", "不利"
+  ),
+  "champ.evenMatchupShort": L(
+    "Even", "Parejo", "Équilibré", "Ausgeglichen", "Equilibrato",
+    "互角", "호각", "均势", "均勢"
+  ),
+  "champ.advantage": L(
+    "Edge", "Ventaja", "Avantage", "Vorteil", "Vantaggio",
+    "優位", "우위", "优势", "優勢"
+  ),
+  "champ.noDamagingMove": L(
+    "No damaging move", "Sin movimiento ofensivo", "Aucune attaque offensive", "Keine Angriffsattacke", "Nessuna mossa offensiva",
+    "攻撃わざなし", "공격 기술 없음", "没有攻击招式", "沒有攻擊招式"
+  ),
+  "champ.needTwoPokemon": L(
+    "Add Pokémon to both teams in the Team Builder tab first.",
+    "Añade primero Pokémon a ambos equipos en la pestaña Creador de equipos.",
+    "Ajoutez d'abord des Pokémon aux deux équipes dans l'onglet Créateur d'équipe.",
+    "Füge zuerst Pokémon zu beiden Teams im Teambuilder hinzu.",
+    "Aggiungi prima Pokémon a entrambi i team nella scheda Team Builder.",
+    "先にチーム構築タブで両方のチームにポケモンを追加してください。",
+    "먼저 팀 빌더 탭에서 두 팀 모두에 포켓몬을 추가하세요.",
+    "请先在队伍构筑标签中为两支队伍添加宝可梦。",
+    "請先在隊伍構築標籤中為兩支隊伍添加寶可夢。"
+  ),
+  "champ.autoNature": L(
+    "Neutral", "Neutro", "Neutre", "Neutral", "Neutro",
+    "無補正", "무보정", "无修正", "無修正"
+  ),
+};

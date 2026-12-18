@@ -4,6 +4,8 @@
 //
 // Used by every component that renders user-facing text.
 
+import { championsTranslations } from "./championsTranslations";
+
 export const typeNames = {
   normal: { en: "Normal", es: "Normal", fr: "Normal", de: "Normal", it: "Normale", ja: "ノーマル", ko: "노말", "zh-hans": "一般", "zh-hant": "一般" },
   fire: { en: "Fire", es: "Fuego", fr: "Feu", de: "Feuer", it: "Fuoco", ja: "ほのお", ko: "불꽃", "zh-hans": "火", "zh-hant": "火" },
@@ -42,7 +44,23 @@ export function getStatLabel(stat, language) {
   return statLabels[stat]?.[language] || statLabels[stat]?.en || stat;
 }
 
+// Compact stat abbreviations for tight UI spots (roster cards, comparison
+// headers). Kept separate from the full labels above so tables can stay narrow.
+export const statShortLabels = {
+  hp: { en: "HP", es: "PS", fr: "PV", de: "KP", it: "PS", ja: "HP", ko: "HP", "zh-hans": "HP", "zh-hant": "HP" },
+  atk: { en: "Atk", es: "Ata", fr: "Atq", de: "Ang", it: "Att", ja: "攻撃", ko: "공격", "zh-hans": "攻击", "zh-hant": "攻擊" },
+  def: { en: "Def", es: "Def", fr: "Déf", de: "Ver", it: "Dif", ja: "防御", ko: "방어", "zh-hans": "防御", "zh-hant": "防禦" },
+  spa: { en: "SpA", es: "At. Esp.", fr: "Atq Sp", de: "Sp.-Ang", it: "Att Sp", ja: "特攻", ko: "특공", "zh-hans": "特攻", "zh-hant": "特攻" },
+  spd: { en: "SpD", es: "Def. Esp.", fr: "Déf Sp", de: "Sp.-Vert", it: "Dif Sp", ja: "特防", ko: "특방", "zh-hans": "特防", "zh-hant": "特防" },
+  spe: { en: "Spe", es: "Vel", fr: "Vit", de: "Init", it: "Vel", ja: "素早", ko: "스피드", "zh-hans": "速度", "zh-hant": "速度" },
+};
+
+export function getStatShortLabel(stat, language) {
+  return statShortLabels[stat]?.[language] || statShortLabels[stat]?.en || stat;
+}
+
 const ui = {
+  ...championsTranslations,
   "Home": {
     en: "Home", es: "Inicio", fr: "Accueil", de: "Start", it: "Home",
     ja: "ホーム", ko: "홈", "zh-hans": "首页", "zh-hant": "首頁",

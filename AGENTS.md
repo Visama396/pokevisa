@@ -176,6 +176,37 @@ sessions. When a phase is finished, mark it `[x]` here.
 - Board footers: Symbols Multiplier `×symbolsMult(state)` (`1+global+Bold+GrassyGlobal`) and Patterns Multiplier `×patternsMult(state)` (`1+grassyPattern+ZoomLens`) shown under the boards; translation keys `Symbols Multiplier` (exists) + new `Patterns Multiplier` (9 langs).
 - 60 charms total; shop filters `poffin-case` once via `poffinCaseBought`; tray capacity `charmSlots` counts poffin without occupying; generated via `generateShopOffers`; win still endless debt ×2.
 
+## Phase 8 — Pokémon Champions companion (DONE)
+- New `/champions` section (`src/pages/champions.astro` → `src/components/Champions.jsx`)
+  covering only Pokémon legal in Pokémon Champions (Regulations M-A to M-D,
+  508 in M-D) with localized names, abilities, items, learnsets and Champions
+  move/ability descriptions in all 9 app languages.
+- Data: `scripts/build-champions.js` transforms `pokepc/dataset` (MIT; supports
+  `POKEPC_DATASET_DIR=/path/to/checkout` or a cached tarball download) into
+  `public/champions/{meta,pokemon,moves,abilities,items,battle_states,natures}.json`
+  (+ upstream `LICENSE.txt`). Champion learnsets inherit missing form entries
+  through baseForms/baseSpecies/suffix stripping.
+- Logic: `src/lib/champions.js` — type chart/defensive profiles, Champions
+  Level 50 stat formula (SP 0–32/stat, 66 total; HP = Base+SP+75, others =
+  floor((Base+SP+20)×nature)), deterministic damage estimates, 1v1 analysis,
+  auto-suggested sets and team-vs-team matchup/counterplay analysis.
+- UI (`src/components/champions/*`): Roster browser with detail drawer and
+  regulation/category/search/sort filters; Mechanics & Status guide (custom
+  Champions paralysis/sleep/freeze odds + localized dataset field conditions,
+  core rules, full 18×18 type chart); 1v1 Compare; Team Builder for Team A/B
+  (localStorage `pokevisa_champions_teams`); Team Compare with threat lists,
+  matchup matrix and rule-based counterplay.
+- UI strings live in `src/stores/championsTranslations.js` (spread into
+  `src/stores/translations.js`). Home card + changelog entry added in
+  `src/components/Home.jsx`.
+- Shared ability/move descriptions: the end of `scripts/build-champions.js`
+  (`mergeChampionsTextIntoPokedex`) copies every Champions ability/move
+  description (all 9 languages) into `public/abilities.json`
+  (`effect_entries.<lang>.effect` + `short_effect`) and `public/moves.json`
+  (`effect.<lang>`), matched by English name slug, so `/pokedex` shows the same
+  in-game text as `/champions`. Re-run the build script after dataset updates;
+  entries missing in `moves.json` (9 moves, e.g. Light of Ruin) are skipped.
+
 ## Ongoing conventions
 - Dev server: **never start, stop, or query it** — no `astro dev` commands
   (`--background`/`stop`/`status`/`logs`) and no curling `localhost:4321`.
@@ -202,6 +233,7 @@ Where to find each feature when you need to read or modify it.
 - `/pokedexmaster` — `src/pages/pokedexmaster.astro` → `src/components/DexMaster.jsx`
 - `/pokelite` — `src/pages/pokelite.astro` → `src/components/Pokeroguelite.jsx`
 - `/statsbattle` — `src/pages/statsbattle.astro` → `src/components/PokeStatsBattle.jsx`
+- `/champions` — `src/pages/champions.astro` → `src/components/Champions.jsx` + `src/components/champions/*` (data from `public/champions/`, built by `scripts/build-champions.js`; logic in `src/lib/champions.js`)
 - `/dungeon` — `src/pages/dungeon.astro` → `src/components/Dungeon.jsx` (auth → starter quiz → village → dungeon)
 
 **Shared libs (`src/lib/`)**
