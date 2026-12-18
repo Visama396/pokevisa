@@ -14649,5 +14649,873 @@
         "short_effect": "製造出無法被取代的亂流，使招式對飛行屬性的寶可夢永遠不會效果絕佳。"
       }
     }
+  },
+  "mega-sol": {
+    "ja-hrkt": "メガソーラー",
+    "ko": "메가솔라",
+    "zh-hant": "超級日光",
+    "fr": "Méga-Soleil",
+    "de": "Mega-Solarladung",
+    "es": "Megasolar",
+    "it": "Megasolar",
+    "en": "Mega Sol",
+    "ja": "メガソーラー",
+    "zh-hans": "超级日光",
+    "es-419": "Megasolar",
+    "effect_entries": {
+      "en": {
+        "effect": "The Pokémon can use its moves as if the weather were harsh sunlight.",
+        "short_effect": "The Pokémon can use its moves as if the weather were harsh sunlight."
+      },
+      "fr": {
+        "effect": "Le Pokémon peut utiliser ses capacités comme si le temps était ensoleillé intense.",
+        "short_effect": "Le Pokémon peut utiliser ses capacités comme si le temps était ensoleillé intense."
+      },
+      "es": {
+        "effect": "El Pokémon puede usar sus movimientos como si el clima fuera sol abrasador.",
+        "short_effect": "El Pokémon puede usar sus movimientos como si el clima fuera sol abrasador."
+      },
+      "de": {
+        "effect": "Das Pokémon kann seine Attacken einsetzen, als wäre gleißendes Sonnenlicht aktiv.",
+        "short_effect": "Das Pokémon kann seine Attacken einsetzen, als wäre gleißendes Sonnenlicht aktiv."
+      },
+      "it": {
+        "effect": "Il Pokémon può usare le sue mosse come se ci fosse sole intenso.",
+        "short_effect": "Il Pokémon può usare le sue mosse come se ci fosse sole intenso."
+      },
+      "ja": {
+        "effect": "おおひでりの ときのように わざを つかうことができる。",
+        "short_effect": "おおひでりの ときのように わざを つかうことができる。"
+      },
+      "ko": {
+        "effect": "강한 햇살일 때처럼 기술을 사용할 수 있다.",
+        "short_effect": "강한 햇살일 때처럼 기술을 사용할 수 있다."
+      },
+      "zh-hans": {
+        "effect": "可以像大晴天时一样使用招式。",
+        "short_effect": "可以像大晴天时一样使用招式。"
+      },
+      "zh-hant": {
+        "effect": "可以像大晴天時一樣使用招式。",
+        "short_effect": "可以像大晴天時一樣使用招式。"
+      }
+    }
+  },
+  "dragonize": {
+    "ja-hrkt": "ドラゴンスキン",
+    "ko": "드래곤스킨",
+    "zh-hant": "龍皮膚",
+    "fr": "Peau Draconique",
+    "de": "Drachenschicht",
+    "es": "Piel Dragontina",
+    "it": "Pelledrago",
+    "en": "Dragonize",
+    "ja": "ドラゴンスキン",
+    "zh-hans": "龙皮肤",
+    "es-419": "Piel Dracónica",
+    "effect_entries": {
+      "en": {
+        "effect": "The Pokémon's Normal-type moves become Dragon-type moves and their power is boosted by 20%.",
+        "short_effect": "The Pokémon's Normal-type moves become Dragon-type moves and their power is boosted by 20%."
+      },
+      "fr": {
+        "effect": "Les capacités Normal du Pokémon deviennent de type Dragon et leur puissance augmente de 20 %.",
+        "short_effect": "Les capacités Normal du Pokémon deviennent de type Dragon et leur puissance augmente de 20 %."
+      },
+      "es": {
+        "effect": "Los movimientos de tipo Normal del Pokémon pasan a ser de tipo Dragón y su potencia aumenta un 20 %.",
+        "short_effect": "Los movimientos de tipo Normal del Pokémon pasan a ser de tipo Dragón y su potencia aumenta un 20 %."
+      },
+      "de": {
+        "effect": "Die Normal-Attacken des Pokémon werden zu Drachen-Attacken und ihre Stärke steigt um 20 %.",
+        "short_effect": "Die Normal-Attacken des Pokémon werden zu Drachen-Attacken und ihre Stärke steigt um 20 %."
+      },
+      "it": {
+        "effect": "Le mosse di tipo Normale del Pokémon diventano di tipo Drago e la loro potenza aumenta del 20%.",
+        "short_effect": "Le mosse di tipo Normale del Pokémon diventano di tipo Drago e la loro potenza aumenta del 20%."
+      },
+      "ja": {
+        "effect": "ノーマルタイプのわざが ドラゴンタイプになり、威力が1.2倍に なる。",
+        "short_effect": "ノーマルタイプのわざが ドラゴンタイプになり、威力が1.2倍に なる。"
+      },
+      "ko": {
+        "effect": "노말타입 기술이 드래곤타입이 되며 위력이 1.2배가 된다.",
+        "short_effect": "노말타입 기술이 드래곤타입이 되며 위력이 1.2배가 된다."
+      },
+      "zh-hans": {
+        "effect": "一般属性招式变为龙属性，威力变为1.2倍。",
+        "short_effect": "一般属性招式变为龙属性，威力变为1.2倍。"
+      },
+      "zh-hant": {
+        "effect": "一般屬性招式變為龍屬性，威力變為1.2倍。",
+        "short_effect": "一般屬性招式變為龍屬性，威力變為1.2倍。"
+      }
+    }
+  },
+  "piercing-drill": {
+    "ja-hrkt": "かんつうドリル",
+    "ko": "관통드릴",
+    "zh-hant": "貫穿鑽",
+    "fr": "Transperceuse",
+    "de": "Stichbohrer",
+    "es": "Turbotaladro",
+    "it": "Punta Perforante",
+    "en": "Piercing Drill",
+    "ja": "かんつうドリル",
+    "zh-hans": "贯穿钻",
+    "pt-br": "Broca Pervasiva",
+    "es-419": "Turbotaladro",
+    "effect_entries": {
+      "en": {
+        "effect": "When the Pokémon uses contact moves, it can hit even targets that are protecting themselves.",
+        "short_effect": "When the Pokémon uses contact moves, it can hit even targets that are protecting themselves."
+      },
+      "fr": {
+        "effect": "Quand le Pokémon utilise des capacités à contact, il peut toucher même les cibles qui se protègent.",
+        "short_effect": "Quand le Pokémon utilise des capacités à contact, il peut toucher même les cibles qui se protègent."
+      },
+      "es": {
+        "effect": "Cuando el Pokémon usa movimientos de contacto, puede golpear incluso a objetivos que se están protegiendo.",
+        "short_effect": "Cuando el Pokémon usa movimientos de contacto, puede golpear incluso a objetivos que se están protegiendo."
+      },
+      "de": {
+        "effect": "Wenn das Pokémon Kontakt-Attacken einsetzt, kann es selbst Ziele treffen, die sich schützen.",
+        "short_effect": "Wenn das Pokémon Kontakt-Attacken einsetzt, kann es selbst Ziele treffen, die sich schützen."
+      },
+      "it": {
+        "effect": "Quando il Pokémon usa mosse di contatto, può colpire anche i bersagli che si stanno proteggendo.",
+        "short_effect": "Quando il Pokémon usa mosse di contatto, può colpire anche i bersagli che si stanno proteggendo."
+      },
+      "ja": {
+        "effect": "せっしょくするわざを つかうとき、まもっている あいてにも こうげきできる。",
+        "short_effect": "せっしょくするわざを つかうとき、まもっている あいてにも こうげきできる。"
+      },
+      "ko": {
+        "effect": "접촉하는 기술을 사용할 때 방어하고 있는 상대에게도 공격할 수 있다.",
+        "short_effect": "접촉하는 기술을 사용할 때 방어하고 있는 상대에게도 공격할 수 있다."
+      },
+      "zh-hans": {
+        "effect": "使用接触类招式时，也能攻击到正在保护的对手。",
+        "short_effect": "使用接触类招式时，也能攻击到正在保护的对手。"
+      },
+      "zh-hant": {
+        "effect": "使用接觸類招式時，也能攻擊到正在保護的對手。",
+        "short_effect": "使用接觸類招式時，也能攻擊到正在保護的對手。"
+      }
+    }
+  },
+  "eelevate": {
+    "ja-hrkt": "うなぎのぼり",
+    "ko": "천정부지",
+    "zh-hant": "鰻鰻高升",
+    "fr": "Lévitaboost",
+    "de": "Emporwindung",
+    "es": "Impulso Anguila",
+    "it": "Rapidascesa",
+    "en": "Eelevate",
+    "ja": "うなぎのぼり",
+    "zh-hans": "鳗鳗高升",
+    "es-419": "Impulso Anguila",
+    "effect_entries": {
+      "en": {
+        "effect": "The Pokémon floats off the ground, making it immune to Ground-type moves, as well as the Spikes, Toxic Spikes, and Sticky Web statuses. When the Pokémon knocks out a target with an attack, its highest stat is boosted by 1 stage.",
+        "short_effect": "The Pokémon floats off the ground, making it immune to Ground-type moves, as well as the Spikes, Toxic Spikes, and Sticky Web statuses. When the Pokémon knocks out a target with an attack, its highest stat is boosted by 1 stage."
+      },
+      "fr": {
+        "effect": "Le Pokémon lévite et devient immunisé contre les capacités Sol ainsi que les effets de Picots, Pics Toxik et Toile Gluante. Quand il met KO une cible avec une attaque, sa statistique la plus élevée augmente d’un niveau.",
+        "short_effect": "Le Pokémon lévite et devient immunisé contre les capacités Sol ainsi que les effets de Picots, Pics Toxik et Toile Gluante. Quand il met KO une cible avec une attaque, sa statistique la plus élevée augmente d’un niveau."
+      },
+      "es": {
+        "effect": "El Pokémon flota, lo que lo hace inmune a los movimientos de tipo Tierra y a los efectos de Púas, Púas Tóxicas y Red Viscosa. Cuando debilita a un objetivo con un ataque, su característica más alta sube un nivel.",
+        "short_effect": "El Pokémon flota, lo que lo hace inmune a los movimientos de tipo Tierra y a los efectos de Púas, Púas Tóxicas y Red Viscosa. Cuando debilita a un objetivo con un ataque, su característica más alta sube un nivel."
+      },
+      "de": {
+        "effect": "Das Pokémon schwebt über dem Boden und ist somit immun gegen Boden-Attacken sowie die Effekte von Stacheln, Giftstacheln und Klebenetz. Besiegt es ein Ziel mit einer Attacke, steigt sein höchster Statuswert um eine Stufe.",
+        "short_effect": "Das Pokémon schwebt über dem Boden und ist somit immun gegen Boden-Attacken sowie die Effekte von Stacheln, Giftstacheln und Klebenetz. Besiegt es ein Ziel mit einer Attacke, steigt sein höchster Statuswert um eine Stufe."
+      },
+      "it": {
+        "effect": "Il Pokémon levita, diventando immune alle mosse di tipo Terra e agli effetti di Punte, Punte Tossiche e Rete Vischiosa. Quando manda KO un bersaglio con un attacco, la sua statistica più alta aumenta di un livello.",
+        "short_effect": "Il Pokémon levita, diventando immune alle mosse di tipo Terra e agli effetti di Punte, Punte Tossiche e Rete Vischiosa. Quando manda KO un bersaglio con un attacco, la sua statistica più alta aumenta di un livello."
+      },
+      "ja": {
+        "effect": "ふゆうして じめんタイプのわざや まきびし・どくびし・ねばねばネットの こうかを うけない。こうげきで あいてを たおすと、いちばん たかい のうりょくが 1段階 あがる。",
+        "short_effect": "ふゆうして じめんタイプのわざや まきびし・どくびし・ねばねばネットの こうかを うけない。こうげきで あいてを たおすと、いちばん たかい のうりょくが 1段階 あがる。"
+      },
+      "ko": {
+        "effect": "땅에서 떠올라 땅타입 기술과 압정뿌리기·독압정·끈적끈적네트의 효과를 받지 않는다. 공격으로 상대를 쓰러뜨리면 가장 높은 능력이 1랭크 오른다.",
+        "short_effect": "땅에서 떠올라 땅타입 기술과 압정뿌리기·독압정·끈적끈적네트의 효과를 받지 않는다. 공격으로 상대를 쓰러뜨리면 가장 높은 능력이 1랭크 오른다."
+      },
+      "zh-hans": {
+        "effect": "飘浮在空中，不会受到地面属性招式以及撒菱、毒菱和黏黏网的影响。用攻击击倒对手时，最高的能力会提高1级。",
+        "short_effect": "飘浮在空中，不会受到地面属性招式以及撒菱、毒菱和黏黏网的影响。用攻击击倒对手时，最高的能力会提高1级。"
+      },
+      "zh-hant": {
+        "effect": "飄浮在空中，不會受到地面屬性招式以及撒菱、毒菱和黏黏網的影響。用攻擊擊倒對手時，最高的能力會提高1級。",
+        "short_effect": "飄浮在空中，不會受到地面屬性招式以及撒菱、毒菱和黏黏網的影響。用攻擊擊倒對手時，最高的能力會提高1級。"
+      }
+    }
+  },
+  "fire-mane": {
+    "ja-hrkt": "ほのおのたてがみ",
+    "ko": "불꽃의갈기",
+    "zh-hant": "火焰鬃毛",
+    "fr": "Crinière de Feu",
+    "de": "Flammenmähne",
+    "es": "Crin de Fuego",
+    "it": "Pirocriniera",
+    "en": "Fire Mane",
+    "ja": "ほのおのたてがみ",
+    "zh-hans": "火焰鬃毛",
+    "es-419": "Melena de Fuego",
+    "effect_entries": {
+      "en": {
+        "effect": "Boosts the power of the Pokémon's Fire-type moves by 50%.",
+        "short_effect": "Boosts the power of the Pokémon's Fire-type moves by 50%."
+      },
+      "fr": {
+        "effect": "Augmente de 50 % la puissance des capacités de type Feu du Pokémon.",
+        "short_effect": "Augmente de 50 % la puissance des capacités de type Feu du Pokémon."
+      },
+      "es": {
+        "effect": "Aumenta un 50 % la potencia de los movimientos de tipo Fuego del Pokémon.",
+        "short_effect": "Aumenta un 50 % la potencia de los movimientos de tipo Fuego del Pokémon."
+      },
+      "de": {
+        "effect": "Erhöht die Stärke der Feuer-Attacken des Pokémon um 50 %.",
+        "short_effect": "Erhöht die Stärke der Feuer-Attacken des Pokémon um 50 %."
+      },
+      "it": {
+        "effect": "Aumenta del 50% la potenza delle mosse di tipo Fuoco del Pokémon.",
+        "short_effect": "Aumenta del 50% la potenza delle mosse di tipo Fuoco del Pokémon."
+      },
+      "ja": {
+        "effect": "ほのおタイプのわざの 威力が 1.5倍に なる。",
+        "short_effect": "ほのおタイプのわざの 威力が 1.5倍に なる。"
+      },
+      "ko": {
+        "effect": "불꽃타입 기술의 위력이 1.5배가 된다.",
+        "short_effect": "불꽃타입 기술의 위력이 1.5배가 된다."
+      },
+      "zh-hans": {
+        "effect": "火属性招式的威力变为1.5倍。",
+        "short_effect": "火属性招式的威力变为1.5倍。"
+      },
+      "zh-hant": {
+        "effect": "火屬性招式的威力變為1.5倍。",
+        "short_effect": "火屬性招式的威力變為1.5倍。"
+      }
+    }
+  },
+  "aura-guard": {
+    "ja-hrkt": "はどうのぼうご",
+    "ko": "파동의방호",
+    "zh-hant": "波導防護",
+    "fr": "Aura Protectrice",
+    "de": "Aura-Abwehr",
+    "es": "Aura Protectora",
+    "it": "Ondascudo",
+    "en": "Aura Guard",
+    "ja": "はどうのぼうご",
+    "zh-hans": "波导防护",
+    "es-419": "Aura Protectora",
+    "effect_entries": {
+      "en": {
+        "effect": "A Pokémon with Aura Guard takes half damage from moves that make contact.",
+        "short_effect": "A Pokémon with Aura Guard takes half damage from moves that make contact."
+      },
+      "fr": {
+        "effect": "Un Pokémon doté du talent Aura Protectrice subit la moitié des dégâts des capacités à contact.",
+        "short_effect": "Un Pokémon doté du talent Aura Protectrice subit la moitié des dégâts des capacités à contact."
+      },
+      "es": {
+        "effect": "Un Pokémon con Aura Protectora recibe la mitad del daño de los movimientos de contacto.",
+        "short_effect": "Un Pokémon con Aura Protectora recibe la mitad del daño de los movimientos de contacto."
+      },
+      "de": {
+        "effect": "Ein Pokémon mit Aura-Abwehr erleidet von Kontakt-Attacken nur den halben Schaden.",
+        "short_effect": "Ein Pokémon mit Aura-Abwehr erleidet von Kontakt-Attacken nur den halben Schaden."
+      },
+      "it": {
+        "effect": "Un Pokémon con Ondascudo subisce metà dei danni dalle mosse di contatto.",
+        "short_effect": "Un Pokémon con Ondascudo subisce metà dei danni dalle mosse di contatto."
+      },
+      "ja": {
+        "effect": "はどうのぼうごを もつ ポケモンが せっしょくするわざで うける ダメージは はんぶんに なる。",
+        "short_effect": "はどうのぼうごを もつ ポケモンが せっしょくするわざで うける ダメージは はんぶんに なる。"
+      },
+      "ko": {
+        "effect": "파동의방호를 가진 포켓몬이 접촉하는 기술로 받는 피해는 절반이 된다.",
+        "short_effect": "파동의방호를 가진 포켓몬이 접촉하는 기술로 받는 피해는 절반이 된다."
+      },
+      "zh-hans": {
+        "effect": "拥有波导防护的宝可梦受到的接触类招式伤害减半。",
+        "short_effect": "拥有波导防护的宝可梦受到的接触类招式伤害减半。"
+      },
+      "zh-hant": {
+        "effect": "擁有波導防護的寶可夢受到的接觸類招式傷害減半。",
+        "short_effect": "擁有波導防護的寶可夢受到的接觸類招式傷害減半。"
+      }
+    }
+  },
+  "spicy-spray": {
+    "ja-hrkt": "とびだすハバネロ",
+    "ko": "하바네로분출",
+    "zh-hant": "辣椒噴發",
+    "fr": "Habanéruption",
+    "de": "Chilispritzer",
+    "es": "Salpicante",
+    "it": "Spargipiccante",
+    "en": "Spicy Spray",
+    "ja": "とびだすハバネロ",
+    "zh-hans": "辣椒喷发",
+    "es-419": "Salpicante",
+    "effect_entries": {
+      "en": {
+        "effect": "When the Pokémon takes damage from a move, it burns the attacker.",
+        "short_effect": "When the Pokémon takes damage from a move, it burns the attacker."
+      },
+      "fr": {
+        "effect": "Quand le Pokémon subit des dégâts d’une capacité, il brûle l’attaquant.",
+        "short_effect": "Quand le Pokémon subit des dégâts d’une capacité, il brûle l’attaquant."
+      },
+      "es": {
+        "effect": "Cuando el Pokémon recibe daño de un movimiento, quema al atacante.",
+        "short_effect": "Cuando el Pokémon recibe daño de un movimiento, quema al atacante."
+      },
+      "de": {
+        "effect": "Wenn das Pokémon durch eine Attacke Schaden erleidet, verbrennt es den Angreifer.",
+        "short_effect": "Wenn das Pokémon durch eine Attacke Schaden erleidet, verbrennt es den Angreifer."
+      },
+      "it": {
+        "effect": "Quando il Pokémon subisce danni da una mossa, brucia l'attaccante.",
+        "short_effect": "Quando il Pokémon subisce danni da una mossa, brucia l'attaccante."
+      },
+      "ja": {
+        "effect": "わざで ダメージを うけると、あいてを やけどに する。",
+        "short_effect": "わざで ダメージを うけると、あいてを やけどに する。"
+      },
+      "ko": {
+        "effect": "기술로 피해를 받으면 상대를 화상 상태로 만든다.",
+        "short_effect": "기술로 피해를 받으면 상대를 화상 상태로 만든다."
+      },
+      "zh-hans": {
+        "effect": "受到招式伤害时，会使对手陷入灼伤状态。",
+        "short_effect": "受到招式伤害时，会使对手陷入灼伤状态。"
+      },
+      "zh-hant": {
+        "effect": "受到招式傷害時，會使對手陷入灼傷狀態。",
+        "short_effect": "受到招式傷害時，會使對手陷入灼傷狀態。"
+      }
+    }
+  },
+  "special-order": {
+    "en": "Special Order",
+    "effect_entries": {
+      "en": {
+        "effect": "When the Pokémon enters a battle, its Sp. Atk stat is boosted by 1 stage.",
+        "short_effect": "When the Pokémon enters a battle, its Sp. Atk stat is boosted by 1 stage."
+      },
+      "fr": {
+        "effect": "Quand le Pokémon entre en combat, sa stat d’Attaque Spéciale augmente d’un niveau.",
+        "short_effect": "Quand le Pokémon entre en combat, sa stat d’Attaque Spéciale augmente d’un niveau."
+      },
+      "es": {
+        "effect": "Cuando el Pokémon entra en combate, su Ataque Especial sube un nivel.",
+        "short_effect": "Cuando el Pokémon entra en combate, su Ataque Especial sube un nivel."
+      },
+      "de": {
+        "effect": "Wenn das Pokémon in einen Kampf eingeführt wird, steigt sein Spezial-Angriff um eine Stufe.",
+        "short_effect": "Wenn das Pokémon in einen Kampf eingeführt wird, steigt sein Spezial-Angriff um eine Stufe."
+      },
+      "it": {
+        "effect": "Quando il Pokémon entra in battaglia, il suo Attacco Speciale aumenta di un livello.",
+        "short_effect": "Quando il Pokémon entra in battaglia, il suo Attacco Speciale aumenta di un livello."
+      },
+      "ja": {
+        "effect": "バトルに とうじょうしたとき、とくこうが 1段階 あがる。",
+        "short_effect": "バトルに とうじょうしたとき、とくこうが 1段階 あがる。"
+      },
+      "ko": {
+        "effect": "배틀에 등장했을 때 특수공격이 1랭크 오른다.",
+        "short_effect": "배틀에 등장했을 때 특수공격이 1랭크 오른다."
+      },
+      "zh-hans": {
+        "effect": "出场对战时，特攻提高1级。",
+        "short_effect": "出场对战时，特攻提高1级。"
+      },
+      "zh-hant": {
+        "effect": "出場對戰時，特攻提高1級。",
+        "short_effect": "出場對戰時，特攻提高1級。"
+      }
+    },
+    "es": "Orden Especial",
+    "es-419": "Orden Especial",
+    "fr": "Ordre Spécial",
+    "de": "Spezialbefehl",
+    "it": "Ordine Speciale",
+    "ja": "とくべつちゅうもん",
+    "ja-hrkt": "とくべつちゅうもん",
+    "ko": "특별주문",
+    "zh-hans": "特别订单",
+    "zh-hant": "特別訂單"
+  },
+  "surge-surfer": {
+    "ja-hrkt": "サーフテール",
+    "ko": "서핑테일",
+    "zh-hant": "衝浪之尾",
+    "fr": "Surf Caudal",
+    "de": "Surf-Schweif",
+    "es": "Cola Surf",
+    "it": "Codasurf",
+    "en": "Surge Surfer",
+    "ja": "サーフテール",
+    "zh-hans": "冲浪之尾",
+    "es-419": "Cola Surf",
+    "effect_entries": {
+      "fr": {
+        "effect": "Double la Vitesse de ce Pokémon sur un Champ Électrifié.",
+        "short_effect": "Double la Vitesse de ce Pokémon sur un Champ Électrifié."
+      },
+      "en": {
+        "effect": "Doubles this Pokémon's Speed on Electric Terrain.",
+        "short_effect": "Doubles this Pokémon's Speed on Electric Terrain."
+      },
+      "es": {
+        "effect": "Duplica la Velocidad de este Pokémon en el Campo Eléctrico.",
+        "short_effect": "Duplica la Velocidad de este Pokémon en el Campo Eléctrico."
+      },
+      "de": {
+        "effect": "Verdoppelt die Initiative dieses Pokémon auf dem Elektrofeld.",
+        "short_effect": "Verdoppelt die Initiative dieses Pokémon auf dem Elektrofeld."
+      },
+      "it": {
+        "effect": "Raddoppia la Velocità di questo Pokémon sul Campo Elettrico.",
+        "short_effect": "Raddoppia la Velocità di questo Pokémon sul Campo Elettrico."
+      },
+      "ja": {
+        "effect": "エレキフィールドのとき、このポケモンのすばやさは2倍になる。",
+        "short_effect": "エレキフィールドのとき、このポケモンのすばやさは2倍になる。"
+      },
+      "ko": {
+        "effect": "일렉트릭필드일 때 이 포켓몬의 스피드는 2배가 된다.",
+        "short_effect": "일렉트릭필드일 때 이 포켓몬의 스피드는 2배가 된다."
+      },
+      "zh-hans": {
+        "effect": "在电气场地上，这只宝可梦的速度变为2倍。",
+        "short_effect": "在电气场地上，这只宝可梦的速度变为2倍。"
+      },
+      "zh-hant": {
+        "effect": "在電氣場地上，這隻寶可夢的速度變為2倍。",
+        "short_effect": "在電氣場地上，這隻寶可夢的速度變為2倍。"
+      }
+    }
+  },
+  "tangling-hair": {
+    "ja-hrkt": "カーリーヘアー",
+    "ko": "컬리헤어",
+    "zh-hant": "捲髮",
+    "fr": "Mèche Rebelle",
+    "de": "Lockenkopf",
+    "es": "Rizos Rebeldes",
+    "it": "Boccolidoro",
+    "en": "Tangling Hair",
+    "ja": "カーリーヘアー",
+    "zh-hans": "卷发",
+    "es-419": "Rizos Rebeldes",
+    "effect_entries": {
+      "fr": {
+        "effect": "Quand ce Pokémon subit des dégâts réguliers de capacités à contact, la Vitesse des Pokémon attaquants diminue d’un niveau.",
+        "short_effect": "Quand ce Pokémon subit des dégâts réguliers de capacités à contact, la Vitesse des Pokémon attaquants diminue d’un niveau."
+      },
+      "en": {
+        "effect": "When this Pokémon takes regular damage from a contact move, the attacking Pokémon's Speed lowers by one stage.",
+        "short_effect": "When this Pokémon takes regular damage from a contact move, the attacking Pokémon's Speed lowers by one stage."
+      },
+      "es": {
+        "effect": "Cuando este Pokémon recibe daño normal de un movimiento de contacto, la Velocidad del atacante baja un nivel.",
+        "short_effect": "Cuando este Pokémon recibe daño normal de un movimiento de contacto, la Velocidad del atacante baja un nivel."
+      },
+      "de": {
+        "effect": "Wenn dieses Pokémon durch eine Kontakt-Attacke normalen Schaden nimmt, sinkt die Initiative des Angreifers um eine Stufe.",
+        "short_effect": "Wenn dieses Pokémon durch eine Kontakt-Attacke normalen Schaden nimmt, sinkt die Initiative des Angreifers um eine Stufe."
+      },
+      "it": {
+        "effect": "Quando questo Pokémon subisce danni normali da una mossa di contatto, la Velocità dell'attaccante diminuisce di un livello.",
+        "short_effect": "Quando questo Pokémon subisce danni normali da una mossa di contatto, la Velocità dell'attaccante diminuisce di un livello."
+      },
+      "ja": {
+        "effect": "せっしょくするわざで通常のダメージを受けると、相手のすばやさを1段階下げる。",
+        "short_effect": "せっしょくするわざで通常のダメージを受けると、相手のすばやさを1段階下げる。"
+      },
+      "ko": {
+        "effect": "접촉하는 기술로 일반적인 피해를 받으면 상대의 스피드를 1랭크 떨어뜨린다.",
+        "short_effect": "접촉하는 기술로 일반적인 피해를 받으면 상대의 스피드를 1랭크 떨어뜨린다."
+      },
+      "zh-hans": {
+        "effect": "受到接触类招式的普通伤害时，令攻击方的速度降低1级。",
+        "short_effect": "受到接触类招式的普通伤害时，令攻击方的速度降低1级。"
+      },
+      "zh-hant": {
+        "effect": "受到接觸類招式的普通傷害時，令攻擊方的速度降低1級。",
+        "short_effect": "受到接觸類招式的普通傷害時，令攻擊方的速度降低1級。"
+      }
+    }
+  },
+  "galvanize": {
+    "ja-hrkt": "エレキスキン",
+    "ko": "일렉트릭스킨",
+    "zh-hant": "電氣皮膚",
+    "fr": "Peau Électrique",
+    "de": "Elektrohaut",
+    "es": "Piel Eléctrica",
+    "it": "Pellelettro",
+    "en": "Galvanize",
+    "ja": "エレキスキン",
+    "zh-hans": "电气皮肤",
+    "es-419": "Piel Eléctrica",
+    "effect_entries": {
+      "fr": {
+        "effect": "Les capacités Normal de ce Pokémon sont Électrik et ont leur puissance augmentée de 1.2×.",
+        "short_effect": "Les capacités Normal de ce Pokémon sont Électrik et ont leur puissance augmentée de 1.2×."
+      },
+      "en": {
+        "effect": "This Pokémon's Normal moves are Electric and have their power increased to 1.2×.",
+        "short_effect": "This Pokémon's Normal moves are Electric and have their power increased to 1.2×."
+      },
+      "es": {
+        "effect": "Los movimientos de tipo Normal de este Pokémon son de tipo Eléctrico y su potencia aumenta a 1,2×.",
+        "short_effect": "Los movimientos de tipo Normal de este Pokémon son de tipo Eléctrico y su potencia aumenta a 1,2×."
+      },
+      "de": {
+        "effect": "Die Normal-Attacken dieses Pokémon werden zu Elektro-Attacken und ihre Stärke steigt auf das 1,2-Fache.",
+        "short_effect": "Die Normal-Attacken dieses Pokémon werden zu Elektro-Attacken und ihre Stärke steigt auf das 1,2-Fache."
+      },
+      "it": {
+        "effect": "Le mosse di tipo Normale di questo Pokémon diventano di tipo Elettro e la loro potenza aumenta a 1,2×.",
+        "short_effect": "Le mosse di tipo Normale di questo Pokémon diventano di tipo Elettro e la loro potenza aumenta a 1,2×."
+      },
+      "ja": {
+        "effect": "このポケモンのノーマルタイプのわざはでんきタイプになり、威力が1.2倍になる。",
+        "short_effect": "このポケモンのノーマルタイプのわざはでんきタイプになり、威力が1.2倍になる。"
+      },
+      "ko": {
+        "effect": "이 포켓몬의 노말타입 기술은 전기타입이 되며 위력이 1.2배가 된다.",
+        "short_effect": "이 포켓몬의 노말타입 기술은 전기타입이 되며 위력이 1.2배가 된다."
+      },
+      "zh-hans": {
+        "effect": "这只宝可梦的一般属性招式变为电属性，威力变为1.2倍。",
+        "short_effect": "这只宝可梦的一般属性招式变为电属性，威力变为1.2倍。"
+      },
+      "zh-hant": {
+        "effect": "這隻寶可夢的一般屬性招式變為電屬性，威力變為1.2倍。",
+        "short_effect": "這隻寶可夢的一般屬性招式變為電屬性，威力變為1.2倍。"
+      }
+    }
+  },
+  "power-of-alchemy": {
+    "ja-hrkt": "かがくのちから",
+    "ko": "과학의힘",
+    "zh-hant": "化學之力",
+    "fr": "Osmose",
+    "de": "Chemiekraft",
+    "es": "Reacción Química",
+    "it": "Forza Chimica",
+    "en": "Power of Alchemy",
+    "ja": "かがくのちから",
+    "zh-hans": "化学之力",
+    "es-419": "Reacción Química",
+    "effect_entries": {
+      "fr": {
+        "effect": "Quand un allié est mis KO, ce Pokémon gagne son Talent.",
+        "short_effect": "Quand un allié est mis KO, ce Pokémon gagne son Talent."
+      },
+      "en": {
+        "effect": "When an ally faints, this Pokémon gains its Ability.",
+        "short_effect": "When an ally faints, this Pokémon gains its Ability."
+      },
+      "es": {
+        "effect": "Cuando un aliado se debilita, este Pokémon obtiene su habilidad.",
+        "short_effect": "Cuando un aliado se debilita, este Pokémon obtiene su habilidad."
+      },
+      "de": {
+        "effect": "Wenn ein Verbündeter besiegt wird, übernimmt dieses Pokémon dessen Fähigkeit.",
+        "short_effect": "Wenn ein Verbündeter besiegt wird, übernimmt dieses Pokémon dessen Fähigkeit."
+      },
+      "it": {
+        "effect": "Quando un alleato va KO, questo Pokémon ottiene la sua abilità.",
+        "short_effect": "Quando un alleato va KO, questo Pokémon ottiene la sua abilità."
+      },
+      "ja": {
+        "effect": "みかたが ひんしに なったとき、そのポケモンの とくせいを もつ。",
+        "short_effect": "みかたが ひんしに なったとき、そのポケモンの とくせいを もつ。"
+      },
+      "ko": {
+        "effect": "같은 편이 기절했을 때 그 포켓몬의 특성을 얻는다.",
+        "short_effect": "같은 편이 기절했을 때 그 포켓몬의 특성을 얻는다."
+      },
+      "zh-hans": {
+        "effect": "当同伴濒死时，获得该同伴的特性。",
+        "short_effect": "当同伴濒死时，获得该同伴的特性。"
+      },
+      "zh-hant": {
+        "effect": "當同伴瀕死時，獲得該同伴的特性。",
+        "short_effect": "當同伴瀕死時，獲得該同伴的特性。"
+      }
+    }
+  },
+  "pastel-veil": {
+    "ja-hrkt": "パステルベール",
+    "ko": "파스텔베일",
+    "zh-hant": "粉彩護幕",
+    "fr": "Voile Pastel",
+    "de": "Pastellhülle",
+    "es": "Velo Pastel",
+    "it": "Pastelvelo",
+    "en": "Pastel Veil",
+    "ja": "パステルベール",
+    "zh-hans": "粉彩护幕",
+    "es-419": "Velo Pastel",
+    "effect_entries": {
+      "fr": {
+        "effect": "Empêche le Pokémon et ses alliés d’être empoisonnés. Il soigne aussi le poison de ses alliés quand il entre sur le champ de bataille.",
+        "short_effect": "Empêche le Pokémon et ses alliés d’être empoisonnés. Il soigne aussi le poison de ses alliés quand il entre sur le champ de bataille."
+      },
+      "en": {
+        "effect": "Prevents the Pokémon and its allies from being poisoned. It also cures its allies' poisoning when it enters the battlefield.",
+        "short_effect": "Prevents the Pokémon and its allies from being poisoned. It also cures its allies' poisoning when it enters the battlefield."
+      },
+      "es": {
+        "effect": "Evita que el Pokémon y sus aliados se envenenen. También cura el envenenamiento de sus aliados al entrar en combate.",
+        "short_effect": "Evita que el Pokémon y sus aliados se envenenen. También cura el envenenamiento de sus aliados al entrar en combate."
+      },
+      "de": {
+        "effect": "Verhindert, dass dieses Pokémon und seine Verbündeten vergiftet werden. Bei Kampfeintritt heilt es außerdem die Vergiftung seiner Verbündeten.",
+        "short_effect": "Verhindert, dass dieses Pokémon und seine Verbündeten vergiftet werden. Bei Kampfeintritt heilt es außerdem die Vergiftung seiner Verbündeten."
+      },
+      "it": {
+        "effect": "Impedisce a questo Pokémon e ai suoi alleati di essere avvelenati. Inoltre cura i suoi alleati dall'avvelenamento quando entra in campo.",
+        "short_effect": "Impedisce a questo Pokémon e ai suoi alleati di essere avvelenati. Inoltre cura i suoi alleati dall'avvelenamento quando entra in campo."
+      },
+      "ja": {
+        "effect": "このポケモンと みかたは どくに ならない。登場したとき、みかたの どくを かいふくする。",
+        "short_effect": "このポケモンと みかたは どくに ならない。登場したとき、みかたの どくを かいふくする。"
+      },
+      "ko": {
+        "effect": "이 포켓몬과 같은 편은 독에 걸리지 않는다. 등장했을 때 같은 편의 독을 회복한다.",
+        "short_effect": "이 포켓몬과 같은 편은 독에 걸리지 않는다. 등장했을 때 같은 편의 독을 회복한다."
+      },
+      "zh-hans": {
+        "effect": "这只宝可梦和同伴不会陷入中毒状态。出场时还会治愈同伴的中毒状态。",
+        "short_effect": "这只宝可梦和同伴不会陷入中毒状态。出场时还会治愈同伴的中毒状态。"
+      },
+      "zh-hant": {
+        "effect": "這隻寶可夢和同伴不會陷入中毒狀態。出場時還會治癒同伴的中毒狀態。",
+        "short_effect": "這隻寶可夢和同伴不會陷入中毒狀態。出場時還會治癒同伴的中毒狀態。"
+      }
+    }
+  },
+  "quick-draw": {
+    "ja-hrkt": "クイックドロウ",
+    "ko": "퀵드로",
+    "zh-hant": "速擊",
+    "fr": "Tir Vif",
+    "de": "Schnellschuss",
+    "es": "Mano Rápida",
+    "it": "Colpolesto",
+    "en": "Quick Draw",
+    "ja": "クイックドロウ",
+    "zh-hans": "速击",
+    "es-419": "Mano Rápida",
+    "effect_entries": {
+      "fr": {
+        "effect": "Permet au Pokémon d’agir en premier occasionnellement.",
+        "short_effect": "Permet au Pokémon d’agir en premier occasionnellement."
+      },
+      "en": {
+        "effect": "Enables the Pokémon to move first occasionally.",
+        "short_effect": "Enables the Pokémon to move first occasionally."
+      },
+      "es": {
+        "effect": "Permite al Pokémon actuar primero de forma ocasional.",
+        "short_effect": "Permite al Pokémon actuar primero de forma ocasional."
+      },
+      "de": {
+        "effect": "Ermöglicht es dem Pokémon, gelegentlich zuerst zu handeln.",
+        "short_effect": "Ermöglicht es dem Pokémon, gelegentlich zuerst zu handeln."
+      },
+      "it": {
+        "effect": "Permette al Pokémon di agire per primo occasionalmente.",
+        "short_effect": "Permette al Pokémon di agire per primo occasionalmente."
+      },
+      "ja": {
+        "effect": "ときどき さきに こうどうできる。",
+        "short_effect": "ときどき さきに こうどうできる。"
+      },
+      "ko": {
+        "effect": "가끔 먼저 행동할 수 있다.",
+        "short_effect": "가끔 먼저 행동할 수 있다."
+      },
+      "zh-hans": {
+        "effect": "有时能够先制行动。",
+        "short_effect": "有时能够先制行动。"
+      },
+      "zh-hant": {
+        "effect": "有時能夠先制行動。",
+        "short_effect": "有時能夠先制行動。"
+      }
+    }
+  },
+  "curious-medicine": {
+    "ja-hrkt": "きみょうなくすり",
+    "ko": "기묘한약",
+    "zh-hant": "怪藥",
+    "fr": "Breuvage Suspect",
+    "de": "Kuriose Arznei",
+    "es": "Medicina Extraña",
+    "it": "Stranofarmaco",
+    "en": "Curious Medicine",
+    "ja": "きみょうなくすり",
+    "zh-hans": "怪药",
+    "es-419": "Medicina Extraña",
+    "effect_entries": {
+      "fr": {
+        "effect": "Réinitialise tous les changements de stat en entrant sur le champ de bataille.",
+        "short_effect": "Réinitialise tous les changements de stat en entrant sur le champ de bataille."
+      },
+      "en": {
+        "effect": "Resets all stat changes upon entering battlefield.",
+        "short_effect": "Resets all stat changes upon entering battlefield."
+      },
+      "es": {
+        "effect": "Restablece todos los cambios de características de sus aliados al entrar en combate.",
+        "short_effect": "Restablece todos los cambios de características de sus aliados al entrar en combate."
+      },
+      "de": {
+        "effect": "Setzt beim Kampfeintritt alle Statuswertveränderungen der Verbündeten zurück.",
+        "short_effect": "Setzt beim Kampfeintritt alle Statuswertveränderungen der Verbündeten zurück."
+      },
+      "it": {
+        "effect": "Azzera tutte le modifiche alle statistiche degli alleati quando entra in campo.",
+        "short_effect": "Azzera tutte le modifiche alle statistiche degli alleati quando entra in campo."
+      },
+      "ja": {
+        "effect": "登場したとき、みかたの のうりょくへんかを リセットする。",
+        "short_effect": "登場したとき、みかたの のうりょくへんかを リセットする。"
+      },
+      "ko": {
+        "effect": "등장했을 때 같은 편의 능력 변화를 초기화한다.",
+        "short_effect": "등장했을 때 같은 편의 능력 변화를 초기화한다."
+      },
+      "zh-hans": {
+        "effect": "出场时，重置同伴的能力变化。",
+        "short_effect": "出场时，重置同伴的能力变化。"
+      },
+      "zh-hant": {
+        "effect": "出場時，重置同伴的能力變化。",
+        "short_effect": "出場時，重置同伴的能力變化。"
+      }
+    }
+  },
+  "gorilla-tactics": {
+    "ja-hrkt": "ごりむちゅう",
+    "ko": "무아지경",
+    "zh-hant": "一猩一意",
+    "fr": "Entêtement",
+    "de": "Affenfokus",
+    "es": "Monotema",
+    "it": "Vigorilla",
+    "en": "Gorilla Tactics",
+    "ja": "ごりむちゅう",
+    "zh-hans": "一猩一意",
+    "es-419": "Monotema",
+    "effect_entries": {
+      "fr": {
+        "effect": "Booste la stat d’Attaque du Pokémon mais autorise seulement l’utilisation de la première capacité sélectionnée.",
+        "short_effect": "Booste la stat d’Attaque du Pokémon mais autorise seulement l’utilisation de la première capacité sélectionnée."
+      },
+      "en": {
+        "effect": "Boosts the Pokémon's Attack stat but only allows the use of the first selected move.",
+        "short_effect": "Boosts the Pokémon's Attack stat but only allows the use of the first selected move."
+      },
+      "es": {
+        "effect": "Aumenta la estadística de Ataque del Pokémon, pero solo permite usar el primer movimiento seleccionado.",
+        "short_effect": "Aumenta la estadística de Ataque del Pokémon, pero solo permite usar el primer movimiento seleccionado."
+      },
+      "de": {
+        "effect": "Erhöht den Angriff des Pokémon, erlaubt aber nur den Einsatz der zuerst gewählten Attacke.",
+        "short_effect": "Erhöht den Angriff des Pokémon, erlaubt aber nur den Einsatz der zuerst gewählten Attacke."
+      },
+      "it": {
+        "effect": "Aumenta la statistica Attacco del Pokémon, ma consente di usare solo la prima mossa selezionata.",
+        "short_effect": "Aumenta la statistica Attacco del Pokémon, ma consente di usare solo la prima mossa selezionata."
+      },
+      "ja": {
+        "effect": "こうげきが あがるが、さいしょに えらんだ わざしか つかえなくなる。",
+        "short_effect": "こうげきが あがるが、さいしょに えらんだ わざしか つかえなくなる。"
+      },
+      "ko": {
+        "effect": "공격이 올라가지만 처음 선택한 기술만 사용할 수 있다.",
+        "short_effect": "공격이 올라가지만 처음 선택한 기술만 사용할 수 있다."
+      },
+      "zh-hans": {
+        "effect": "攻击会提高，但只能使用最初选择的招式。",
+        "short_effect": "攻击会提高，但只能使用最初选择的招式。"
+      },
+      "zh-hant": {
+        "effect": "攻擊會提高，但只能使用最初選擇的招式。",
+        "short_effect": "攻擊會提高，但只能使用最初選擇的招式。"
+      }
+    }
+  },
+  "mimicry": {
+    "ja-hrkt": "ぎたい",
+    "ko": "의태",
+    "zh-hant": "擬態",
+    "fr": "Mimétisme",
+    "de": "Mimese",
+    "es": "Mimetismo",
+    "it": "Mimetismo",
+    "en": "Mimicry",
+    "ja": "ぎたい",
+    "zh-hans": "拟态",
+    "es-419": "Mimetismo",
+    "effect_entries": {
+      "fr": {
+        "effect": "Change de type selon le terrain.",
+        "short_effect": "Change de type selon le terrain."
+      },
+      "en": {
+        "effect": "Changes type depending on the terrain.",
+        "short_effect": "Changes type depending on the terrain."
+      },
+      "es": {
+        "effect": "Cambia de tipo según el terreno.",
+        "short_effect": "Cambia de tipo según el terreno."
+      },
+      "de": {
+        "effect": "Ändert seinen Typ je nach Terrain.",
+        "short_effect": "Ändert seinen Typ je nach Terrain."
+      },
+      "it": {
+        "effect": "Cambia tipo a seconda del terreno.",
+        "short_effect": "Cambia tipo a seconda del terreno."
+      },
+      "ja": {
+        "effect": "フィールドの じょうきょうに あわせて タイプが かわる。",
+        "short_effect": "フィールドの じょうきょうに あわせて タイプが かわる。"
+      },
+      "ko": {
+        "effect": "필드의 상황에 따라 타입이 바뀐다.",
+        "short_effect": "필드의 상황에 따라 타입이 바뀐다."
+      },
+      "zh-hans": {
+        "effect": "会根据场地的状况改变属性。",
+        "short_effect": "会根据场地的状况改变属性。"
+      },
+      "zh-hant": {
+        "effect": "會根據場地的狀況改變屬性。",
+        "short_effect": "會根據場地的狀況改變屬性。"
+      }
+    }
   }
 }

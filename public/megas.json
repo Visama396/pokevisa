@@ -272,6 +272,140 @@
       ]
     }
   ],
+  "26": [
+    {
+      "name": "raichu-mega-x",
+      "suffix": "X",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10304.png",
+      "types": [
+        "electric"
+      ],
+      "abilities": [
+        "electric-surge"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 60,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 95,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 90,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 95,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 110,
+          "effort": 0
+        }
+      ]
+    },
+    {
+      "name": "raichu-mega-y",
+      "suffix": "Y",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10305.png",
+      "types": [
+        "electric"
+      ],
+      "abilities": [
+        "no-guard"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 60,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 100,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 55,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 160,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 80,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 130,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "36": [
+    {
+      "name": "clefable-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10278.png",
+      "types": [
+        "fairy",
+        "flying"
+      ],
+      "abilities": [
+        "magic-bounce"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 95,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 80,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 93,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 70,
+          "effort": 0
+        }
+      ]
+    }
+  ],
   "65": [
     {
       "name": "alakazam-mega",
@@ -312,6 +446,52 @@
         {
           "name": "speed",
           "value": 150,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "71": [
+    {
+      "name": "victreebel-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10279.png",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "abilities": [
+        "innards-out"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 80,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 95,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 70,
           "effort": 0
         }
       ]
@@ -449,6 +629,52 @@
         {
           "name": "speed",
           "value": 100,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "121": [
+    {
+      "name": "starmie-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10280.png",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "abilities": [
+        "huge-power"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 60,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 100,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 105,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 130,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 105,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 120,
           "effort": 0
         }
       ]
@@ -592,6 +818,52 @@
       ]
     }
   ],
+  "149": [
+    {
+      "name": "dragonite-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10281.png",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "abilities": [
+        "multiscale"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 91,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 124,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 115,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 145,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 100,
+          "effort": 0
+        }
+      ]
+    }
+  ],
   "150": [
     {
       "name": "mewtwo-mega-x",
@@ -676,6 +948,98 @@
         {
           "name": "speed",
           "value": 140,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "154": [
+    {
+      "name": "meganium-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10282.png",
+      "types": [
+        "grass",
+        "fairy"
+      ],
+      "abilities": [
+        "mega-sol"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 80,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 92,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 115,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 143,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 115,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 80,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "160": [
+    {
+      "name": "feraligatr-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10283.png",
+      "types": [
+        "water",
+        "dragon"
+      ],
+      "abilities": [
+        "dragonize"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 160,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 89,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 93,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 78,
           "effort": 0
         }
       ]
@@ -860,6 +1224,52 @@
         {
           "name": "speed",
           "value": 75,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "227": [
+    {
+      "name": "skarmory-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10284.png",
+      "types": [
+        "steel",
+        "flying"
+      ],
+      "abilities": [
+        "stalwart"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 140,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 40,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 100,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 110,
           "effort": 0
         }
       ]
@@ -1552,6 +1962,52 @@
       ]
     }
   ],
+  "358": [
+    {
+      "name": "chimecho-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10306.png",
+      "types": [
+        "psychic",
+        "steel"
+      ],
+      "abilities": [
+        "levitate"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 75,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 50,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 120,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 65,
+          "effort": 0
+        }
+      ]
+    }
+  ],
   "359": [
     {
       "name": "absol-mega",
@@ -1592,6 +2048,50 @@
         {
           "name": "speed",
           "value": 115,
+          "effort": 0
+        }
+      ]
+    },
+    {
+      "name": "absol-mega-z",
+      "suffix": "Z",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10307.png",
+      "types": [
+        "dark",
+        "ghost"
+      ],
+      "abilities": [
+        "sharpness"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 154,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 60,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 75,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 60,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 151,
           "effort": 0
         }
       ]
@@ -1872,6 +2372,52 @@
       ]
     }
   ],
+  "398": [
+    {
+      "name": "staraptor-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10308.png",
+      "types": [
+        "fighting",
+        "flying"
+      ],
+      "abilities": [
+        "contrary"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 140,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 100,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 60,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 90,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 110,
+          "effort": 0
+        }
+      ]
+    }
+  ],
   "428": [
     {
       "name": "lopunny-mega",
@@ -1962,6 +2508,49 @@
           "effort": 0
         }
       ]
+    },
+    {
+      "name": "garchomp-mega-z",
+      "suffix": "Z",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10309.png",
+      "types": [
+        "dragon"
+      ],
+      "abilities": [
+        "levitate"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 108,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 130,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 141,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 151,
+          "effort": 0
+        }
+      ]
     }
   ],
   "448": [
@@ -2005,6 +2594,50 @@
         {
           "name": "speed",
           "value": 112,
+          "effort": 0
+        }
+      ]
+    },
+    {
+      "name": "lucario-mega-z",
+      "suffix": "Z",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10310.png",
+      "types": [
+        "fighting",
+        "steel"
+      ],
+      "abilities": [
+        "aura-guard"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 100,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 164,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 151,
           "effort": 0
         }
       ]
@@ -2102,6 +2735,235 @@
       ]
     }
   ],
+  "478": [
+    {
+      "name": "froslass-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10285.png",
+      "types": [
+        "ice",
+        "ghost"
+      ],
+      "abilities": [
+        "snow-warning"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 80,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 140,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 100,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 120,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "485": [
+    {
+      "name": "heatran-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10311.png",
+      "types": [
+        "fire",
+        "steel"
+      ],
+      "abilities": [
+        "water-compaction"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 91,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 120,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 106,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 175,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 141,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 67,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "491": [
+    {
+      "name": "darkrai-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10312.png",
+      "types": [
+        "dark"
+      ],
+      "abilities": [
+        "bad-dreams"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 120,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 130,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 165,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 130,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 85,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "500": [
+    {
+      "name": "emboar-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10286.png",
+      "types": [
+        "fire",
+        "fighting"
+      ],
+      "abilities": [
+        "mold-breaker"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 148,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 75,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 75,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "530": [
+    {
+      "name": "excadrill-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10287.png",
+      "types": [
+        "ground",
+        "steel"
+      ],
+      "abilities": [
+        "piercing-drill"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 165,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 100,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 103,
+          "effort": 0
+        }
+      ]
+    }
+  ],
   "531": [
     {
       "name": "audino-mega",
@@ -2148,6 +3010,782 @@
       ]
     }
   ],
+  "545": [
+    {
+      "name": "scolipede-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10288.png",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "abilities": [
+        "shell-armor"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 60,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 140,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 149,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 75,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 99,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 62,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "560": [
+    {
+      "name": "scrafty-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10289.png",
+      "types": [
+        "dark",
+        "fighting"
+      ],
+      "abilities": [
+        "intimidate"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 130,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 55,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 68,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "604": [
+    {
+      "name": "eelektross-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10290.png",
+      "types": [
+        "electric"
+      ],
+      "abilities": [
+        "eelevate"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 145,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 80,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 90,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 80,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "609": [
+    {
+      "name": "chandelure-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10291.png",
+      "types": [
+        "ghost",
+        "fire"
+      ],
+      "abilities": [
+        "infiltrator"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 60,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 75,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 175,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 90,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "623": [
+    {
+      "name": "golurk-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10313.png",
+      "types": [
+        "ground",
+        "ghost"
+      ],
+      "abilities": [
+        "unseen-fist"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 89,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 159,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 105,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 105,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 55,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "652": [
+    {
+      "name": "chesnaught-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10292.png",
+      "types": [
+        "grass",
+        "fighting"
+      ],
+      "abilities": [
+        "bulletproof"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 88,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 137,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 172,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 74,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 115,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 44,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "655": [
+    {
+      "name": "delphox-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10293.png",
+      "types": [
+        "fire",
+        "psychic"
+      ],
+      "abilities": [
+        "levitate"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 75,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 69,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 72,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 159,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 134,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "658": [
+    {
+      "name": "greninja-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10294.png",
+      "types": [
+        "water",
+        "dark"
+      ],
+      "abilities": [
+        "protean"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 72,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 77,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 133,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 81,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 142,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "668": [
+    {
+      "name": "pyroar-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10295.png",
+      "types": [
+        "fire",
+        "normal"
+      ],
+      "abilities": [
+        "fire-mane"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 86,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 88,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 92,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 129,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 86,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 126,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "670": [
+    {
+      "name": "floette-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10296.png",
+      "types": [
+        "fairy"
+      ],
+      "abilities": [
+        "fairy-aura"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 74,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 87,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 155,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 148,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 102,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "678": [
+    {
+      "name": "meowstic-male-mega",
+      "suffix": "Male",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10314.png",
+      "types": [
+        "psychic"
+      ],
+      "abilities": [
+        "trace"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 74,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 48,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 76,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 143,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 101,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 124,
+          "effort": 0
+        }
+      ]
+    },
+    {
+      "name": "meowstic-female-mega",
+      "suffix": "Female",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10326.png",
+      "types": [
+        "psychic"
+      ],
+      "abilities": [
+        "trace"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 74,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 48,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 76,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 143,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 101,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 124,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "687": [
+    {
+      "name": "malamar-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10297.png",
+      "types": [
+        "dark",
+        "psychic"
+      ],
+      "abilities": [
+        "contrary"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 86,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 102,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 88,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 98,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 120,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 88,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "689": [
+    {
+      "name": "barbaracle-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10298.png",
+      "types": [
+        "rock",
+        "fighting"
+      ],
+      "abilities": [
+        "tough-claws"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 72,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 140,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 130,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 64,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 106,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 88,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "691": [
+    {
+      "name": "dragalge-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10299.png",
+      "types": [
+        "poison",
+        "dragon"
+      ],
+      "abilities": [
+        "regenerator"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 105,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 132,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 163,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 44,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "701": [
+    {
+      "name": "hawlucha-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10300.png",
+      "types": [
+        "fighting",
+        "flying"
+      ],
+      "abilities": [
+        "no-guard"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 78,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 137,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 100,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 74,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 93,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 118,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "718": [
+    {
+      "name": "zygarde-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10301.png",
+      "types": [
+        "dragon",
+        "ground"
+      ],
+      "abilities": [
+        "aura-break"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 216,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 91,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 216,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 100,
+          "effort": 0
+        }
+      ]
+    }
+  ],
   "719": [
     {
       "name": "diancie-mega",
@@ -2189,6 +3827,596 @@
         {
           "name": "speed",
           "value": 110,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "740": [
+    {
+      "name": "crabominable-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10315.png",
+      "types": [
+        "fighting",
+        "ice"
+      ],
+      "abilities": [
+        "iron-fist"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 97,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 157,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 122,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 62,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 107,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 33,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "768": [
+    {
+      "name": "golisopod-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10316.png",
+      "types": [
+        "bug",
+        "steel"
+      ],
+      "abilities": [
+        "tough-claws"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 75,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 150,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 175,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 120,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 40,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "780": [
+    {
+      "name": "drampa-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10302.png",
+      "types": [
+        "normal",
+        "dragon"
+      ],
+      "abilities": [
+        "berserk"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 78,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 110,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 160,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 116,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 36,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "801": [
+    {
+      "name": "magearna-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10317.png",
+      "types": [
+        "steel",
+        "fairy"
+      ],
+      "abilities": [
+        "soul-heart"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 80,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 115,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 170,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 115,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 95,
+          "effort": 0
+        }
+      ]
+    },
+    {
+      "name": "magearna-original-mega",
+      "suffix": "Original",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10318.png",
+      "types": [
+        "steel",
+        "fairy"
+      ],
+      "abilities": [
+        "soul-heart"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 80,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 115,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 170,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 115,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 95,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "807": [
+    {
+      "name": "zeraora-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10319.png",
+      "types": [
+        "electric"
+      ],
+      "abilities": [
+        "volt-absorb"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 88,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 157,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 75,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 147,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 80,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 153,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "870": [
+    {
+      "name": "falinks-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10303.png",
+      "types": [
+        "fighting"
+      ],
+      "abilities": [
+        "defiant"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 70,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 100,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "952": [
+    {
+      "name": "scovillain-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10320.png",
+      "types": [
+        "grass",
+        "fire"
+      ],
+      "abilities": [
+        "spicy-spray"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 138,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 138,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 85,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 75,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "970": [
+    {
+      "name": "glimmora-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10321.png",
+      "types": [
+        "rock",
+        "poison"
+      ],
+      "abilities": [
+        "adaptability"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 83,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 90,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 105,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 150,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 96,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 101,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "978": [
+    {
+      "name": "tatsugiri-curly-mega",
+      "suffix": "Curly",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10322.png",
+      "types": [
+        "dragon",
+        "water"
+      ],
+      "abilities": [
+        "special-order"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 68,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 90,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 92,
+          "effort": 0
+        }
+      ]
+    },
+    {
+      "name": "tatsugiri-droopy-mega",
+      "suffix": "Droopy",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10323.png",
+      "types": [
+        "dragon",
+        "water"
+      ],
+      "abilities": [
+        "special-order"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 68,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 90,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 92,
+          "effort": 0
+        }
+      ]
+    },
+    {
+      "name": "tatsugiri-stretchy-mega",
+      "suffix": "Stretchy",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10324.png",
+      "types": [
+        "dragon",
+        "water"
+      ],
+      "abilities": [
+        "special-order"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 68,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 65,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 90,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 135,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 125,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 92,
+          "effort": 0
+        }
+      ]
+    }
+  ],
+  "998": [
+    {
+      "name": "baxcalibur-mega",
+      "suffix": "",
+      "sprite": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/10325.png",
+      "types": [
+        "dragon",
+        "ice"
+      ],
+      "abilities": [
+        "thermal-exchange"
+      ],
+      "baseStats": [
+        {
+          "name": "hp",
+          "value": 115,
+          "effort": 0
+        },
+        {
+          "name": "attack",
+          "value": 175,
+          "effort": 0
+        },
+        {
+          "name": "defense",
+          "value": 117,
+          "effort": 0
+        },
+        {
+          "name": "special-attack",
+          "value": 105,
+          "effort": 0
+        },
+        {
+          "name": "special-defense",
+          "value": 101,
+          "effort": 0
+        },
+        {
+          "name": "speed",
+          "value": 87,
           "effort": 0
         }
       ]

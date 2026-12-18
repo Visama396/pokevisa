@@ -21,6 +21,10 @@ const TYPE_ORDER = [
 export default function Dex() {
   const [filteredPokemons, setFilteredPokemons] = useState([]);
   const [pokemons, setPokemons] = useState([]);
+  // Regional variants (Alolan/Galarian/Hisuian/Paldean) live in a separate
+  // file; they only join the grid when the user is searching, so the default
+  // Pokédex listing stays one card per national species.
+  const [regionalPokemons, setRegionalPokemons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState(getLanguage());
@@ -37,14 +41,20 @@ export default function Dex() {
 
   useEffect(() => {
     async function loadPokedex() {
-      const res = await fetch("/pokedex.json");
+      const [res, regionalRes] = await Promise.all([
+        fetch("/pokedex.json"),
+        fetch("/regional_forms.json").catch(() => null),
+      ]);
 
       if (!res.ok) {
         throw new Error("Failed to load pokedex.json");
       }
 
       const data = await res.json();
+      const regionalData =
+        regionalRes && regionalRes.ok ? await regionalRes.json() : [];
       setPokemons(data);
+      setRegionalPokemons(regionalData);
       setFilteredPokemons(data);
       setLoading(false);
     }
@@ -55,7 +65,10 @@ export default function Dex() {
   useEffect(() => {
     const raw = query.trim();
     const terms = raw ? raw.split(",").map(term => normalize(term)).filter(Boolean) : [];
-    const filtered = pokemons.filter((pokemon) => {
+    // Regional forms join the pool only while searching (matching the
+    // requested "type Slowpoke → Slowpoke + Galarian Slowpoke" behaviour).
+    const pool = terms.length > 0 ? [...pokemons, ...regionalPokemons] : pokemons;
+    const filtered = pool.filter((pokemon) => {
       // Type filter is independent from the text search, so they combine.
       if (selectedType && !pokemon.types.includes(selectedType)) return false;
       if (terms.length === 0) return true;
@@ -68,7 +81,7 @@ export default function Dex() {
       return terms.some(term => haystack.includes(term));
     });
     setFilteredPokemons(filtered);
-  }, [query, language, pokemons, selectedType]);
+  }, [query, language, pokemons, regionalPokemons, selectedType]);
 
   // Labels for the wheel: "All types" first, then every type in the current language.
   const typeOptions = useMemo(

@@ -2,18 +2,14 @@ import fs from "fs/promises";
 
 // Builds public/megas.json: one-time enrichment attaching Mega Evolution data
 // (base stats, abilities, types, sprite) to every species that has one. Megas
-// live in PokeAPI as extra /pokemon varieties (IDs ~10033-10099), NOT as
-// evolution-chain entries, so they are kept out of pokedex.json and exposed
-// separately for PokemonDetails.jsx (fetched like moves.json/abilities.json).
+// live in PokeAPI as extra /pokemon varieties, NOT as evolution-chain entries,
+// so they are kept out of pokedex.json and exposed separately for
+// PokemonDetails.jsx (fetched like moves.json/abilities.json).
 //
 // Also merges any missing mega abilities into public/abilities.json so the
 // details page can show localized names + effect tooltips for them.
 
 const BASE_URL = "https://pokeapi.co/api/v2";
-
-// Mega forms are Gen 6 battle-only varieties; scanning this range picks them
-// up without touching every species in the API.
-const ID_RANGE = [10001, 10199];
 
 async function fetchJSON(url) {
   const res = await fetch(url, { headers: { "User-Agent": "pokevisa-build" } });
@@ -38,11 +34,22 @@ async function mapLimit(array, limit, asyncFn) {
   return results;
 }
 
-// Derived label suffix for a mega form, e.g. "X"/"Y" for charizard-mega-x, or
-// "" for venusaur-mega (single-mega species). The UI renders "Charizard X".
-function megaSuffix(name) {
-  const match = name.match(/-mega(?:-([a-z]+))?$/);
-  return match?.[1]?.toUpperCase() ?? "";
+// Derived label suffix for a mega form relative to its base species:
+//   charizard-mega-x  -> "X"
+//   absol-mega-z      -> "Z"
+//   meowstic-male-mega -> "Male"
+//   tatsugiri-curly-mega -> "Curly"
+//   magearna-original-mega -> "Original"
+//   venusaur-mega     -> ""
+// The UI renders "Charizard X" / "Mega" when empty.
+function megaSuffix(name, speciesName) {
+  const prefix = speciesName + "-";
+  const rest = name.startsWith(prefix) ? name.slice(prefix.length) : name;
+  return rest
+    .split("-")
+    .filter((part) => part && part !== "mega")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }
 
 async function buildAbilityJSON(abilityNames) {
@@ -74,26 +81,40 @@ async function buildAbilityJSON(abilityNames) {
 }
 
 async function main() {
-  const ids = [];
-  for (let i = ID_RANGE[0]; i <= ID_RANGE[1]; i++) ids.push(i);
+  // Some mega varieties in PokeAPI have an empty abilities list even though
+  // their ability is simply the base species' ability (e.g. Mega Darkrai,
+  // Mega Zygarde, Mega Magearna, Mega Zeraora) — fall back to the base entry.
+  let baseAbilities = new Map();
+  try {
+    const pokedex = JSON.parse(await fs.readFile("public/pokedex.json", "utf-8"));
+    baseAbilities = new Map(
+      pokedex.map((p) => [p.id, (p.abilities || []).map((a) => a.name)])
+    );
+  } catch {}
 
-  console.log(`Scanning ${ids.length} form IDs for mega varieties...`);
+  // Query the full pokemon list rather than scanning a fixed ID range: new
+  // Mega Evolutions (e.g. Legends Z-A / Champions megas) live in higher ID
+  // blocks and older ranges miss them.
+  const all = await fetchJSON(`${BASE_URL}/pokemon?limit=100000`);
+  const megaRefs = all.results.filter((p) => /-mega(?:-|$)/.test(p.name));
 
-  const forms = await mapLimit(ids, 20, async (id) => {
-    const pokemon = await fetchJSON(`${BASE_URL}/pokemon/${id}/`);
-    if (!pokemon.name.includes("-mega")) return null;
+  console.log(`Scanning ${megaRefs.length} mega varieties...`);
 
+  const forms = await mapLimit(megaRefs, 20, async (ref) => {
+    const pokemon = await fetchJSON(ref.url);
     const speciesId = Number(pokemon.species.url.match(/\/(\d+)\/$/)[1]);
+    const abilities = pokemon.abilities.map((a) => a.ability.name);
     return {
       name: pokemon.name,
-      suffix: megaSuffix(pokemon.name),
+      suffix: megaSuffix(pokemon.name, pokemon.species.name),
       speciesId,
       sprite:
         pokemon.sprites.other?.home?.front_default ||
         pokemon.sprites.other?.["official-artwork"]?.front_default ||
         pokemon.sprites.front_default,
       types: pokemon.types.map((t) => t.type.name),
-      abilities: pokemon.abilities.map((a) => a.ability.name),
+      abilities:
+        abilities.length > 0 ? abilities : baseAbilities.get(speciesId) || [],
       baseStats: pokemon.stats.map((s) => ({
         name: s.stat.name,
         value: s.base_stat,

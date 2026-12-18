@@ -448,6 +448,15 @@ function megaButtonLabel(mega, pokemon, language) {
   return mega.suffix ? megaLabel(mega, pokemon, language) : t("Mega", language);
 }
 
+// Label prefixed to a mega's abilities in the details sidebar. The page is
+// already about the species, so use "Mega" (plus suffix, e.g. "Mega X")
+// instead of repeating the Pokémon's name before the colon; the UI renders it
+// uppercase with a shiny gradient.
+function megaAbilityLabel(mega, language) {
+  const base = t("Mega", language);
+  return mega.suffix ? `${base} ${mega.suffix}` : base;
+}
+
 // Renders a Pokémon's type matchups grouped into six buckets (×4 / ×2 / ×1 /
 // ½× / ¼× / 0×) so strengths and weaknesses are readable at a glance. Only
 // buckets that have members are shown.
@@ -777,33 +786,35 @@ export default function PokemonDetails({ pokemon, prevPokemon, nextPokemon }) {
                     </Tooltip>
                   );
                 })}
-                {megas.length > 0 && (
+                {megas.some((mega) => mega.abilities.length > 0) && (
                   <div className="w-full mt-1 space-y-1">
-                    {megas.map((mega) => (
-                      <div key={mega.name} className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-semibold text-slate-400 shrink-0">
-                          {megaLabel(mega, pokemon, language)}:
+                    {megas.filter((mega) => mega.abilities.length > 0).map((mega) => (
+                      <div key={mega.name} className="flex flex-col items-start gap-1">
+                        <span className="text-[10px] font-black uppercase tracking-widest bg-gradient-to-r from-fuchsia-400 via-amber-200 to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_6px_rgba(232,121,249,0.6)]">
+                          {megaAbilityLabel(mega, language)}
                         </span>
-                        {mega.abilities.map((abilityName) => {
-                          const abilityInfo = abilityData?.[abilityName];
-                          const effectEntry =
-                            abilityInfo?.effect_entries?.[language] || abilityInfo?.effect_entries?.en;
-                          const effect = effectEntry?.short_effect || effectEntry?.effect;
-                          const label = (
-                            <span className="rounded-full bg-slate-700 px-3 py-0.5 text-xs text-slate-200">
-                              {abilityInfo?.[language] || capitalize(abilityName.replace(/-/g, " "))}
-                            </span>
-                          );
-                          if (!effect) return label;
-                          return (
-                            <Tooltip key={abilityName}>
-                              <TooltipTrigger>{label}</TooltipTrigger>
-                              <TooltipContent className="max-w-xs bg-slate-700 text-slate-200 border border-slate-600 text-xs leading-relaxed p-2">
-                                {effect}
-                              </TooltipContent>
-                            </Tooltip>
-                          );
-                        })}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {mega.abilities.map((abilityName) => {
+                            const abilityInfo = abilityData?.[abilityName];
+                            const effectEntry =
+                              abilityInfo?.effect_entries?.[language] || abilityInfo?.effect_entries?.en;
+                            const effect = effectEntry?.short_effect || effectEntry?.effect;
+                            const label = (
+                              <span className="rounded-full bg-slate-700 px-3 py-0.5 text-xs text-slate-200">
+                                {abilityInfo?.[language] || capitalize(abilityName.replace(/-/g, " "))}
+                              </span>
+                            );
+                            if (!effect) return label;
+                            return (
+                              <Tooltip key={abilityName}>
+                                <TooltipTrigger>{label}</TooltipTrigger>
+                                <TooltipContent className="max-w-xs bg-slate-700 text-slate-200 border border-slate-600 text-xs leading-relaxed p-2">
+                                  {effect}
+                                </TooltipContent>
+                              </Tooltip>
+                            );
+                          })}
+                        </div>
                       </div>
                     ))}
                   </div>
