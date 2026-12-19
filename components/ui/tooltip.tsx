@@ -53,6 +53,10 @@ function TooltipContent({
           )}
           {...props}
         >
+          <TooltipPrimitive.Arrow
+            data-slot="tooltip-arrow"
+            className="size-2 rotate-45 bg-inherit"
+          />
           {children}
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>

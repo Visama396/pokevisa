@@ -5,7 +5,7 @@ import {
   TYPES,
 } from "../../lib/champions";
 import { getStatLabel, getStatShortLabel, getTypeName, t } from "../../stores/translations";
-import { ChampionSprite, TypeBadges, EffectBadge } from "./shared";
+import { ChampionSprite, TypeBadges, EffectBadge, MoveCategoryIcon, MoveFlagBadges } from "./shared";
 
 // Champions roster browser + detail drawer. Shows only Pokémon legal in the
 // selected Regulation (M-A..M-D) with localized names, Champions ability/move
@@ -92,13 +92,28 @@ export default function ChampionsRoster({ data, language, onAddToTeam, onCompare
     <div className="space-y-5">
       {/* Filters */}
       <div className="grid gap-3 rounded-2xl border border-slate-700/80 bg-slate-800/40 p-4 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("champ.searchPlaceholder", language)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
-        />
+        <div className="relative">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t("champ.searchPlaceholder", language)}
+            className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 pr-9 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label={t("champ.clear", language)}
+              title={t("champ.clear", language)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-700/60 hover:text-slate-100"
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-3.5 w-3.5">
+                <path d="M5 5l10 10M15 5L5 15" />
+              </svg>
+            </button>
+          )}
+        </div>
         <label className="flex items-center gap-2 text-xs text-slate-400">
           <span className="shrink-0">{t("champ.regulation", language)}</span>
           <select
@@ -295,7 +310,7 @@ function PokemonDetailDrawer({
 
         <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           {/* Left: identity + stats */}
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             <div className="flex items-start gap-4">
               <div className="flex size-28 shrink-0 items-center justify-center rounded-2xl border border-slate-700 bg-slate-800/60">
                 <ChampionSprite pokemon={p} className="size-24" alt={name} />
@@ -309,7 +324,7 @@ function PokemonDetailDrawer({
                     </span>
                   )}
                 </div>
-                <h2 className="text-2xl font-bold leading-tight text-white">{name}</h2>
+                <h2 className="break-words text-2xl font-bold leading-tight text-white">{name}</h2>
                 <TypeBadges types={p.types} language={language} />
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-400">
                   {p.heightM != null && (
@@ -368,7 +383,7 @@ function PokemonDetailDrawer({
                         )}
                       </div>
                       {localized(ability?.descs, language) && (
-                        <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-400">
+                        <p className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-slate-400">
                           {localized(ability.descs, language)}
                         </p>
                       )}
@@ -442,7 +457,7 @@ function PokemonDetailDrawer({
           </div>
 
           {/* Right: learnset */}
-          <div className="flex min-h-0 flex-col gap-3 lg:border-l lg:border-slate-800 lg:pl-6">
+          <div className="flex min-h-0 min-w-0 flex-col gap-3 lg:border-l lg:border-slate-800 lg:pl-6">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 {t("champ.learnset", language)}
@@ -472,19 +487,19 @@ function PokemonDetailDrawer({
                   </button>
                 ))}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input
                   type="search"
                   value={moveSearch}
                   onChange={(e) => setMoveSearch(e.target.value)}
                   placeholder={t("champ.filterMoves", language)}
-                  className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="min-w-0 flex-1 basis-40 rounded-lg border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
                 />
                 <select
                   value={moveSort}
                   onChange={(e) => setMoveSort(e.target.value)}
                   aria-label={t("champ.sortMoves", language)}
-                  className="rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none sm:flex-none"
                 >
                   <option value="default">{t("champ.defaultOrder", language)}</option>
                   <option value="power-desc">{t("champ.power", language)} ↓</option>
@@ -497,7 +512,7 @@ function PokemonDetailDrawer({
                 <select
                   value={moveType}
                   onChange={(e) => setMoveType(e.target.value)}
-                  className="rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none sm:flex-none"
                 >
                   <option value="all">{t("champ.allCategories", language)}</option>
                   {TYPES.map((type) => (
@@ -518,24 +533,19 @@ function PokemonDetailDrawer({
                 moveList.map((m) => {
                   const mName = localized(m.names, language);
                   const desc = localized(m.descs, language);
-                  const categoryKey =
-                    m.category === "physical"
-                      ? "champ.physical"
-                      : m.category === "special"
-                        ? "champ.special"
-                        : "champ.status";
                   const hasStab = p.types.includes(m.type);
                   return (
                     <div key={m.id} className="rounded-xl border border-slate-700/70 bg-slate-800/45 p-2.5">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="text-sm font-semibold text-slate-100">{mName}</span>
                         <TypeBadges types={[m.type]} language={language} small />
-                        <span className="text-[10px] text-slate-400">{t(categoryKey, language)}</span>
+                        <MoveCategoryIcon category={m.category} language={language} />
                         {hasStab && (
-                          <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300">
+                          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
                             STAB ×1.5
                           </span>
                         )}
+                        <MoveFlagBadges move={m} language={language} />
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
                         {m.category !== "status" && (
@@ -577,7 +587,7 @@ function PokemonDetailDrawer({
                           </span>
                         )}
                       </div>
-                      {desc && <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-400">{desc}</p>}
+                      {desc && <p className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-slate-400">{desc}</p>}
                     </div>
                   );
                 })

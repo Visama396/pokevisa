@@ -32,6 +32,71 @@ export function TypeBadges({ types, language, small = false }) {
   );
 }
 
+// Move category icon (physical / special / status), matching the icons used in
+// the /pokedex details move list. Self-hosted copies live in public/champions/.
+export function MoveCategoryIcon({ category, language, className = "size-5" }) {
+  if (!category) return null;
+  const label = t(
+    category === "physical" ? "champ.physical" : category === "special" ? "champ.special" : "champ.status",
+    language
+  );
+  return (
+    <span
+      title={label}
+      className="inline-flex shrink-0 items-center justify-center rounded-md border border-slate-500/60 bg-slate-200 p-0.5 shadow-sm"
+    >
+      <img
+        src={`/champions/move-${category}.png`}
+        alt={label}
+        draggable={false}
+        className={`${className} shrink-0 object-contain select-none`}
+      />
+    </span>
+  );
+}
+
+// Dataset move flags (contact + special classifications) shown as badges in
+// move lists. Keys match `classification` values in moves.json; `contact` is a
+// separate boolean field.
+export const MOVE_FLAG_META = {
+  contact: { key: "champ.moveContact", className: "border-slate-500/50 bg-slate-500/15 text-slate-200" },
+  punching: { key: "champ.movePunching", className: "border-red-500/40 bg-red-500/10 text-red-300" },
+  dance: { key: "champ.moveDance", className: "border-fuchsia-500/40 bg-fuchsia-500/10 text-fuchsia-300" },
+  wind: { key: "champ.moveWind", className: "border-teal-500/40 bg-teal-500/10 text-teal-300" },
+  biting: { key: "champ.moveBiting", className: "border-amber-500/40 bg-amber-500/10 text-amber-300" },
+  sound_based: { key: "champ.moveSound", className: "border-sky-500/40 bg-sky-500/10 text-sky-300" },
+  mental: { key: "champ.moveMental", className: "border-violet-500/40 bg-violet-500/10 text-violet-300" },
+  powder: { key: "champ.movePowder", className: "border-lime-500/40 bg-lime-500/10 text-lime-300" },
+  healing: { key: "champ.moveHealing", className: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" },
+  explosive: { key: "champ.moveExplosive", className: "border-orange-500/40 bg-orange-500/10 text-orange-300" },
+  slicing: { key: "champ.moveSlicing", className: "border-cyan-500/40 bg-cyan-500/10 text-cyan-300" },
+  ball_bomb: { key: "champ.moveBallBomb", className: "border-yellow-500/40 bg-yellow-500/10 text-yellow-300" },
+  pulse: { key: "champ.movePulse", className: "border-indigo-500/40 bg-indigo-500/10 text-indigo-300" },
+};
+
+export function MoveFlagBadges({ move, language }) {
+  const flags = [];
+  if (move.contact) flags.push("contact");
+  for (const flag of move.classification || []) {
+    if (MOVE_FLAG_META[flag]) flags.push(flag);
+  }
+  return (
+    <>
+      {flags.map((flag) => {
+        const meta = MOVE_FLAG_META[flag];
+        return (
+          <span
+            key={flag}
+            className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${meta.className}`}
+          >
+            {t(meta.key, language)}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 export function EffectBadge({ mult }) {
   let cls = "bg-slate-700/70 text-slate-300";
   if (mult === 0) cls = "bg-slate-600 text-slate-200";

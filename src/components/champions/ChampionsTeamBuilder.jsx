@@ -9,7 +9,7 @@ import {
   teamWeaknessSummary,
 } from "../../lib/champions";
 import { getStatLabel, getTypeName, t } from "../../stores/translations";
-import { ChampionSprite, Combobox, TypeBadges } from "./shared";
+import { ChampionSprite, Combobox, MoveCategoryIcon, TypeBadges } from "./shared";
 
 // Team Builder tab:
 //   - Two editable teams (A/B) with up to six Pokémon each, persisted in
@@ -455,18 +455,12 @@ function TeamSlot({
         </div>
         {chosenMoves.map((move, slot) => {
           const desc = localized(move.descs, language);
-          const categoryKey =
-            move.category === "physical"
-              ? "champ.physical"
-              : move.category === "special"
-                ? "champ.special"
-                : "champ.status";
           return (
             <div key={move.id} className="rounded-lg border border-slate-700/70 bg-slate-900/40 p-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs font-semibold text-slate-100">{localized(move.names, language)}</span>
                 <TypeBadges types={[move.type]} language={language} small />
-                <span className="text-[10px] text-slate-500">{t(categoryKey, language)}</span>
+                <MoveCategoryIcon category={move.category} language={language} />
                 <span className="text-[10px] text-slate-500">
                   {move.power ? `${t("champ.power", language)} ${move.power}` : ""}
                 </span>

@@ -6,6 +6,14 @@ import LanguageSelector from "./LanguageSelector";
 
 const GAMES = [
   {
+    href: "/champions",
+    img: "/champions.png",
+    emoji: null,
+    titleKey: "champ.title",
+    descKey: "champ.homeDesc",
+    color: "blue",
+  },
+  {
     href: "/pokedex",
     img: "/pokedex.png",
     emoji: null,
@@ -60,14 +68,6 @@ const GAMES = [
     titleKey: "PokéSlots",
     descKey: "CloverPit-style slot machine — beat your debt to Team Rocket",
     color: "pink",
-  },
-  {
-    href: "/champions",
-    img: null,
-    emoji: "🏆",
-    titleKey: "champ.title",
-    descKey: "champ.homeDesc",
-    color: "blue",
   },
 ];
 

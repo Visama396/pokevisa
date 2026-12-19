@@ -5,13 +5,14 @@ import { emptyTeam, suggestSet } from "../lib/champions";
 import HomeButton from "./HomeButton";
 import LanguageSelector from "./LanguageSelector";
 import ChampionsRoster from "./champions/ChampionsRoster";
+import ChampionsMoves from "./champions/ChampionsMoves";
 import ChampionsMechanics from "./champions/ChampionsMechanics";
 import ChampionsCompare from "./champions/ChampionsCompare";
 import ChampionsTeamBuilder from "./champions/ChampionsTeamBuilder";
 import ChampionsTeamCompare from "./champions/ChampionsTeamCompare";
 
 // Pokémon Champions companion (/champions):
-//   Roster · Mechanics & Status · 1v1 Compare · Team Builder · Team Compare
+//   Roster · Moves · Mechanics & Status · 1v1 Compare · Team Builder · Team Compare
 //
 // Data loads from public/champions/*.json (built by scripts/build-champions.js
 // from pokepc/dataset). Teams (A and B, six slots each) persist in localStorage
@@ -22,6 +23,7 @@ const TEAMS_STORAGE_KEY = "pokevisa_champions_teams";
 
 const TABS = [
   { id: "roster", labelKey: "champ.tabRoster" },
+  { id: "moves", labelKey: "champ.tabMoves" },
   { id: "mechanics", labelKey: "champ.tabMechanics" },
   { id: "compare", labelKey: "champ.tabCompare" },
   { id: "team", labelKey: "champ.tabTeam" },
@@ -222,6 +224,7 @@ export default function Champions() {
                 onCompare={startCompare}
               />
             )}
+            {tab === "moves" && <ChampionsMoves data={data} language={language} />}
             {tab === "mechanics" && <ChampionsMechanics data={data} language={language} />}
             {tab === "compare" && (
               <ChampionsCompare

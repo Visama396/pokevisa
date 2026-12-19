@@ -5,7 +5,8 @@ import {
   localized,
 } from "../../lib/champions";
 import { getStatLabel, getStatShortLabel, getTypeName, t } from "../../stores/translations";
-import { ChampionSprite, Combobox, EffectBadge, TypeBadges, pokemonOptions } from "./shared";
+import { ChampionSprite, Combobox, EffectBadge, MoveCategoryIcon, TypeBadges, pokemonOptions } from "./shared";
+import { ClickTooltip } from "@/components/ui/click-tooltip";
 
 // 1v1 comparison tab. Uses deterministic Level 50 neutral/0 SP stats, shows
 // side-by-side stat comparison, Speed order, each side's best damaging moves
@@ -95,7 +96,7 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
         <>
           {/* Identity + verdict */}
           <div className="grid gap-3 lg:grid-cols-[1fr_auto_1fr]">
-            <CompareIdentity pokemon={a} label={labelA} language={language} stats={analysis.aStats} side="a" />
+            <CompareIdentity pokemon={a} label={labelA} language={language} stats={analysis.aStats} side="a" abilitiesById={abilitiesById} />
             <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-700/80 bg-slate-800/40 px-5 py-4 text-center">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 {t("champ.speedOrder", language)}
@@ -126,7 +127,7 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
                   : localized((analysis.verdict === "a" ? a : b).names, language)}
               </span>
             </div>
-            <CompareIdentity pokemon={b} label={labelB} language={language} stats={analysis.bStats} side="b" />
+            <CompareIdentity pokemon={b} label={labelB} language={language} stats={analysis.bStats} side="b" abilitiesById={abilitiesById} />
           </div>
 
           {/* Stat comparison */}
@@ -143,30 +144,30 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
                 const bWins = bv > av;
                 const max = Math.max(av, bv, 1);
                 return (
-                  <div key={row.key} className="grid grid-cols-[1fr_5rem_1fr] items-center gap-2 text-xs">
-                    <div className="flex items-center justify-end gap-2">
-                      <span className={`font-mono font-semibold ${aWins ? "text-sky-300" : "text-slate-300"}`}>
+                  <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1fr)] items-center gap-1.5 text-[11px] sm:gap-2 sm:text-xs">
+                    <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-2">
+                      <span className={`whitespace-nowrap font-mono font-semibold ${aWins ? "text-sky-300" : "text-slate-300"}`}>
                         {av}
                         <span className="ml-1 text-[10px] font-normal text-slate-500">({a.baseStats[row.key]})</span>
                       </span>
-                      <div className="flex h-2 w-20 justify-end overflow-hidden rounded-full bg-slate-700/50 sm:w-32">
+                      <div className="flex h-2 w-12 min-w-0 shrink justify-end overflow-hidden rounded-full bg-slate-700/50 sm:w-24 lg:w-32">
                         <div
                           className={`h-full rounded-full ${aWins ? "bg-sky-400" : "bg-slate-500"}`}
                           style={{ width: `${(av / max) * 100}%` }}
                         />
                       </div>
                     </div>
-                    <span className="text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    <span className="break-words text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-slate-500">
                       {getStatLabel(row.labelKey, language)}
                     </span>
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-2 w-20 overflow-hidden rounded-full bg-slate-700/50 sm:w-32">
+                    <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                      <div className="flex h-2 w-12 min-w-0 shrink overflow-hidden rounded-full bg-slate-700/50 sm:w-24 lg:w-32">
                         <div
                           className={`h-full rounded-full ${bWins ? "bg-rose-400" : "bg-slate-500"}`}
                           style={{ width: `${(bv / max) * 100}%` }}
                         />
                       </div>
-                      <span className={`font-mono font-semibold ${bWins ? "text-rose-300" : "text-slate-300"}`}>
+                      <span className={`whitespace-nowrap font-mono font-semibold ${bWins ? "text-rose-300" : "text-slate-300"}`}>
                         {bv}
                         <span className="ml-1 text-[10px] font-normal text-slate-500">({b.baseStats[row.key]})</span>
                       </span>
@@ -206,8 +207,17 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
   );
 }
 
-function CompareIdentity({ pokemon, label, language, stats, side }) {
+function CompareIdentity({ pokemon, label, language, stats, side, abilitiesById }) {
   const accent = side === "a" ? "border-sky-500/30" : "border-rose-500/30";
+  const abilities = (pokemon.abilities || []).map((ab) => {
+    const ability = abilitiesById?.[ab.id];
+    return {
+      id: ab.id,
+      hidden: !!ab.hidden,
+      name: localized(ability?.names, language) || ab.id,
+      desc: localized(ability?.descs, language) || "",
+    };
+  });
   return (
     <div className={`flex items-center gap-4 rounded-2xl border ${accent} bg-slate-800/45 p-4`}>
       <div className="flex size-20 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900/60">
@@ -217,6 +227,37 @@ function CompareIdentity({ pokemon, label, language, stats, side }) {
         <div className="text-[10px] font-mono text-slate-500">#{String(pokemon.dexNum).padStart(4, "0")}</div>
         <h2 className="truncate text-lg font-bold text-white">{label}</h2>
         <TypeBadges types={pokemon.types} language={language} small />
+        {abilities.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              {t("champ.abilities", language)}
+            </span>
+            {abilities.map((ab) => {
+              const chip = (
+                <span
+                  className={`rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${
+                    ab.hidden
+                      ? "border-violet-500/40 bg-violet-500/10 text-violet-300"
+                      : "border-slate-600 bg-slate-900/60 text-slate-300"
+                  }`}
+                >
+                  {ab.name}
+                  {ab.hidden ? ` · ${t("champ.hiddenAbility", language)}` : ""}
+                </span>
+              );
+              if (!ab.desc) return <span key={`${ab.id}-${ab.hidden}`}>{chip}</span>;
+              return (
+                <ClickTooltip
+                  key={`${ab.id}-${ab.hidden}`}
+                  content={ab.desc}
+                  contentClassName="max-w-xs bg-slate-700 text-slate-200 border border-slate-600 text-xs leading-relaxed p-2"
+                >
+                  {chip}
+                </ClickTooltip>
+              );
+            })}
+          </div>
+        )}
         <div className="text-[11px] text-slate-400">
           BST {pokemon.bst} · {getStatShortLabel("spe", language)} {stats.spe}
         </div>
@@ -247,9 +288,7 @@ function BestMovesCard({ title, moves, language, accent }) {
                     {localized(move.names, language)}
                   </span>
                   <TypeBadges types={[move.type]} language={language} small />
-                  <span className="text-[10px] text-slate-500">
-                    {move.category === "physical" ? t("champ.physical", language) : t("champ.special", language)}
-                  </span>
+                  <MoveCategoryIcon category={move.category} language={language} className="size-5" />
                 </div>
                 <EffectBadge mult={estimate.effectiveness} />
               </div>

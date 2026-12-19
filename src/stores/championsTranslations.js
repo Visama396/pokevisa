@@ -38,6 +38,37 @@ export const championsTranslations = {
     "Roster", "Pokédex", "Pokédex", "Pokédex", "Pokédex",
     "図鑑", "도감", "图鉴", "圖鑑"
   ),
+  "champ.tabMoves": L(
+    "Moves", "Movimientos", "Attaques", "Attacken", "Mosse",
+    "わざ", "기술", "招式", "招式"
+  ),
+  "champ.allTypes": L(
+    "All types", "Todos los tipos", "Tous les types", "Alle Typen", "Tutti i tipi",
+    "すべてのタイプ", "모든 타입", "全部属性", "全部屬性"
+  ),
+  "champ.sortType": L(
+    "Type", "Tipo", "Type", "Typ", "Tipo",
+    "タイプ", "타입", "属性", "屬性"
+  ),
+  "champ.allFlags": L(
+    "All flags", "Todos los indicadores", "Tous les attributs", "Alle Merkmale", "Tutti i flag",
+    "すべてのフラグ", "모든 플래그", "全部标记", "全部標記"
+  ),
+  "champ.learnedBy": L(
+    "Learned by", "Aprendido por", "Appris par", "Erlernt von", "Appreso da",
+    "習得ポケモン", "습득 포켓몬", "可学习宝可梦", "可學習寶可夢"
+  ),
+  "champ.moveTooltipHint": L(
+    "Hover or tap a move to see every Pokémon that can learn it.",
+    "Pasa el cursor o toca un movimiento para ver todos los Pokémon que pueden aprenderlo.",
+    "Survolez ou touchez une attaque pour voir tous les Pokémon capables de l'apprendre.",
+    "Fahre über eine Attacke oder tippe sie an, um alle Pokémon zu sehen, die sie erlernen können.",
+    "Passa il cursore o tocca una mossa per vedere tutti i Pokémon che possono impararla.",
+    "わざにカーソルを合わせるかタップすると、習得できるポケモンがすべて表示されます。",
+    "기술에 마우스를 올리거나 탭하면 습득할 수 있는 모든 포켓몬이 표시됩니다.",
+    "悬停或点击招式，查看所有可学习它的宝可梦。",
+    "懸停或點擊招式，查看所有可學習它的寶可夢。"
+  ),
   "champ.tabMechanics": L(
     "Mechanics & Status", "Mecánicas y estados", "Mécaniques et statuts", "Mechaniken & Status", "Meccaniche e stati",
     "仕様と状態異常", "메커니즘과 상태이상", "机制与状态", "機制與狀態"
@@ -234,6 +265,59 @@ export const championsTranslations = {
   "champ.noMoves": L(
     "No moves match this filter.", "Ningún movimiento coincide con el filtro.", "Aucune attaque ne correspond à ce filtre.", "Keine Attacke passt zu diesem Filter.", "Nessuna mossa corrisponde al filtro.",
     "条件に合うわざがありません。", "조건에 맞는 기술이 없습니다.", "没有符合筛选条件的招式。", "沒有符合篩選條件的招式。"
+  ),
+  // Move flags shown as badges in the learnset list (contact + classifications).
+  "champ.moveContact": L(
+    "Contact", "Contacto", "Contact", "Kontakt", "Contatto",
+    "接触", "접촉", "接触", "接觸"
+  ),
+  "champ.movePunching": L(
+    "Punching", "Puñetazo", "Poing", "Faust", "Pugno",
+    "パンチ", "펀치", "拳", "拳"
+  ),
+  "champ.moveDance": L(
+    "Dance", "Danza", "Danse", "Tanz", "Danza",
+    "踊り", "춤", "舞蹈", "舞蹈"
+  ),
+  "champ.moveWind": L(
+    "Wind", "Viento", "Vent", "Wind", "Vento",
+    "風", "바람", "风", "風"
+  ),
+  "champ.moveBiting": L(
+    "Bite", "Mordisco", "Morsure", "Biss", "Morso",
+    "噛みつき", "물기", "咬", "咬"
+  ),
+  "champ.moveSound": L(
+    "Sound", "Sonido", "Son", "Schall", "Suono",
+    "音", "소리", "声音", "聲音"
+  ),
+  "champ.moveMental": L(
+    "Mental", "Mental", "Mental", "Mental", "Mentale",
+    "精神", "정신", "精神", "精神"
+  ),
+  "champ.movePowder": L(
+    "Powder", "Polvo", "Poudre", "Puder", "Polvere",
+    "粉", "가루", "粉末", "粉末"
+  ),
+  "champ.moveHealing": L(
+    "Healing", "Curación", "Soin", "Heilung", "Cura",
+    "回復", "회복", "回复", "回復"
+  ),
+  "champ.moveExplosive": L(
+    "Explosive", "Explosivo", "Explosif", "Explosiv", "Esplosivo",
+    "爆発", "폭발", "爆炸", "爆炸"
+  ),
+  "champ.moveSlicing": L(
+    "Slicing", "Corte", "Tranchant", "Schnitt", "Taglio",
+    "切断", "베기", "切割", "切割"
+  ),
+  "champ.moveBallBomb": L(
+    "Ball / Bomb", "Bala / Bomba", "Balle / Bombe", "Ball / Bombe", "Palla / Bomba",
+    "ボール / 爆弾", "공 / 폭탄", "球 / 炸弹", "球 / 炸彈"
+  ),
+  "champ.movePulse": L(
+    "Pulse", "Pulso", "Onde", "Puls", "Pulsazione",
+    "波動", "파동", "波动", "波動"
   ),
 
   // Mechanics & status guide

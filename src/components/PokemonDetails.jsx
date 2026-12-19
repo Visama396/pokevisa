@@ -10,6 +10,7 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
+import { ClickTooltip } from "@/components/ui/click-tooltip";
 
 const typeChart = {
   normal:   { rock: 0.5, ghost: 0, steel: 0.5 },
@@ -778,12 +779,13 @@ export default function PokemonDetails({ pokemon, prevPokemon, nextPokemon }) {
                   );
                   if (!effect) return label;
                   return (
-                    <Tooltip key={ability.name}>
-                      <TooltipTrigger>{label}</TooltipTrigger>
-                      <TooltipContent className="max-w-xs bg-slate-700 text-slate-200 border border-slate-600 text-xs leading-relaxed p-2">
-                        {effect}
-                      </TooltipContent>
-                    </Tooltip>
+                    <ClickTooltip
+                      key={ability.name}
+                      content={effect}
+                      contentClassName="max-w-xs bg-slate-700 text-slate-200 border border-slate-600 text-xs leading-relaxed p-2"
+                    >
+                      {label}
+                    </ClickTooltip>
                   );
                 })}
                 {megas.some((mega) => mega.abilities.length > 0) && (
@@ -806,12 +808,13 @@ export default function PokemonDetails({ pokemon, prevPokemon, nextPokemon }) {
                             );
                             if (!effect) return label;
                             return (
-                              <Tooltip key={abilityName}>
-                                <TooltipTrigger>{label}</TooltipTrigger>
-                                <TooltipContent className="max-w-xs bg-slate-700 text-slate-200 border border-slate-600 text-xs leading-relaxed p-2">
-                                  {effect}
-                                </TooltipContent>
-                              </Tooltip>
+                              <ClickTooltip
+                                key={abilityName}
+                                content={effect}
+                                contentClassName="max-w-xs bg-slate-700 text-slate-200 border border-slate-600 text-xs leading-relaxed p-2"
+                              >
+                                {label}
+                              </ClickTooltip>
                             );
                           })}
                         </div>
