@@ -248,11 +248,11 @@ export default function ChampionsMoves({ data, language }) {
             return (
               <ClickTooltip
                 key={m.id}
-                triggerClassName="block w-full text-left"
+                triggerClassName="block h-full w-full text-left"
                 content={<LearnersTooltip users={users} language={language} />}
                 contentClassName="flex max-w-[90vw] items-center bg-slate-700 text-slate-200 border border-slate-600 p-2"
               >
-                <div className="rounded-xl border border-slate-700/70 bg-slate-800/45 p-3 transition-colors hover:border-sky-500/50 hover:bg-slate-800/70">
+                <div className="flex h-full flex-col rounded-xl border border-slate-700/70 bg-slate-800/45 p-3 transition-colors hover:border-sky-500/50 hover:bg-slate-800/70">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="text-sm font-semibold text-slate-100">{mName}</span>
                     <TypeBadges types={[m.type]} language={language} small />
