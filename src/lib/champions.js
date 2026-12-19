@@ -108,30 +108,214 @@ export function isValidSpread(spread = {}) {
   );
 }
 
+// ---- Battle modifiers for 1v1 Compare -------------------------------------
+// These are deterministic approximations of the most common in-game effects.
+// Each side passes a `mods` object:
+//   { stages: { atk, def, spa, spd, spe }, status, item, ability,
+//     reflect, lightScreen, auroraVeil, tailwind }
+// and the shared `field` is { weather, terrain, trickRoom }.
+
+export const NEUTRAL_MODS = {
+  stages: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+  status: "none",
+  item: null,
+  ability: null,
+  reflect: false,
+  lightScreen: false,
+  auroraVeil: false,
+  tailwind: false,
+};
+
+export function stageMultiplier(stage = 0) {
+  const s = Math.max(-6, Math.min(6, Number(stage) || 0));
+  return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
+}
+
+function applyStage(stat, stage) {
+  return Math.max(1, Math.floor(stat * stageMultiplier(stage)));
+}
+
+// Type-boosting items (×1.2). Ids match public/champions/items.json.
+const TYPE_BOOST_ITEMS = {
+  charcoal: "fire",
+  mysticwater: "water",
+  miracleseed: "grass",
+  magnet: "electric",
+  nevermeltice: "ice",
+  blackbelt: "fighting",
+  poisonbarb: "poison",
+  softsand: "ground",
+  sharpbeak: "flying",
+  twistedspoon: "psychic",
+  silverpowder: "bug",
+  hardstone: "rock",
+  spelltag: "ghost",
+  dragonfang: "dragon",
+  blackglasses: "dark",
+  metalcoat: "steel",
+  silkscarf: "normal",
+  fairyfeather: "fairy",
+};
+
+// Abilities that make the holder immune to a move type.
+const TYPE_IMMUNITY_ABILITIES = {
+  levitate: "ground",
+  eartheater: "ground",
+  waterabsorb: "water",
+  stormdrain: "water",
+  dryskin: "water",
+  voltabsorb: "electric",
+  lightningrod: "electric",
+  motordrive: "electric",
+  flashfire: "fire",
+  wellbakedbody: "fire",
+  sapsipper: "grass",
+};
+
+function effectiveSpeed(stats, mods, field) {
+  let spe = applyStage(stats.spe, mods.stages?.spe || 0);
+  if (mods.tailwind) spe *= 2;
+  if (mods.status === "paralysis") spe *= 0.5;
+  if (mods.item === "choicescarf") spe *= 1.5;
+  if (mods.status !== "none" && mods.ability === "quickfeet") spe *= 1.5;
+  if (mods.ability === "swiftswim" && field.weather === "rain") spe *= 2;
+  if (mods.ability === "chlorophyll" && field.weather === "sun") spe *= 2;
+  if (mods.ability === "sandrush" && field.weather === "sandstorm") spe *= 2;
+  if (mods.ability === "slushrush" && field.weather === "snow") spe *= 2;
+  if (mods.ability === "surgesurfer" && field.terrain === "electric") spe *= 2;
+  return Math.max(1, Math.floor(spe));
+}
+
 // Deterministic Level 50 damage estimate. Uses 0 SP / neutral stats when not
 // supplied. Returns 0 for status or immune moves. The range is the standard
-// 85%–100% damage roll without critical hits, weather, items or most Abilities.
+// 85%–100% damage roll with common items, Abilities, stat stages, statuses,
+// weather, terrain, screens and Tailwind approximated.
 export function estimateDamage({
   move,
   attackerStats,
   defenderStats,
   attackerTypes = [],
   defenderTypes = [],
+  attackerMods = {},
+  defenderMods = {},
+  field = {},
 }) {
   if (!move || !move.power || move.category === "status") {
     return { min: 0, max: 0, minPct: 0, maxPct: 0, effectiveness: 0, stab: 1 };
   }
-  const effectiveness = typeEffectiveness(move.type, defenderTypes);
+
+  const atkMods = attackerMods || {};
+  const defMods = defenderMods || {};
+  const isPhysical = move.category === "physical";
+
+  let effectiveness = typeEffectiveness(move.type, defenderTypes);
+
+  // Ability / item immunities and move-class blocks.
+  const immunityType = TYPE_IMMUNITY_ABILITIES[defMods.ability];
+  if (immunityType && immunityType === move.type) effectiveness = 0;
+  if (move.type === "ground" && defMods.item === "airballoon") effectiveness = 0;
+  if (defMods.ability === "soundproof" && (move.classification || []).includes("sound_based")) effectiveness = 0;
+  if (defMods.ability === "bulletproof" && (move.classification || []).includes("ball_bomb")) effectiveness = 0;
+  if (defMods.ability === "overcoat" && (move.classification || []).includes("powder")) effectiveness = 0;
+  if (defMods.ability === "wonderguard" && effectiveness <= 1) effectiveness = 0;
   if (effectiveness === 0) {
     return { min: 0, max: 0, minPct: 0, maxPct: 0, effectiveness, stab: 1 };
   }
-  const isPhysical = move.category === "physical";
-  const atk = isPhysical ? attackerStats.atk : attackerStats.spa;
-  const def = Math.max(1, isPhysical ? defenderStats.def : defenderStats.spd);
-  const base = Math.floor((Math.floor((22 * move.power * atk) / def) / 50)) + 2;
-  const stab = attackerTypes.includes(move.type) ? 1.5 : 1;
-  const max = Math.max(1, Math.floor(base * stab * effectiveness));
-  const min = Math.max(1, Math.floor(base * stab * effectiveness * 0.85));
+
+  // Offensive / defensive stats with stages, then common stat modifiers.
+  let atk = isPhysical ? attackerStats.atk : attackerStats.spa;
+  let def = Math.max(1, isPhysical ? defenderStats.def : defenderStats.spd);
+
+  let atkStage = atkMods.stages?.[isPhysical ? "atk" : "spa"] || 0;
+  let defStage = defMods.stages?.[isPhysical ? "def" : "spd"] || 0;
+  if (defMods.ability === "unaware") atkStage = 0;
+  if (atkMods.ability === "unaware") defStage = 0;
+  atk = applyStage(atk, atkStage);
+  def = applyStage(def, defStage);
+
+  if (isPhysical && atkMods.status === "burn" && atkMods.ability !== "guts") atk = Math.floor(atk * 0.5);
+  if (isPhysical && atkMods.ability === "guts" && atkMods.status && atkMods.status !== "none") atk *= 1.5;
+  if (isPhysical && (atkMods.ability === "hugepower" || atkMods.ability === "purepower")) atk *= 2;
+  if (isPhysical && atkMods.ability === "hustle") atk *= 1.5;
+  if (isPhysical && atkMods.item === "choiceband") atk *= 1.5;
+  if (!isPhysical && atkMods.item === "choicespecs") atk *= 1.5;
+  if (isPhysical && atkMods.item === "muscleband") atk *= 1.1;
+  if (!isPhysical && atkMods.item === "wiseglasses") atk *= 1.1;
+  if (!isPhysical && defMods.item === "assaultvest") def *= 1.5;
+  if (isPhysical && defMods.ability === "furcoat") def *= 2;
+  if (!isPhysical && defMods.ability === "icescales") def *= 2;
+  if (field.weather === "sandstorm" && !isPhysical && defenderTypes.includes("rock")) def *= 1.5;
+  if (field.weather === "snow" && isPhysical && defenderTypes.includes("ice")) def *= 1.5;
+
+  const base = Math.floor((Math.floor((22 * move.power * atk) / Math.max(1, def)) / 50)) + 2;
+
+  const stab = attackerTypes.includes(move.type)
+    ? atkMods.ability === "adaptability"
+      ? 2
+      : 1.5
+    : 1;
+
+  // Ability / item / field damage multipliers.
+  const flags = move.classification || [];
+  let modifier = 1;
+
+  if (atkMods.ability === "technician" && move.power <= 60) modifier *= 1.5;
+  if (atkMods.ability === "ironfist" && flags.includes("punching")) modifier *= 1.2;
+  if (atkMods.ability === "strongjaw" && flags.includes("biting")) modifier *= 1.5;
+  if (atkMods.ability === "megalauncher" && flags.includes("pulse")) modifier *= 1.5;
+  if (atkMods.ability === "sharpness" && flags.includes("slicing")) modifier *= 1.5;
+  if (atkMods.ability === "toughclaws" && move.contact) modifier *= 1.3;
+  if (atkMods.ability === "punkrock" && flags.includes("sound_based")) modifier *= 1.3;
+  if (atkMods.ability === "waterbubble" && move.type === "water") modifier *= 2;
+  if (atkMods.ability === "rockypayload" && move.type === "rock") modifier *= 1.5;
+  if (atkMods.ability === "steelworker" && move.type === "steel") modifier *= 1.5;
+  if (atkMods.ability === "dragonsmaw" && move.type === "dragon") modifier *= 1.5;
+  if (atkMods.ability === "transistor" && move.type === "electric") modifier *= 1.3;
+
+  if (defMods.ability === "fluffy") {
+    if (move.type === "fire") modifier *= 2;
+    if (move.contact) modifier *= 0.5;
+  }
+  if (defMods.ability === "dryskin" && move.type === "fire") modifier *= 1.25;
+  if ((defMods.ability === "thickfat" || defMods.ability === "heatproof") && (move.type === "fire" || move.type === "ice")) {
+    modifier *= 0.5;
+  }
+  if (defMods.ability === "waterbubble" && move.type === "fire") modifier *= 0.5;
+  if (defMods.ability === "purifyingsalt" && move.type === "ghost") modifier *= 0.5;
+  if (defMods.ability === "punkrock" && flags.includes("sound_based")) modifier *= 0.5;
+  if (defMods.ability === "icescales" && !isPhysical) modifier *= 0.5;
+  if ((defMods.ability === "multiscale" || defMods.ability === "shadowshield") && effectiveness > 0) modifier *= 0.5;
+  if (["filter", "solidrock", "prismarmor"].includes(defMods.ability) && effectiveness > 1) modifier *= 0.75;
+
+  if (atkMods.item === "lifeorb") modifier *= 1.3;
+  if (atkMods.item === "expertbelt" && effectiveness > 1) modifier *= 1.2;
+  const typeItem = TYPE_BOOST_ITEMS[atkMods.item];
+  if (typeItem && typeItem === move.type) modifier *= 1.2;
+  if (atkMods.item === "normalgem" && move.type === "normal") modifier *= 1.3;
+
+  if (field.weather === "sun") {
+    if (move.type === "fire") modifier *= 1.5;
+    if (move.type === "water") modifier *= 0.5;
+  } else if (field.weather === "rain") {
+    if (move.type === "water") modifier *= 1.5;
+    if (move.type === "fire") modifier *= 0.5;
+  }
+
+  if (field.terrain === "electric" && move.type === "electric") modifier *= 1.3;
+  if (field.terrain === "grassy" && move.type === "grass") modifier *= 1.3;
+  if (field.terrain === "psychic" && move.type === "psychic") modifier *= 1.3;
+  if (field.terrain === "misty" && move.type === "dragon") modifier *= 0.5;
+  if (field.terrain === "grassy" && ["bulldoze", "earthquake", "magnitude"].includes(move.id)) modifier *= 0.5;
+
+  let screenMult = 1;
+  if (defMods.auroraVeil) screenMult = 0.5;
+  else if (isPhysical && defMods.reflect) screenMult = 0.5;
+  else if (!isPhysical && defMods.lightScreen) screenMult = 0.5;
+  modifier *= screenMult;
+
+  const raw = base * stab * effectiveness * modifier;
+  const max = Math.max(1, Math.floor(raw));
+  const min = Math.max(1, Math.floor(raw * 0.85));
   const hp = Math.max(1, defenderStats.hp);
   return {
     min,
@@ -143,23 +327,30 @@ export function estimateDamage({
   };
 }
 
+function evaluateMove(move, attacker, defender, attackerStats, defenderStats, context) {
+  return estimateDamage({
+    move,
+    attackerStats,
+    defenderStats,
+    attackerTypes: attacker.types,
+    defenderTypes: defender.types,
+    attackerMods: context?.attackerMods || {},
+    defenderMods: context?.defenderMods || {},
+    field: context?.field || {},
+  });
+}
+
 // Ranks a Pokémon's damaging moves against a defender. `moveIds` lets callers
 // evaluate an actual four-move set in the Team Builder; otherwise the whole
-// Champions learnset is considered.
-export function rankBestMoves(attacker, defender, movesById, attackerStats, defenderStats, moveIds = null) {
+// Champions learnset is considered. `context` carries optional battle modifiers.
+export function rankBestMoves(attacker, defender, movesById, attackerStats, defenderStats, moveIds = null, context = {}) {
   const ids = moveIds?.length ? moveIds : attacker.learnset || [];
   const ranked = [];
   for (const moveId of ids) {
     const move = movesById[moveId];
     if (!move || !move.power || move.category === "status") continue;
     // Status moves and 0-power moves can't deal direct damage.
-    const est = estimateDamage({
-      move,
-      attackerStats,
-      defenderStats,
-      attackerTypes: attacker.types,
-      defenderTypes: defender.types,
-    });
+    const est = evaluateMove(move, attacker, defender, attackerStats, defenderStats, context);
     if (est.effectiveness === 0) continue;
     ranked.push({ move, estimate: est });
   }
@@ -177,16 +368,45 @@ export function rankBestMoves(attacker, defender, movesById, attackerStats, defe
 // 1v1 comparison used by the Compare tab. Stat defaults are neutral, 0 SP,
 // Level 50. A small speed bonus is folded into the verdict score so a faster
 // Pokémon wins ties when both sides can knock each other out.
+// `options.aSelectedMoveId` / `bSelectedMoveId` pin a specific learnable move
+// instead of showing the top six automatically ranked moves.
 export function analyze1v1(a, b, movesById, options = {}) {
   const aStats = options.aStats || calcChampionStats(a, options.aSpread || {}, options.aNature || null);
   const bStats = options.bStats || calcChampionStats(b, options.bSpread || {}, options.bNature || null);
-  const aMoves = rankBestMoves(a, b, movesById, aStats, bStats, options.aMoveIds || null);
-  const bMoves = rankBestMoves(b, a, movesById, bStats, aStats, options.bMoveIds || null);
-  const aBest = aMoves[0] || null;
-  const bBest = bMoves[0] || null;
+  const aMods = options.aMods || NEUTRAL_MODS;
+  const bMods = options.bMods || NEUTRAL_MODS;
+  const field = options.field || { weather: "none", terrain: "none", trickRoom: false };
+
+  const aContext = { attackerMods: aMods, defenderMods: bMods, field };
+  const bContext = { attackerMods: bMods, defenderMods: aMods, field };
+
+  const aRanked = rankBestMoves(a, b, movesById, aStats, bStats, options.aMoveIds || null, aContext);
+  const bRanked = rankBestMoves(b, a, movesById, bStats, aStats, options.bMoveIds || null, bContext);
+
+  const selectedEntry = (pokemon, defender, moveId, stats, defenderStats, context) => {
+    if (!moveId) return null;
+    const move = movesById[moveId];
+    if (!move || !(pokemon.learnset || []).includes(moveId)) return null;
+    return { move, estimate: evaluateMove(move, pokemon, defender, stats, defenderStats, context) };
+  };
+  const aSelected = selectedEntry(a, b, options.aSelectedMoveId, aStats, bStats, aContext);
+  const bSelected = selectedEntry(b, a, options.bSelectedMoveId, bStats, aStats, bContext);
+
+  const aMoves = aSelected ? [aSelected] : aRanked.slice(0, 6);
+  const bMoves = bSelected ? [bSelected] : bRanked.slice(0, 6);
+  const aBest = aSelected || aRanked[0] || null;
+  const bBest = bSelected || bRanked[0] || null;
+
   const aPct = aBest?.estimate.maxPct || 0;
   const bPct = bBest?.estimate.maxPct || 0;
-  const faster = aStats.spe > bStats.spe ? "a" : aStats.spe < bStats.spe ? "b" : "tie";
+
+  const aSpeed = effectiveSpeed(aStats, aMods, field);
+  const bSpeed = effectiveSpeed(bStats, bMods, field);
+  let faster;
+  if (aSpeed === bSpeed) faster = "tie";
+  else if (field.trickRoom) faster = aSpeed < bSpeed ? "a" : "b";
+  else faster = aSpeed > bSpeed ? "a" : "b";
+
   let score = aPct - bPct;
   if (faster === "a") score += 8;
   if (faster === "b") score -= 8;
@@ -198,10 +418,14 @@ export function analyze1v1(a, b, movesById, options = {}) {
   return {
     aStats,
     bStats,
-    aMoves: aMoves.slice(0, 6),
-    bMoves: bMoves.slice(0, 6),
+    aSpeed,
+    bSpeed,
+    aMoves,
+    bMoves,
     aBest,
     bBest,
+    aSelected: !!aSelected,
+    bSelected: !!bSelected,
     faster,
     score,
     verdict,

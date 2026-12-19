@@ -610,6 +610,39 @@ export const championsTranslations = {
     "Stat Comparison", "Comparación de estadísticas", "Comparaison des stats", "Wertevergleich", "Confronto statistiche",
     "能力値比較", "능력치 비교", "能力值对比", "能力值對比"
   ),
+  // Battle conditions / move picker in 1v1 Compare.
+  "champ.battleConditions": L(
+    "Battle conditions", "Condiciones de batalla", "Conditions de combat", "Kampfbedingungen", "Condizioni di battaglia",
+    "対戦条件", "배틀 조건", "对战条件", "對戰條件"
+  ),
+  "champ.weather": L(
+    "Weather", "Clima", "Météo", "Wetter", "Meteo",
+    "天気", "날씨", "天气", "天氣"
+  ),
+  "champ.terrain": L(
+    "Terrain", "Campo", "Terrain", "Feld", "Campo",
+    "フィールド", "필드", "场地", "場地"
+  ),
+  "champ.none": L(
+    "None", "Ninguno", "Aucun", "Keine", "Nessuno",
+    "なし", "없음", "无", "無"
+  ),
+  "champ.move": L(
+    "Move", "Movimiento", "Attaque", "Attacke", "Mossa",
+    "わざ", "기술", "招式", "招式"
+  ),
+  "champ.autoMoves": L(
+    "Auto (best moves)", "Auto (mejores movimientos)", "Auto (meilleures attaques)", "Auto (beste Attacken)", "Auto (mosse migliori)",
+    "自動（最適わざ）", "자동(최적 기술)", "自动（最佳招式）", "自動（最佳招式）"
+  ),
+  "champ.selectedMove": L(
+    "Selected move", "Movimiento seleccionado", "Attaque sélectionnée", "Ausgewählte Attacke", "Mossa selezionata",
+    "選択したわざ", "선택한 기술", "已选招式", "已選招式"
+  ),
+  "champ.statStages": L(
+    "Stat stages", "Niveles de estadística", "Niveaux de stats", "Wertstufen", "Livelli statistiche",
+    "能力ランク", "능력 랭크", "能力等级", "能力等級"
+  ),
   "champ.speedOrder": L(
     "Speed order", "Orden de velocidad", "Ordre de vitesse", "Initiative-Reihenfolge", "Ordine di velocità",
     "素早さ順", "스피드 순서", "速度顺序", "速度順序"
@@ -646,15 +679,15 @@ export const championsTranslations = {
     "互角の対戦", "호각 승부", "势均力敌", "勢均力敵"
   ),
   "champ.matchupNote": L(
-    "Rule-based estimate from stats, types and learnsets. It ignores most Abilities, held items, weather and field effects.",
-    "Estimación por reglas a partir de estadísticas, tipos y movimientos. Ignora la mayoría de habilidades, objetos, clima y efectos de campo.",
-    "Estimation basée sur les stats, types et attaques. Elle ignore la plupart des talents, objets, météos et effets de terrain.",
-    "Regelbasierte Schätzung aus Werten, Typen und Attacken. Die meisten Fähigkeiten, Items, Wetter- und Feldeffekte werden ignoriert.",
-    "Stima basata su statistiche, tipi e mosse. Ignora la maggior parte di abilità, strumenti, meteo ed effetti di campo.",
-    "能力値・タイプ・わざからルールベースで推定。多くの特性・道具・天候・フィールド効果は考慮しません。",
-    "능력치·타입·기술을 바탕으로 규칙 기반 추정. 대부분의 특성·도구·날씨·필드 효과는 반영하지 않습니다.",
-    "根据能力值、属性与招式按规则估算，未计入大部分特性、道具、天气与场地效果。",
-    "根據能力值、屬性與招式按規則估算，未計入大部分特性、道具、天氣與場地效果。"
+    "Rule-based estimate from stats, types and learnsets. Common Abilities, items, weather, terrain and modifiers are approximated; other interactions are ignored.",
+    "Estimación por reglas a partir de estadísticas, tipos y movimientos. Se aproximan habilidades, objetos, clima, campos y modificadores comunes; se ignoran otras interacciones.",
+    "Estimation basée sur les stats, types et attaques. Les talents, objets, météos, terrains et modificateurs courants sont approximés ; les autres interactions sont ignorées.",
+    "Regelbasierte Schätzung aus Werten, Typen und Attacken. Häufige Fähigkeiten, Items, Wetter, Felder und Modifikatoren werden angenähert; andere Wechselwirkungen bleiben unberücksichtigt.",
+    "Stima basata su statistiche, tipi e mosse. Abilità, strumenti, meteo, campi e modificatori comuni sono approssimati; altre interazioni vengono ignorate.",
+    "能力値・タイプ・わざからルールベースで推定。一般的な特性・道具・天候・フィールド・補正は概算し、その他の相互作用は考慮しません。",
+    "능력치·타입·기술을 바탕으로 규칙 기반 추정. 일반적인 특성·도구·날씨·필드·보정은 근사하며, 그 외 상호작용은 반영하지 않습니다.",
+    "根据能力值、属性与招式按规则估算。常见特性、道具、天气、场地与修正按近似处理，其他交互未计入。",
+    "根據能力值、屬性與招式按規則估算。常見特性、道具、天氣、場地與修正按近似處理，其他交互未計入。"
   ),
   "champ.damage": L(
     "Damage", "Daño", "Dégâts", "Schaden", "Danno",

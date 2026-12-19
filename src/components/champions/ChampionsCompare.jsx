@@ -3,14 +3,18 @@ import {
   analyze1v1,
   defensiveProfile,
   localized,
+  NEUTRAL_MODS,
 } from "../../lib/champions";
 import { getStatLabel, getStatShortLabel, getTypeName, t } from "../../stores/translations";
 import { ChampionSprite, Combobox, EffectBadge, MoveCategoryIcon, TypeBadges, pokemonOptions } from "./shared";
 import { ClickTooltip } from "@/components/ui/click-tooltip";
 
-// 1v1 comparison tab. Uses deterministic Level 50 neutral/0 SP stats, shows
-// side-by-side stat comparison, Speed order, each side's best damaging moves
-// with estimated damage ranges, and both defensive type profiles.
+// 1v1 comparison tab. Uses deterministic Level 50 neutral/0 SP stats by
+// default, shows side-by-side stat comparison, Speed order, each side's best
+// damaging moves (or a specifically selected move), damage estimates and
+// defensive type profiles. Battle conditions (stat stages, status, item,
+// ability, weather, terrain, screens, Tailwind, Trick Room) are approximate
+// modifiers passed to analyze1v1/estimateDamage.
 
 const STAT_ROWS = [
   { key: "hp", labelKey: "hp" },
@@ -21,12 +25,47 @@ const STAT_ROWS = [
   { key: "spe", labelKey: "speed" },
 ];
 
+const STAGE_STATS = ["atk", "def", "spa", "spd", "spe"];
+const WEATHER_OPTIONS = ["none", "harsh-sunlight", "rain", "sandstorm", "snow"];
+const TERRAIN_OPTIONS = ["none", "electric-terrain", "grassy-terrain", "psychic-terrain", "misty-terrain"];
+const STATUS_OPTIONS = ["none", "burn", "paralysis", "poison", "badlyPoisoned", "sleep", "freeze"];
+const WEATHER_VALUES = {
+  none: "none",
+  "harsh-sunlight": "sun",
+  rain: "rain",
+  sandstorm: "sandstorm",
+  snow: "snow",
+};
+const TERRAIN_VALUES = {
+  none: "none",
+  "electric-terrain": "electric",
+  "grassy-terrain": "grassy",
+  "psychic-terrain": "psychic",
+  "misty-terrain": "misty",
+};
+
+function defaultMods(pokemon) {
+  const ability =
+    pokemon?.abilities?.find((a) => !a.hidden)?.id || pokemon?.abilities?.[0]?.id || "";
+  return {
+    ...NEUTRAL_MODS,
+    stages: { ...NEUTRAL_MODS.stages },
+    ability,
+    item: "",
+  };
+}
+
 export default function ChampionsCompare({ data, language, presetA, presetB }) {
   const { pokemon, pokemonById, movesById, abilitiesById } = data;
   const options = useMemo(() => pokemonOptions(pokemon, language, movesById, abilitiesById), [pokemon, language, movesById, abilitiesById]);
 
   const [aId, setAId] = useState(presetA || "venusaur");
   const [bId, setBId] = useState(presetB || "charizard");
+  const [aMods, setAMods] = useState(() => defaultMods(pokemonById[presetA || "venusaur"]));
+  const [bMods, setBMods] = useState(() => defaultMods(pokemonById[presetB || "charizard"]));
+  const [field, setField] = useState({ weather: "none", terrain: "none", trickRoom: false });
+  const [aMove, setAMove] = useState("");
+  const [bMove, setBMove] = useState("");
 
   useEffect(() => {
     if (presetA && pokemonById[presetA]) setAId(presetA);
@@ -35,17 +74,54 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
     if (presetB && pokemonById[presetB]) setBId(presetB);
   }, [presetB, pokemonById]);
 
+  // Switching species resets that side's battle conditions and selected move.
+  useEffect(() => {
+    setAMods(defaultMods(pokemonById[aId]));
+    setAMove("");
+  }, [aId, pokemonById]);
+  useEffect(() => {
+    setBMods(defaultMods(pokemonById[bId]));
+    setBMove("");
+  }, [bId, pokemonById]);
+
   const a = pokemonById[aId];
   const b = pokemonById[bId];
 
+  // battle_states.json is an object keyed by state id.
+  const battleStatesById = data.battleStates || {};
+  const stateName = (id) => localized(battleStatesById[id]?.names, language) || id;
+
+  const itemOptions = useMemo(
+    () =>
+      Object.values(data.itemsById)
+        .sort((x, y) => localized(x.names, language).localeCompare(localized(y.names, language), language))
+        .map((item) => [item.id, localized(item.names, language)]),
+    [data.itemsById, language]
+  );
+
+  const moveOptionsFor = (pokemon) =>
+    (pokemon?.learnset || [])
+      .map((id) => movesById[id])
+      .filter(Boolean)
+      .sort((x, y) => localized(x.names, language).localeCompare(localized(y.names, language), language))
+      .map((move) => [move.id, localized(move.names, language)]);
+  const aMoveOptions = useMemo(() => moveOptionsFor(a), [a, language, movesById]);
+  const bMoveOptions = useMemo(() => moveOptionsFor(b), [b, language, movesById]);
+
   const analysis = useMemo(() => {
     if (!a || !b) return null;
-    if (a.id === b.id) {
-      // Same species: still show stats/moves, but skip the verdict drama.
-      return analyze1v1(a, b, movesById);
-    }
-    return analyze1v1(a, b, movesById);
-  }, [a, b, movesById]);
+    return analyze1v1(a, b, movesById, {
+      aMods,
+      bMods,
+      field: {
+        weather: WEATHER_VALUES[field.weather] || "none",
+        terrain: TERRAIN_VALUES[field.terrain] || "none",
+        trickRoom: field.trickRoom,
+      },
+      aSelectedMoveId: aMove || null,
+      bSelectedMoveId: bMove || null,
+    });
+  }, [a, b, movesById, aMods, bMods, field, aMove, bMove]);
 
   const labelA = a ? localized(a.names, language) : "";
   const labelB = b ? localized(b.names, language) : "";
@@ -88,6 +164,82 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
         </div>
       </div>
 
+      {/* Battle conditions shared by both sides */}
+      <section className="space-y-3 rounded-2xl border border-slate-700/80 bg-slate-800/40 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-white">{t("champ.battleConditions", language)}</h2>
+          <span className="text-[10px] text-slate-500">{t("champ.matchupNote", language)}</span>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3">
+          <label className="flex items-center gap-2 text-[11px] text-slate-400">
+            <span className="shrink-0">{t("champ.weather", language)}</span>
+            <select
+              value={field.weather}
+              onChange={(e) => setField((prev) => ({ ...prev, weather: e.target.value }))}
+              className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+            >
+              {WEATHER_OPTIONS.map((id) => (
+                <option key={id} value={id}>
+                  {id === "none" ? t("champ.none", language) : stateName(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[11px] text-slate-400">
+            <span className="shrink-0">{t("champ.terrain", language)}</span>
+            <select
+              value={field.terrain}
+              onChange={(e) => setField((prev) => ({ ...prev, terrain: e.target.value }))}
+              className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+            >
+              {TERRAIN_OPTIONS.map((id) => (
+                <option key={id} value={id}>
+                  {id === "none" ? t("champ.none", language) : stateName(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-2 py-1.5 text-xs text-slate-300">
+            <input
+              type="checkbox"
+              checked={field.trickRoom}
+              onChange={(e) => setField((prev) => ({ ...prev, trickRoom: e.target.checked }))}
+              className="accent-sky-400"
+            />
+            <span>{stateName("trick-room")}</span>
+          </label>
+        </div>
+
+        <div className="grid gap-3 lg:grid-cols-2">
+          <SideConditions
+            side="a"
+            pokemon={a}
+            mods={aMods}
+            setMods={setAMods}
+            language={language}
+            itemOptions={itemOptions}
+            moveOptions={aMoveOptions}
+            selectedMove={aMove}
+            setSelectedMove={setAMove}
+            stateName={stateName}
+            abilitiesById={abilitiesById}
+          />
+          <SideConditions
+            side="b"
+            pokemon={b}
+            mods={bMods}
+            setMods={setBMods}
+            language={language}
+            itemOptions={itemOptions}
+            moveOptions={bMoveOptions}
+            selectedMove={bMove}
+            setSelectedMove={setBMove}
+            stateName={stateName}
+            abilitiesById={abilitiesById}
+          />
+        </div>
+      </section>
+
       {!a || !b || !analysis ? (
         <div className="rounded-2xl border border-slate-700 bg-slate-800/40 p-10 text-center text-sm text-slate-400">
           {t("champ.selectBoth", language)}
@@ -109,6 +261,9 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
                   {t("champ.movesFirst", language)}
                 </span>
               )}
+              <span className="font-mono text-[10px] text-slate-500">
+                {getStatShortLabel("spe", language)} {analysis.aSpeed} / {analysis.bSpeed}
+              </span>
               <div className="h-px w-full bg-slate-700" />
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 {analysis.verdict === "even" ? "" : t("champ.matchupFavors", language)}
@@ -178,16 +333,16 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
             </div>
           </section>
 
-          {/* Best moves */}
+          {/* Best moves / selected move */}
           <div className="grid gap-3 lg:grid-cols-2">
             <BestMovesCard
-              title={`${t("champ.bestMoves", language)} · ${labelA}`}
+              title={`${t(aMove ? "champ.selectedMove" : "champ.bestMoves", language)} · ${labelA}`}
               moves={analysis.aMoves}
               language={language}
               accent="sky"
             />
             <BestMovesCard
-              title={`${t("champ.bestMoves", language)} · ${labelB}`}
+              title={`${t(bMove ? "champ.selectedMove" : "champ.bestMoves", language)} · ${labelB}`}
               moves={analysis.bMoves}
               language={language}
               accent="rose"
@@ -203,6 +358,154 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
           <p className="text-center text-[11px] text-slate-500">{t("champ.matchupNote", language)}</p>
         </>
       )}
+    </div>
+  );
+}
+
+function SideConditions({
+  side,
+  pokemon,
+  mods,
+  setMods,
+  language,
+  itemOptions,
+  moveOptions,
+  selectedMove,
+  setSelectedMove,
+  stateName,
+  abilitiesById,
+}) {
+  const accent = side === "a" ? "border-sky-500/30" : "border-rose-500/30";
+  const heading = side === "a" ? "text-sky-300" : "text-rose-300";
+  if (!pokemon) return null;
+  const pokemonName = localized(pokemon.names, language) || pokemon.id;
+
+  const abilityOptions = (pokemon.abilities || []).map((entry) => {
+    const ability = abilitiesById?.[entry.id];
+    const name = localized(ability?.names, language) || entry.id;
+    return [
+      entry.id,
+      entry.hidden ? `${name} · ${t("champ.hiddenAbility", language)}` : name,
+    ];
+  });
+
+  const patch = (next) => setMods((prev) => ({ ...prev, ...next }));
+  const setStage = (stat, value) =>
+    setMods((prev) => ({
+      ...prev,
+      stages: { ...prev.stages, [stat]: Number(value) },
+    }));
+
+  const toggle = (key, checked) => patch({ [key]: checked });
+
+  return (
+    <div className={`space-y-2.5 rounded-xl border ${accent} bg-slate-900/40 p-3`}>
+      <div className={`text-[11px] font-semibold uppercase tracking-wider ${heading}`}>
+        {pokemonName}
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="flex items-center gap-2 text-[11px] text-slate-400">
+          <span className="w-14 shrink-0">{t("champ.ability", language)}</span>
+          <select
+            value={mods.ability || ""}
+            onChange={(e) => patch({ ability: e.target.value })}
+            className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+          >
+            {abilityOptions.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-[11px] text-slate-400">
+          <span className="w-14 shrink-0">{t("champ.heldItem", language)}</span>
+          <select
+            value={mods.item || ""}
+            onChange={(e) => patch({ item: e.target.value })}
+            className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+          >
+            <option value="">{t("champ.none", language)}</option>
+            {itemOptions.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-[11px] text-slate-400">
+          <span className="w-14 shrink-0">{t("champ.move", language)}</span>
+          <select
+            value={selectedMove}
+            onChange={(e) => setSelectedMove(e.target.value)}
+            className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+          >
+            <option value="">{t("champ.autoMoves", language)}</option>
+            {moveOptions.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-[11px] text-slate-400">
+          <span className="w-14 shrink-0">{t("champ.status", language)}</span>
+          <select
+            value={mods.status || "none"}
+            onChange={(e) => patch({ status: e.target.value })}
+            className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+          >
+            {STATUS_OPTIONS.map((id) => (
+              <option key={id} value={id}>
+                {id === "none" ? t("champ.none", language) : t(`champ.status.${id}.name`, language)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div>
+        <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          {t("champ.statStages", language)}
+        </div>
+        <div className="grid grid-cols-5 gap-1">
+          {STAGE_STATS.map((stat) => (
+            <label key={stat} className="flex flex-col items-center gap-0.5 text-[10px] text-slate-400">
+              <span>{getStatShortLabel(stat, language)}</span>
+              <select
+                value={mods.stages?.[stat] ?? 0}
+                onChange={(e) => setStage(stat, e.target.value)}
+                className="w-full rounded-md border border-slate-700 bg-slate-900/70 px-0.5 py-1 text-center text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none"
+              >
+                {Array.from({ length: 13 }, (_, i) => i - 6).map((n) => (
+                  <option key={n} value={n}>
+                    {n > 0 ? `+${n}` : n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-slate-300">
+        {[
+          ["tailwind", "tailwind"],
+          ["reflect", "reflect"],
+          ["lightScreen", "light-screen"],
+          ["auroraVeil", "aurora-veil"],
+        ].map(([key, stateId]) => (
+          <label key={key} className="inline-flex items-center gap-1.5">
+            <input
+              type="checkbox"
+              checked={!!mods[key]}
+              onChange={(e) => toggle(key, e.target.checked)}
+              className="accent-sky-400"
+            />
+            <span>{stateName(stateId)}</span>
+          </label>
+        ))}
+      </div>
     </div>
   );
 }
@@ -275,40 +578,49 @@ function BestMovesCard({ title, moves, language, accent }) {
         <p className="text-xs text-slate-500">{t("champ.noDamagingMove", language)}</p>
       ) : (
         <div className="space-y-2">
-          {moves.map(({ move, estimate }, index) => (
-            <div key={move.id} className="rounded-xl border border-slate-700/70 bg-slate-900/40 p-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {index === 0 && (
-                    <span className="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">
-                      #1
+          {moves.map(({ move, estimate }, index) => {
+            const isDamaging = move.category !== "status" && move.power > 0;
+            return (
+              <div key={move.id} className="rounded-xl border border-slate-700/70 bg-slate-900/40 p-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {index === 0 && (
+                      <span className="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">
+                        #1
+                      </span>
+                    )}
+                    <span className="text-sm font-semibold text-slate-100">
+                      {localized(move.names, language)}
                     </span>
-                  )}
-                  <span className="text-sm font-semibold text-slate-100">
-                    {localized(move.names, language)}
-                  </span>
-                  <TypeBadges types={[move.type]} language={language} small />
-                  <MoveCategoryIcon category={move.category} language={language} className="size-5" />
+                    <TypeBadges types={[move.type]} language={language} small />
+                    <MoveCategoryIcon category={move.category} language={language} className="size-5" />
+                  </div>
+                  {isDamaging && <EffectBadge mult={estimate.effectiveness} />}
                 </div>
-                <EffectBadge mult={estimate.effectiveness} />
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
+                  <span>
+                    {t("champ.power", language)} {move.power || "—"}
+                  </span>
+                  <span>
+                    {t("champ.accuracy", language)}{" "}
+                    {move.accuracy == null || move.accuracy > 100 ? "—" : move.accuracy}
+                  </span>
+                  {isDamaging ? (
+                    <>
+                      <span className={estimate.stab > 1 ? "text-emerald-300" : ""}>
+                        STAB {estimate.stab > 1 ? `×${estimate.stab}` : "×1"}
+                      </span>
+                      <span className="ml-auto font-mono text-slate-300">
+                        {estimate.min}–{estimate.max} ({estimate.minPct}–{estimate.maxPct}%)
+                      </span>
+                    </>
+                  ) : (
+                    <span className="ml-auto text-slate-500">{t("champ.status", language)}</span>
+                  )}
+                </div>
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-                <span>
-                  {t("champ.power", language)} {move.power}
-                </span>
-                <span>
-                  {t("champ.accuracy", language)}{" "}
-                  {move.accuracy == null || move.accuracy > 100 ? "—" : move.accuracy}
-                </span>
-                <span className={estimate.stab > 1 ? "text-emerald-300" : ""}>
-                  STAB {estimate.stab > 1 ? "×1.5" : "×1"}
-                </span>
-                <span className="ml-auto font-mono text-slate-300">
-                  {estimate.min}–{estimate.max} ({estimate.minPct}–{estimate.maxPct}%)
-                </span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>

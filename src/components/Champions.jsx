@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../stores/language";
 import { t } from "../stores/translations";
 import { emptyTeam, suggestSet } from "../lib/champions";
@@ -57,6 +57,26 @@ export default function Champions() {
   const [hydrated, setHydrated] = useState(false);
   const [activeSide, setActiveSide] = useState("a");
   const [comparePreset, setComparePreset] = useState({ a: null, b: null });
+  const tabsRef = useRef(null);
+
+  // Hide the native scrollbar on the tab bar but let a vertical mouse wheel
+  // scroll it horizontally while the pointer is over it.
+  useEffect(() => {
+    const el = tabsRef.current;
+    if (!el) return undefined;
+    const onWheel = (event) => {
+      if (event.deltaY === 0) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 0) return;
+      const next = Math.max(0, Math.min(maxScroll, el.scrollLeft + event.deltaY));
+      if (next !== el.scrollLeft) {
+        event.preventDefault();
+        el.scrollLeft = next;
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   // Load Champions data files once.
   useEffect(() => {
@@ -181,7 +201,11 @@ export default function Champions() {
 
       <div className="mx-auto max-w-6xl space-y-5">
         {/* Tabs */}
-        <nav className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/60 p-1.5" aria-label="Champions sections">
+        <nav
+          ref={tabsRef}
+          className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/60 p-1.5"
+          aria-label="Champions sections"
+        >
           {TABS.map((item) => {
             const active = tab === item.id;
             return (
