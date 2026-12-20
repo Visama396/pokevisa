@@ -58,16 +58,24 @@ export const championsTranslations = {
     "Learned by", "Aprendido por", "Appris par", "Erlernt von", "Appreso da",
     "習得ポケモン", "습득 포켓몬", "可学习宝可梦", "可學習寶可夢"
   ),
-  "champ.moveTooltipHint": L(
-    "Hover or tap a move to see every Pokémon that can learn it.",
-    "Pasa el cursor o toca un movimiento para ver todos los Pokémon que pueden aprenderlo.",
-    "Survolez ou touchez une attaque pour voir tous les Pokémon capables de l'apprendre.",
-    "Fahre über eine Attacke oder tippe sie an, um alle Pokémon zu sehen, die sie erlernen können.",
-    "Passa il cursore o tocca una mossa per vedere tutti i Pokémon che possono impararla.",
-    "わざにカーソルを合わせるかタップすると、習得できるポケモンがすべて表示されます。",
-    "기술에 마우스를 올리거나 탭하면 습득할 수 있는 모든 포켓몬이 표시됩니다.",
-    "悬停或点击招式，查看所有可学习它的宝可梦。",
-    "懸停或點擊招式，查看所有可學習它的寶可夢。"
+  "champ.moveClickHint": L(
+    "Click a move to see every Pokémon that can learn it, STAB users first.",
+    "Haz clic en un movimiento para ver todos los Pokémon que pueden aprenderlo, primero los que reciben STAB.",
+    "Cliquez sur une attaque pour voir tous les Pokémon capables de l'apprendre, les utilisateurs de STAB en premier.",
+    "Klicke auf eine Attacke, um alle Pokémon zu sehen, die sie erlernen können – STAB-Nutzer zuerst.",
+    "Clicca su una mossa per vedere tutti i Pokémon che possono impararla, prima quelli con STAB.",
+    "わざをクリックすると、習得できるポケモンが表示されます（タイプ一致のポケモンが先）。",
+    "기술을 클릭하면 습득할 수 있는 모든 포켓몬이 표시됩니다(자속 포켓몬 우선).",
+    "点击招式查看所有可学习它的宝可梦，优先显示本系加成宝可梦。",
+    "點擊招式查看所有可學習它的寶可夢，優先顯示本系加成寶可夢。"
+  ),
+  "champ.stabLearners": L(
+    "Same type (STAB)", "Mismo tipo (STAB)", "Même type (STAB)", "Gleicher Typ (STAB)", "Stesso tipo (STAB)",
+    "タイプ一致（STAB）", "자속 (STAB)", "本系加成（STAB）", "本系加成（STAB）"
+  ),
+  "champ.otherLearners": L(
+    "Other Pokémon", "Otros Pokémon", "Autres Pokémon", "Andere Pokémon", "Altri Pokémon",
+    "その他のポケモン", "그 외 포켓몬", "其他宝可梦", "其他寶可夢"
   ),
   "champ.tabMechanics": L(
     "Mechanics & Status", "Mecánicas y estados", "Mécaniques et statuts", "Mechaniken & Status", "Meccaniche e stati",

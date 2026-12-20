@@ -1,7 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { localized, TYPES } from "../../lib/champions";
 import { getTypeName, t } from "../../stores/translations";
-import { ClickTooltip } from "@/components/ui/click-tooltip";
 import {
   ChampionSprite,
   MoveCategoryIcon,
@@ -11,8 +10,9 @@ import {
 } from "./shared";
 
 // Moves tab: searchable/filterable grid of every move in the Champions dataset.
-// Each move shows its full details and a hover/click tooltip listing every
-// Pokémon (from public/champions/pokemon.json learnsets) that can learn it.
+// Each move card is clickable and expands in place to list every Pokémon (from
+// public/champions/pokemon.json learnsets) that can learn it — first the ones
+// whose types match the move (STAB), then everyone else.
 
 const CATEGORY_FILTERS = [
   ["all", "champ.allCategories"],
@@ -54,18 +54,28 @@ function StatChip({ label, value, tone }) {
   );
 }
 
-function LearnersTooltip({ users, language }) {
-  if (users.length === 0) {
-    return <span className="text-[11px] text-slate-400">—</span>;
-  }
-  // Only sprites, in a wrapping flex row capped at 5 per row.
+// One row of learner sprites inside an expanded move card. `title` exposes the
+// localized name on hover since only sprites are shown.
+function LearnerGroup({ label, users, language }) {
+  if (users.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-1" style={{ maxWidth: "316px" }}>
-      {users.map((p) => (
-        <span key={p.id} title={localized(p.names, language)} className="inline-flex size-15 items-center justify-center">
-          <ChampionSprite pokemon={p} className="size-15" alt={localized(p.names, language)} />
+    <div className="space-y-1">
+      <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+        <span>{label}</span>
+        <span className="rounded-full border border-slate-700 bg-slate-900/60 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+          {users.length}
         </span>
-      ))}
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {users.map((p) => {
+          const name = localized(p.names, language);
+          return (
+            <span key={p.id} title={name} className="inline-flex size-15 items-center justify-center">
+              <ChampionSprite pokemon={p} className="size-15" alt={name} />
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -77,6 +87,32 @@ export default function ChampionsMoves({ data, language }) {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [flagFilter, setFlagFilter] = useState("all");
   const [sort, setSort] = useState("name");
+  // Move id whose card is expanded to show its learner sprites. Only one card
+  // opens at a time so the floating panels can't stack over each other.
+  const [expandedMove, setExpandedMove] = useState(null);
+
+  const toggleMove = (moveId) => {
+    setExpandedMove((prev) => (prev === moveId ? null : moveId));
+  };
+
+  // Close the floating learner panel when clicking anywhere outside a move
+  // card or pressing Escape.
+  useEffect(() => {
+    if (!expandedMove) return;
+    const onPointerDown = (e) => {
+      if (e.target.closest?.("[data-move-card]")) return;
+      setExpandedMove(null);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setExpandedMove(null);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [expandedMove]);
 
   const allMoves = useMemo(() => Object.values(movesById).filter((m) => m && m.id), [movesById]);
 
@@ -232,7 +268,7 @@ export default function ChampionsMoves({ data, language }) {
         <span>
           {filtered.length} / {allMoves.length} {t("champ.tabMoves", language)}
         </span>
-        <span>{t("champ.moveTooltipHint", language)}</span>
+        <span>{t("champ.moveClickHint", language)}</span>
       </div>
 
       {filtered.length === 0 ? (
@@ -245,14 +281,20 @@ export default function ChampionsMoves({ data, language }) {
             const mName = localized(m.names, language);
             const desc = localized(m.descs, language);
             const users = usersByMove.get(m.id) || [];
+            // STAB = the Pokémon shares the move's type. Both groups keep dex order.
+            const stabUsers = users.filter((p) => (p.types || []).includes(m.type));
+            const otherUsers = users.filter((p) => !(p.types || []).includes(m.type));
+            const open = expandedMove === m.id;
             return (
-              <ClickTooltip
-                key={m.id}
-                triggerClassName="block h-full w-full text-left"
-                content={<LearnersTooltip users={users} language={language} />}
-                contentClassName="flex max-w-[90vw] items-center bg-slate-700 text-slate-200 border border-slate-600 p-2"
-              >
-                <div className="flex h-full flex-col rounded-xl border border-slate-700/70 bg-slate-800/45 p-3 transition-colors hover:border-sky-500/50 hover:bg-slate-800/70">
+              // The learner panel is absolutely positioned below the card, so
+              // expanding a move overlays the grid instead of stretching its row.
+              <div key={m.id} data-move-card className="relative h-full">
+                <button
+                  type="button"
+                  onClick={() => toggleMove(m.id)}
+                  aria-expanded={open}
+                  className="flex h-full w-full cursor-pointer flex-col rounded-xl border border-slate-700/70 bg-slate-800/45 p-3 text-left transition-colors hover:border-sky-500/50 hover:bg-slate-800/70"
+                >
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="text-sm font-semibold text-slate-100">{mName}</span>
                     <TypeBadges types={[m.type]} language={language} small />
@@ -261,6 +303,18 @@ export default function ChampionsMoves({ data, language }) {
                     <span className="ml-auto rounded-full border border-slate-700 bg-slate-900/60 px-2 py-0.5 text-[10px] text-slate-400">
                       {t("champ.learnedBy", language)}: {users.length}
                     </span>
+                    <svg
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className={`size-3.5 shrink-0 text-slate-500 transition-transform ${open ? "rotate-180" : ""}`}
+                    >
+                      <path d="M5 8l5 5 5-5" />
+                    </svg>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
                     {m.category !== "status" && (
@@ -281,8 +335,20 @@ export default function ChampionsMoves({ data, language }) {
                     )}
                   </div>
                   {desc && <p className="mt-1.5 whitespace-pre-line break-words text-xs leading-relaxed text-slate-400">{desc}</p>}
-                </div>
-              </ClickTooltip>
+                </button>
+                {open && (
+                  <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 space-y-2 overflow-y-auto rounded-xl border border-slate-600 bg-slate-900/98 p-2.5 shadow-2xl backdrop-blur">
+                    {users.length === 0 ? (
+                      <span className="text-[11px] text-slate-400">—</span>
+                    ) : (
+                      <>
+                        <LearnerGroup label={t("champ.stabLearners", language)} users={stabUsers} language={language} />
+                        <LearnerGroup label={t("champ.otherLearners", language)} users={otherUsers} language={language} />
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
