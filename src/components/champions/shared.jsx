@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 //   ChampRadioCards    — card-styled radio group with labels + descriptions
 //   ChampCheckbox      — dark shadcn Checkbox for boolean toggles
 
-export function ChampionSprite({ pokemon, className = "size-20", alt }) {
+export function ChampionSprite({ pokemon, className = "size-20", alt, style }) {
   if (!pokemon?.sprite) return null;
   return (
     <img
@@ -31,6 +31,7 @@ export function ChampionSprite({ pokemon, className = "size-20", alt }) {
       alt={alt ?? pokemon.id}
       loading="lazy"
       draggable={false}
+      style={style}
       className={`${className} object-contain select-none`}
     />
   );

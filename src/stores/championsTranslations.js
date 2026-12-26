@@ -370,6 +370,14 @@ export const championsTranslations = {
     "Close", "Cerrar", "Fermer", "Schließen", "Chiudi",
     "閉じる", "닫기", "关闭", "關閉"
   ),
+  "champ.backToRoster": L(
+    "Back to Pokédex", "Volver a la Pokédex", "Retour au Pokédex", "Zurück zum Pokédex", "Torna al Pokédex",
+    "図鑑に戻る", "도감으로 돌아가기", "返回图鉴", "返回圖鑑"
+  ),
+  "champ.dexNo": L(
+    "Dex No.", "N.º Pokédex", "N° Pokédex", "Dex-Nr.", "N. Pokédex",
+    "図鑑番号", "도감 번호", "图鉴编号", "圖鑑編號"
+  ),
   "champ.addToTeam": L(
     "Add to team", "Añadir al equipo", "Ajouter à l'équipe", "Zum Team hinzufügen", "Aggiungi al team",
     "チームに追加", "팀에 추가", "加入队伍", "加入隊伍"
