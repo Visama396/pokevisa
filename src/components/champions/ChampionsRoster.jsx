@@ -5,7 +5,7 @@ import {
   TYPES,
 } from "../../lib/champions";
 import { getStatLabel, getStatShortLabel, getTypeName, t } from "../../stores/translations";
-import { ChampionSprite, TypeBadges, EffectBadge, MoveCategoryIcon, MoveFlagBadges } from "./shared";
+import { ChampionSprite, ChampSelect, TypeBadges, EffectBadge, MoveCategoryIcon, MoveFlagBadges } from "./shared";
 
 // Champions roster browser + detail drawer. Shows only Pokémon legal in the
 // selected Regulation (M-A..M-D) with localized names, Champions ability/move
@@ -116,39 +116,40 @@ export default function ChampionsRoster({ data, language, onAddToTeam, onCompare
         </div>
         <label className="flex items-center gap-2 text-xs text-slate-400">
           <span className="shrink-0">{t("champ.regulation", language)}</span>
-          <select
+          <ChampSelect
             value={regulation}
-            onChange={(e) => setRegulation(e.target.value)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-          >
-            {meta.regulations.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.label} · {r.count}
-              </option>
-            ))}
-          </select>
+            onChange={setRegulation}
+            ariaLabel={t("champ.regulation", language)}
+            options={meta.regulations.map((r) => ({
+              value: r.id,
+              label: `${r.label} · ${r.count}`,
+            }))}
+            className="min-w-0 flex-1 px-2 data-[size=default]:h-9"
+          />
         </label>
-        <select
+        <ChampSelect
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-        >
-          <option value="all">{t("champ.allCategories", language)}</option>
-          <option value="base">{t("champ.catBase", language)}</option>
-          <option value="mega">{t("champ.catMega", language)}</option>
-          <option value="regional">{t("champ.catRegional", language)}</option>
-          <option value="form">{t("champ.catForm", language)}</option>
-        </select>
-        <select
+          onChange={setCategory}
+          options={[
+            { value: "all", label: t("champ.allCategories", language) },
+            { value: "base", label: t("champ.catBase", language) },
+            { value: "mega", label: t("champ.catMega", language) },
+            { value: "regional", label: t("champ.catRegional", language) },
+            { value: "form", label: t("champ.catForm", language) },
+          ]}
+          className="px-2 data-[size=default]:h-9"
+        />
+        <ChampSelect
           value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-        >
-          <option value="dex">{t("champ.sortDex", language)}</option>
-          <option value="name">{t("champ.sortName", language)}</option>
-          <option value="bst">{t("champ.sortBst", language)}</option>
-          <option value="speed">{t("champ.sortSpeed", language)}</option>
-        </select>
+          onChange={setSort}
+          options={[
+            { value: "dex", label: t("champ.sortDex", language) },
+            { value: "name", label: t("champ.sortName", language) },
+            { value: "bst", label: t("champ.sortBst", language) },
+            { value: "speed", label: t("champ.sortSpeed", language) },
+          ]}
+          className="px-2 data-[size=default]:h-9"
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -163,7 +164,7 @@ export default function ChampionsRoster({ data, language, onAddToTeam, onCompare
           {t("champ.noResults", language)}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 wide:grid-cols-7">
           {filtered.map((p) => {
             const name = localized(p.names, language);
             return (
@@ -183,11 +184,17 @@ export default function ChampionsRoster({ data, language, onAddToTeam, onCompare
                 </div>
                 <ChampionSprite pokemon={p} className="size-20 transition-transform group-hover:scale-105" alt={name} />
                 <div className="line-clamp-2 min-h-8 text-xs font-semibold text-slate-100">{name}</div>
-                <TypeBadges types={p.types} language={language} small />
-                <div className="flex items-center gap-1 pt-0.5 text-[10px] text-slate-500">
+                <TypeBadges types={p.types} language={language} small className="justify-center" />
+                <div className="flex flex-wrap items-center justify-center gap-1 pt-0.5 text-[10px] text-slate-500">
                   <span>BST {p.bst}</span>
                   <span>·</span>
                   <span>{getStatShortLabel("spe", language)} {p.baseStats.spe}</span>
+                  {p.weightKg != null && (
+                    <>
+                      <span>·</span>
+                      <span>{t("champ.weight", language)} {p.weightKg} kg</span>
+                    </>
+                  )}
                 </div>
               </button>
             );
@@ -495,32 +502,30 @@ function PokemonDetailDrawer({
                   placeholder={t("champ.filterMoves", language)}
                   className="min-w-0 flex-1 basis-40 rounded-lg border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
                 />
-                <select
+                <ChampSelect
                   value={moveSort}
-                  onChange={(e) => setMoveSort(e.target.value)}
-                  aria-label={t("champ.sortMoves", language)}
-                  className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none sm:flex-none"
-                >
-                  <option value="default">{t("champ.defaultOrder", language)}</option>
-                  <option value="power-desc">{t("champ.power", language)} ↓</option>
-                  <option value="power-asc">{t("champ.power", language)} ↑</option>
-                  <option value="accuracy-desc">{t("champ.accuracy", language)} ↓</option>
-                  <option value="accuracy-asc">{t("champ.accuracy", language)} ↑</option>
-                  <option value="pp-desc">{t("champ.pp", language)} ↓</option>
-                  <option value="pp-asc">{t("champ.pp", language)} ↑</option>
-                </select>
-                <select
+                  onChange={setMoveSort}
+                  ariaLabel={t("champ.sortMoves", language)}
+                  options={[
+                    { value: "default", label: t("champ.defaultOrder", language) },
+                    { value: "power-desc", label: `${t("champ.power", language)} ↓` },
+                    { value: "power-asc", label: `${t("champ.power", language)} ↑` },
+                    { value: "accuracy-desc", label: `${t("champ.accuracy", language)} ↓` },
+                    { value: "accuracy-asc", label: `${t("champ.accuracy", language)} ↑` },
+                    { value: "pp-desc", label: `${t("champ.pp", language)} ↓` },
+                    { value: "pp-asc", label: `${t("champ.pp", language)} ↑` },
+                  ]}
+                  className="w-auto min-w-0 flex-1 px-2 py-1.5 text-xs sm:flex-none"
+                />
+                <ChampSelect
                   value={moveType}
-                  onChange={(e) => setMoveType(e.target.value)}
-                  className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none sm:flex-none"
-                >
-                  <option value="all">{t("champ.allCategories", language)}</option>
-                  {TYPES.map((type) => (
-                    <option key={type} value={type}>
-                      {getTypeName(type, language)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setMoveType}
+                  options={[
+                    { value: "all", label: t("champ.allCategories", language) },
+                    ...TYPES.map((type) => ({ value: type, label: getTypeName(type, language) })),
+                  ]}
+                  className="w-auto min-w-0 flex-1 px-2 py-1.5 text-xs sm:flex-none"
+                />
               </div>
             </div>
 

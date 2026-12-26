@@ -108,7 +108,7 @@ export function isValidSpread(spread = {}) {
   );
 }
 
-// ---- Battle modifiers for 1v1 Compare -------------------------------------
+// ---- Battle modifiers for 1v1 Calculator ----------------------------------
 // These are deterministic approximations of the most common in-game effects.
 // Each side passes a `mods` object:
 //   { stages: { atk, def, spa, spd, spe }, status, item, ability,
@@ -365,7 +365,7 @@ export function rankBestMoves(attacker, defender, movesById, attackerStats, defe
   return ranked;
 }
 
-// 1v1 comparison used by the Compare tab. Stat defaults are neutral, 0 SP,
+// 1v1 calculator used by the 1v1 Calculator tab. Stat defaults are neutral, 0 SP,
 // Level 50. A small speed bonus is folded into the verdict score so a faster
 // Pokémon wins ties when both sides can knock each other out.
 // `options.aSelectedMoveId` / `bSelectedMoveId` pin a specific learnable move
@@ -382,6 +382,26 @@ export function analyze1v1(a, b, movesById, options = {}) {
 
   const aRanked = rankBestMoves(a, b, movesById, aStats, bStats, options.aMoveIds || null, aContext);
   const bRanked = rankBestMoves(b, a, movesById, bStats, aStats, options.bMoveIds || null, bContext);
+
+  // Build a searchable list of every move in each learnset for the 1v1
+  // Calculator moves panels. Damaging moves reuse the ranking estimates;
+  // status moves and immunity hits are still included (with null/0 estimate).
+  const allMoveEntries = (pokemon, defender, ranked, stats, defenderStats, context) => {
+    const rankedById = new Map(ranked.map((entry) => [entry.move.id, entry.estimate]));
+    return (pokemon.learnset || [])
+      .map((id) => movesById[id])
+      .filter(Boolean)
+      .map((move) => {
+        const damaging = move.category !== "status" && move.power > 0;
+        if (!damaging) return { move, estimate: null };
+        return {
+          move,
+          estimate: rankedById.get(move.id) || evaluateMove(move, pokemon, defender, stats, defenderStats, context),
+        };
+      });
+  };
+  const aAllMoves = allMoveEntries(a, b, aRanked, aStats, bStats, aContext);
+  const bAllMoves = allMoveEntries(b, a, bRanked, bStats, aStats, bContext);
 
   const selectedEntry = (pokemon, defender, moveId, stats, defenderStats, context) => {
     if (!moveId) return null;
@@ -422,6 +442,8 @@ export function analyze1v1(a, b, movesById, options = {}) {
     bSpeed,
     aMoves,
     bMoves,
+    aAllMoves,
+    bAllMoves,
     aBest,
     bBest,
     aSelected: !!aSelected,
@@ -556,6 +578,268 @@ export function suggestSet(pokemon, data) {
     item: chooseItem(role, physical, itemsById),
     moves: chosen.map((m) => m.id),
   };
+}
+
+// ---- Pokémon Showdown team import/export --------------------------------
+// Team Builder can paste/export standard Showdown text. Champions uses 66 SP
+// instead of 510 EVs: import maps EVs to SP (first point at 4 EVs, then 8 per
+// point, i.e. round((EV + 4) / 8), capped at 32/stat and 66 total); export
+// reverses it as 8*SP - 4 (32 SP -> 252 EVs). Non-Champions species/moves/
+// abilities/items are skipped and reported back as warnings. Levels, IVs,
+// Tera Types and cosmetic flags are ignored.
+const SHOWDOWN_STAT_ALIASES = {
+  hp: "hp",
+  atk: "atk",
+  attack: "atk",
+  def: "def",
+  defense: "def",
+  spa: "spa",
+  spatk: "spa",
+  specialattack: "spa",
+  spd: "spd",
+  spdef: "spd",
+  specialdefense: "spd",
+  spe: "spe",
+  speed: "spe",
+};
+const SHOWDOWN_STAT_LABELS = { hp: "HP", atk: "Atk", def: "Def", spa: "SpA", spd: "SpD", spe: "Spe" };
+
+const SHOWDOWN_SPECIES_ALIASES = {
+  taurospaldeacombat: "tauros-paldea",
+  taurospaldeablaze: "tauros-paldea-fire",
+  taurospaldeaaqua: "tauros-paldea-water",
+};
+
+const SHOWDOWN_SPECIES_EXPORT = {
+  "tauros-paldea": "Tauros-Paldea-Combat",
+  "tauros-paldea-fire": "Tauros-Paldea-Blaze",
+  "tauros-paldea-water": "Tauros-Paldea-Aqua",
+};
+
+function showdownKey(value) {
+  return String(value || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+function addNameVariants(map, entry, id, names) {
+  const add = (raw) => {
+    const key = showdownKey(raw);
+    if (key && !map.has(key)) map.set(key, id);
+  };
+  add(id);
+  add(names?.en);
+  for (const value of Object.values(names || {})) add(value);
+}
+
+function buildShowdownLookup(data) {
+  const pokemon = new Map();
+  for (const p of Object.values(data.pokemonById || {})) addNameVariants(pokemon, p, p.id, p.names);
+  for (const [alias, id] of Object.entries(SHOWDOWN_SPECIES_ALIASES)) pokemon.set(alias, id);
+
+  const byKey = (entries) => {
+    const map = new Map();
+    for (const entry of Object.values(entries || {})) addNameVariants(map, entry, entry.id, entry.names);
+    return map;
+  };
+  return {
+    pokemon,
+    moves: byKey(data.movesById),
+    abilities: byKey(data.abilitiesById),
+    items: byKey(data.itemsById),
+    natures: byKey(data.naturesById),
+  };
+}
+
+function parseShowdownEvs(line, directSP) {
+  const sp = {};
+  for (const part of line.split("/")) {
+    const match = part.trim().match(/^(\d+)\s*(.+)$/);
+    if (!match) continue;
+    const stat = SHOWDOWN_STAT_ALIASES[showdownKey(match[2])];
+    if (!stat) continue;
+    let value = Number(match[1]);
+    if (!Number.isFinite(value)) continue;
+    value = directSP ? Math.floor(value) : Math.floor((value + 4) / 8);
+    sp[stat] = Math.max(0, Math.min(32, value));
+  }
+  return sp;
+}
+
+// Parses one or more Showdown sets and returns a 6-slot team plus warnings.
+// Warnings are structured ({ key, params }) so the UI can translate them.
+export function parseShowdownTeam(text, data) {
+  const lookup = buildShowdownLookup(data);
+  const { pokemonById, movesById, abilitiesById, itemsById, naturesById } = data;
+  const empty = () => ({ hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 });
+  const blocks = String(text || "")
+    .replace(/\r\n?/g, "\n")
+    .split(/\n\s*\n/)
+    .map((block) => block.split("\n").map((l) => l.trim()).filter(Boolean))
+    .filter((lines) => lines.length > 0);
+
+  const team = emptyTeam();
+  const warnings = [];
+  let imported = 0;
+  let trimmedWarning = false;
+
+  for (const lines of blocks) {
+    const headerLine = lines[0];
+    if (/^===/.test(headerLine) || /^(Team|Format|Regulation)\b/i.test(headerLine)) continue;
+
+    const { nameLine, itemLine } = (() => {
+      const at = headerLine.lastIndexOf("@");
+      if (at > 0) return { nameLine: headerLine.slice(0, at).trim(), itemLine: headerLine.slice(at + 1).trim() };
+      return { nameLine: headerLine, itemLine: "" };
+    })();
+
+    const stripped = nameLine.replace(/\s*\((M|F)\)\s*$/i, "").trim();
+    let pid = null;
+    const paren = stripped.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+    if (paren) {
+      pid = lookup.pokemon.get(showdownKey(paren[2])) || lookup.pokemon.get(showdownKey(paren[1])) || null;
+      if (!pid && !paren[1]) pid = lookup.pokemon.get(showdownKey(paren[2])) || null;
+    }
+    if (!pid) pid = lookup.pokemon.get(showdownKey(stripped)) || null;
+
+    if (!pid) {
+      warnings.push({ key: "champ.showdownSkippedSpecies", params: { name: stripped || headerLine } });
+      continue;
+    }
+    if (imported >= 6) {
+      if (!warnings.some((w) => w.key === "champ.showdownExtraSets")) warnings.push({ key: "champ.showdownExtraSets", params: {} });
+      continue;
+    }
+
+    const pokemon = pokemonById[pid];
+    let item = null;
+    if (itemLine) {
+      item = lookup.items.get(showdownKey(itemLine)) || null;
+      if (!item) warnings.push({ key: "champ.showdownUnknownItem", params: { name: pokemon.names?.en || pid, item: itemLine } });
+    }
+
+    const set = {
+      pid,
+      nature: null,
+      sp: empty(),
+      ability: pokemon.abilities?.[0]?.id || null,
+      item,
+      moves: [],
+    };
+    const adjustSpread = (spread) => {
+      let total = spreadTotal(spread);
+      if (total > 66) {
+        let excess = total - 66;
+        for (const key of STAT_KEYS.slice().sort((a, b) => spread[b] - spread[a])) {
+          const cut = Math.min(spread[key], excess);
+          spread[key] -= cut;
+          excess -= cut;
+          if (excess <= 0) break;
+        }
+        if (!trimmedWarning) {
+          trimmedWarning = true;
+          warnings.push({ key: "champ.showdownSpreadTrimmed", params: { name: pokemon.names?.en || pid } });
+        }
+      }
+    };
+
+    for (let i = 1; i < lines.length; i += 1) {
+      const line = lines[i];
+      if (line.startsWith("-")) {
+        const moveName = line.replace(/^-\s*/, "").trim();
+        if (!moveName) continue;
+        const moveId = lookup.moves.get(showdownKey(moveName));
+        if (!moveId || !movesById[moveId]) {
+          warnings.push({ key: "champ.showdownUnknownMove", params: { name: pokemon.names?.en || pid, move: moveName } });
+          continue;
+        }
+        if (!set.moves.includes(moveId) && set.moves.length < 4) set.moves.push(moveId);
+        if (!(pokemon.learnset || []).includes(moveId)) {
+          warnings.push({ key: "champ.showdownMoveNotLearned", params: { name: pokemon.names?.en || pid, move: movesById[moveId].names?.en || moveId } });
+        }
+        continue;
+      }
+      const field = line.match(/^([A-Za-z][A-Za-z .]*):\s*(.*)$/);
+      if (field) {
+        const label = showdownKey(field[1]);
+        const value = field[2].trim();
+        if (label === "ability") {
+          const abilityId = lookup.abilities.get(showdownKey(value));
+          if (abilityId && abilitiesById[abilityId]) set.ability = abilityId;
+          else if (value) warnings.push({ key: "champ.showdownUnknownAbility", params: { name: pokemon.names?.en || pid, ability: value } });
+        } else if (label === "evs") {
+          const spread = parseShowdownEvs(value, false);
+          set.sp = { ...set.sp, ...spread };
+          adjustSpread(set.sp);
+        } else if (label === "sps" || label === "sp" || label === "statpoints") {
+          const spread = parseShowdownEvs(value, true);
+          set.sp = { ...set.sp, ...spread };
+          adjustSpread(set.sp);
+        } else if (label === "nature") {
+          set.nature = lookup.natures.get(showdownKey(value)) || null;
+        }
+        // Level, Tera Type, IVs, Shiny, Happiness, Gender, Pokeball: ignored.
+        continue;
+      }
+      const natureLine = line.match(/^(.+?)\s+Nature$/i);
+      if (natureLine) {
+        const natureId = lookup.natures.get(showdownKey(natureLine[1]));
+        if (natureId && naturesById[natureId]) set.nature = natureId;
+        continue;
+      }
+      // Tolerate move lines without a leading dash.
+      const moveId = lookup.moves.get(showdownKey(line));
+      if (moveId && movesById[moveId] && !set.moves.includes(moveId) && set.moves.length < 4) {
+        set.moves.push(moveId);
+      }
+    }
+
+    team[imported] = set;
+    imported += 1;
+  }
+
+  if (imported === 0 && warnings.length === 0) warnings.push({ key: "champ.showdownNoSets", params: {} });
+  return { team, imported, warnings };
+}
+
+function showdownSpeciesName(pokemon) {
+  if (SHOWDOWN_SPECIES_EXPORT[pokemon.id]) return SHOWDOWN_SPECIES_EXPORT[pokemon.id];
+  return String(pokemon.id)
+    .split("-")
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
+    .join("-");
+}
+
+function showdownEv(sp) {
+  if (!sp) return 0;
+  return Math.min(252, Number(sp) * 8 - 4);
+}
+
+// Serialises a Team Builder team to standard Showdown export text (English
+// names, Level 50, EVs converted from SP). Used by Team Builder copy/export.
+export function exportShowdownTeam(team, data) {
+  const { pokemonById, movesById, itemsById, abilitiesById, naturesById } = data;
+  const sets = [];
+  for (const set of team || []) {
+    const pokemon = set?.pid ? pokemonById[set.pid] : null;
+    if (!pokemon) continue;
+    const lines = [];
+    const item = set.item ? itemsById[set.item] : null;
+    lines.push(`${showdownSpeciesName(pokemon)}${item ? ` @ ${item.names?.en || item.id}` : ""}`);
+    const ability = set.ability ? abilitiesById[set.ability] : null;
+    if (ability) lines.push(`Ability: ${ability.names?.en || ability.id}`);
+    lines.push("Level: 50");
+    const evParts = STAT_KEYS.filter((key) => Number(set.sp?.[key] || 0) > 0).map(
+      (key) => `${showdownEv(set.sp[key])} ${SHOWDOWN_STAT_LABELS[key]}`
+    );
+    if (evParts.length) lines.push(`EVs: ${evParts.join(" / ")}`);
+    const nature = set.nature ? naturesById[set.nature] : null;
+    if (nature) lines.push(`${nature.names?.en || nature.id} Nature`);
+    for (const moveId of (set.moves || []).filter(Boolean)) {
+      const move = movesById[moveId];
+      if (move) lines.push(`- ${move.names?.en || move.id}`);
+    }
+    sets.push(lines.join("\n"));
+  }
+  return sets.join("\n\n");
 }
 
 // Empty team-slot helper. Teams are stored as 6 slots in localStorage by the UI.

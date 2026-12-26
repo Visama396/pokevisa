@@ -83,12 +83,21 @@ const COLOR_MAP = {
 
 const CHANGELOG = [
   {
+    date: "2026-12-24",
+    title: "Champions: Community Teams, accounts & Showdown import",
+    items: [
+      "Team Builder, Team Compare and Saved Teams are grouped under the new Community Teams section",
+      "Log in or register in Champions to save named teams as private or public and browse public community teams",
+      "Team Builder can paste Pokémon Showdown teams (EVs converted to SP) and copy any team back out in Showdown format",
+    ],
+  },
+  {
     date: "2026-12-18",
     title: "Pokémon Champions companion",
     items: [
       "New /champions section: Regulation M-A to M-D roster with localized names, abilities, items and Champions move descriptions",
       "Mechanics & Status guide with Champions paralysis/sleep/freeze changes, core rules, full type chart and field/volatile conditions",
-      "1v1 comparison, 66 SP team builder with auto-suggested sets, and team-vs-team matchup matrix with counterplay suggestions",
+      "1v1 calculator, 66 SP team builder with auto-suggested sets, and team-vs-team matchup matrix with counterplay suggestions",
       "Data from the MIT-licensed PokéPC Dataset (Pokémon Champions game data)",
     ],
   },

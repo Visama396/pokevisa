@@ -112,7 +112,7 @@ export default function ChampionsMechanics({ data, language }) {
           <p className="text-xs text-slate-400">{t("champ.typeChartHint", language)}</p>
         </div>
         <div ref={chartRef} className="overflow-x-auto rounded-2xl border border-slate-700/80 bg-slate-900/60">
-          <table className="border-collapse text-xs" onMouseLeave={() => setHoverCell(null)}>
+          <table className="w-full border-collapse text-xs" onMouseLeave={() => setHoverCell(null)}>
             <thead>
               <tr>
                 <th className="sticky left-0 z-10 bg-slate-900 p-1" aria-hidden="true" />
@@ -190,7 +190,7 @@ export default function ChampionsMechanics({ data, language }) {
             className="w-full max-w-xs rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
           />
         </div>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2000:grid-cols-4">
           {conditions.map((c) => (
             <article key={c.id} className="rounded-xl border border-slate-700/80 bg-slate-800/40 p-3.5">
               <h3 className="text-sm font-semibold text-slate-100">{localized(c.names, language)}</h3>

@@ -1,15 +1,17 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   calcChampionStats,
+  exportShowdownTeam,
   localized,
   natureMultiplier,
+  parseShowdownTeam,
   sharedWeaknesses,
   spreadTotal,
   suggestSet,
   teamWeaknessSummary,
 } from "../../lib/champions";
 import { getStatLabel, getTypeName, t } from "../../stores/translations";
-import { ChampionSprite, Combobox, MoveCategoryIcon, TypeBadges } from "./shared";
+import { ChampionSprite, ChampSelect, Combobox, MoveCategoryIcon, TypeBadges } from "./shared";
 
 // Team Builder tab:
 //   - Two editable teams (A/B) with up to six Pokémon each, persisted in
@@ -104,6 +106,73 @@ export default function ChampionsTeamBuilder({
   const shared = useMemo(() => sharedWeaknesses(memberPokemon), [team, pokemonById]);
   const pressure = useMemo(() => teamWeaknessSummary(memberPokemon), [team, pokemonById]);
 
+  // Showdown import/export panel state. Import replaces the active team;
+  // export fills a read-only textarea and tries the clipboard.
+  const teamLabel = t(side === "a" ? "champ.teamA" : "champ.teamB", language);
+  const [showdown, setShowdown] = useState({
+    open: false,
+    mode: "import",
+    text: "",
+    notice: null,
+    warnings: [],
+  });
+  const formatWarning = (warning) => {
+    let message = t(warning.key, language);
+    for (const [key, value] of Object.entries(warning.params || {})) {
+      message = message.replaceAll(`{${key}}`, String(value));
+    }
+    return message;
+  };
+  const copyText = async (text, okKey, failKey) => {
+    let copied = false;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    setShowdown((prev) => ({
+      ...prev,
+      notice: { type: copied ? "ok" : "error", text: t(copied ? okKey : failKey, language) },
+    }));
+  };
+  const toggleImportPanel = () => {
+    setShowdown((prev) => {
+      if (prev.open && prev.mode === "import") return { ...prev, open: false };
+      return { ...prev, open: true, mode: "import", text: prev.mode === "import" ? prev.text : "", notice: null, warnings: [] };
+    });
+  };
+  const handleShowdownExport = async () => {
+    const text = exportShowdownTeam(team, data);
+    if (!text) return;
+    setShowdown({ open: true, mode: "export", text, notice: null, warnings: [] });
+    await copyText(text, "champ.showdownCopied", "champ.showdownCopyFailed");
+  };
+  const handleShowdownImport = () => {
+    const result = parseShowdownTeam(showdown.text, data);
+    if (result.imported > 0) {
+      setTeam(side, result.team);
+      setShowdown((prev) => ({
+        ...prev,
+        notice: {
+          type: "ok",
+          text: t("champ.showdownImported", language)
+            .replaceAll("{count}", String(result.imported))
+            .replaceAll("{team}", teamLabel),
+        },
+        warnings: result.warnings,
+      }));
+    } else {
+      setShowdown((prev) => ({
+        ...prev,
+        notice: { type: "error", text: t("champ.showdownNoSets", language) },
+        warnings: result.warnings.filter((warning) => warning.key !== "champ.showdownNoSets"),
+      }));
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Team switcher */}
@@ -155,8 +224,110 @@ export default function ChampionsTeamBuilder({
           >
             {t("champ.clearTeam", language)}
           </button>
+          <button
+            type="button"
+            onClick={toggleImportPanel}
+            className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+              showdown.open && showdown.mode === "import"
+                ? "border-sky-500/60 bg-sky-500/15 text-sky-200"
+                : "border-slate-700 bg-slate-900/60 text-slate-300 hover:border-slate-500 hover:text-white"
+            }`}
+          >
+            {t("champ.showdownImport", language)}
+          </button>
+          <button
+            type="button"
+            onClick={handleShowdownExport}
+            disabled={team.every((set) => !set?.pid)}
+            className="rounded-lg border border-slate-700 bg-slate-900/60 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {t("champ.showdownExport", language)}
+          </button>
         </div>
       </div>
+
+      {showdown.open && (
+        <section className="space-y-2.5 rounded-2xl border border-slate-700/80 bg-slate-800/40 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              {t("champ.showdownTitle", language)} · {teamLabel}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowdown((prev) => ({ ...prev, open: false }))}
+              className="rounded-md border border-slate-700 bg-slate-900/60 px-2 py-1 text-[10px] font-medium text-slate-400 hover:border-slate-500 hover:text-white"
+            >
+              {t("champ.showdownClose", language)}
+            </button>
+          </div>
+          {showdown.mode === "import" ? (
+            <>
+              <p className="text-[11px] leading-relaxed text-slate-400">
+                {t("champ.showdownImportHint", language)}{" "}
+                {t("champ.showdownReplaceHint", language).replaceAll("{team}", teamLabel)}
+              </p>
+              <textarea
+                value={showdown.text}
+                onChange={(e) =>
+                  setShowdown((prev) => ({ ...prev, text: e.target.value, notice: null, warnings: [] }))
+                }
+                rows={10}
+                spellCheck={false}
+                placeholder={t("champ.showdownImportPlaceholder", language)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-900/70 p-2.5 font-mono text-[11px] leading-relaxed text-slate-100 placeholder:text-slate-600 focus:border-sky-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={handleShowdownImport}
+                disabled={!showdown.text.trim()}
+                className="rounded-lg border border-sky-500/50 bg-sky-500/15 px-3 py-1.5 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {t("champ.showdownImportButton", language)}
+              </button>
+            </>
+          ) : (
+            <>
+              <textarea
+                value={showdown.text}
+                readOnly
+                rows={10}
+                spellCheck={false}
+                onFocus={(e) => e.target.select()}
+                className="w-full rounded-lg border border-slate-700 bg-slate-900/70 p-2.5 font-mono text-[11px] leading-relaxed text-slate-100 focus:border-sky-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => copyText(showdown.text, "champ.showdownCopied", "champ.showdownCopyFailed")}
+                className="rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-1.5 text-[11px] font-medium text-slate-300 hover:border-slate-500 hover:text-white"
+              >
+                {t("champ.showdownCopyButton", language)}
+              </button>
+            </>
+          )}
+          {showdown.notice && (
+            <p
+              className={`text-[11px] font-medium ${
+                showdown.notice.type === "ok" ? "text-emerald-300" : "text-amber-300"
+              }`}
+            >
+              {showdown.notice.text}
+            </p>
+          )}
+          {showdown.warnings.length > 0 && (
+            <ul className="space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] leading-relaxed text-amber-200">
+              {showdown.warnings.slice(0, 12).map((warning, i) => (
+                <li key={i} className="flex gap-1.5">
+                  <span className="text-amber-400">•</span>
+                  <span>{formatWarning(warning)}</span>
+                </li>
+              ))}
+              {showdown.warnings.length > 12 && (
+                <li className="text-amber-300/70">+{showdown.warnings.length - 12}</li>
+              )}
+            </ul>
+          )}
+        </section>
+      )}
 
       <p className="text-xs text-slate-400">{t("champ.teamEditorHint", language)}</p>
 
@@ -343,33 +514,32 @@ function TeamSlot({
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         <label className="space-y-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           <span>{t("champ.nature", language)}</span>
-          <select
+          <ChampSelect
             value={set.nature || ""}
-            onChange={(e) => update({ nature: e.target.value })}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-slate-100 focus:border-sky-500 focus:outline-none"
-          >
-            <option value="">{t("champ.autoNature", language)}</option>
-            {Object.values(naturesById).map((n) => (
-              <option key={n.id} value={n.id}>
-                {localized(n.names, language)}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => update({ nature: value })}
+            ariaLabel={t("champ.nature", language)}
+            options={[
+              { value: "", label: t("champ.autoNature", language) },
+              ...Object.values(naturesById).map((n) => ({
+                value: n.id,
+                label: localized(n.names, language),
+              })),
+            ]}
+            className="px-2 py-1.5 text-xs font-normal normal-case tracking-normal"
+          />
         </label>
         <label className="space-y-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           <span>{t("champ.ability", language)}</span>
-          <select
+          <ChampSelect
             value={set.ability || ""}
-            onChange={(e) => update({ ability: e.target.value || null })}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs font-normal normal-case tracking-normal text-slate-100 focus:border-sky-500 focus:outline-none"
-          >
-            {abilityOptions.map((ab) => (
-              <option key={ab.id} value={ab.id}>
-                {localized(abilitiesById[ab.id]?.names, language) || ab.id}
-                {ab.hidden ? ` (${t("champ.hiddenAbility", language)})` : ""}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => update({ ability: value || null })}
+            ariaLabel={t("champ.ability", language)}
+            options={abilityOptions.map((ab) => ({
+              value: ab.id,
+              label: `${localized(abilitiesById[ab.id]?.names, language) || ab.id}${ab.hidden ? ` (${t("champ.hiddenAbility", language)})` : ""}`,
+            }))}
+            className="px-2 py-1.5 text-xs font-normal normal-case tracking-normal"
+          />
         </label>
         <div className="space-y-1">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">

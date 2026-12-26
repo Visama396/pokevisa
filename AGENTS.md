@@ -193,12 +193,22 @@ sessions. When a phase is finished, mark it `[x]` here.
 - UI (`src/components/champions/*`): Roster browser with detail drawer and
   regulation/category/search/sort filters; Mechanics & Status guide (custom
   Champions paralysis/sleep/freeze odds + localized dataset field conditions,
-  core rules, full 18×18 type chart); 1v1 Compare; Team Builder for Team A/B
+  core rules, full 18×18 type chart); 1v1 Calculator; Team Builder for Team A/B
   (localStorage `pokevisa_champions_teams`); Team Compare with threat lists,
   matchup matrix and rule-based counterplay.
 - UI strings live in `src/stores/championsTranslations.js` (spread into
   `src/stores/translations.js`). Home card + changelog entry added in
   `src/components/Home.jsx`.
+- Team Builder and Team Compare are grouped under the **Community Teams** tab
+  (`community` → sub-tabs `builder` / `compare`). Showdown import/export lives
+  in `src/lib/champions.js` (`parseShowdownTeam`, `exportShowdownTeam`) with UI
+  in `ChampionsTeamBuilder.jsx`. `/champions` has Login/Register via the shared
+  `AuthScreen`; saved teams live in `champions_teams` (migration `018`, one row
+  per team with `name`, 6-slot `team` JSON, `is_public`; RLS allows public reads
+  and owner-only private reads/writes). Community Teams sub-tab **Saved Teams**
+  (`ChampionsSavedTeams.jsx`) saves Team A/B as named private/public teams, lets
+  logged-in users load/toggle/delete their teams, and lists public community
+  teams loadable by anyone. CRUD helpers live in `src/lib/auth.js`.
 - Shared ability/move descriptions: the end of `scripts/build-champions.js`
   (`mergeChampionsTextIntoPokedex`) copies every Champions ability/move
   description (all 9 languages) into `public/abilities.json`

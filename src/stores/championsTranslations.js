@@ -82,8 +82,12 @@ export const championsTranslations = {
     "仕様と状態異常", "메커니즘과 상태이상", "机制与状态", "機制與狀態"
   ),
   "champ.tabCompare": L(
-    "1v1 Compare", "Comparar 1v1", "Comparer 1v1", "1-gegen-1-Vergleich", "Confronto 1v1",
-    "1対1比較", "1대1 비교", "1对1对比", "1對1對比"
+    "1v1 Calculator", "Calculadora 1v1", "Calculateur 1v1", "1-gegen-1-Rechner", "Calcolatore 1v1",
+    "1対1計算機", "1대1 계산기", "1对1计算器", "1對1計算器"
+  ),
+  "champ.stabOnly": L(
+    "STAB only", "Solo STAB", "STAB uniquement", "Nur STAB", "Solo STAB",
+    "STABのみ", "STAB만", "仅本系加成", "僅本系加成"
   ),
   "champ.tabTeam": L(
     "Team Builder", "Creador de equipos", "Créateur d'équipe", "Teambuilder", "Team Builder",
@@ -92,6 +96,194 @@ export const championsTranslations = {
   "champ.tabTeamCompare": L(
     "Team Compare", "Comparar equipos", "Comparer les équipes", "Teams vergleichen", "Confronta team",
     "チーム比較", "팀 비교", "队伍对比", "隊伍對比"
+  ),
+  "champ.tabCommunity": L(
+    "Community Teams", "Equipos de la comunidad", "Équipes de la communauté", "Community-Teams", "Team della community",
+    "コミュニティチーム", "커뮤니티 팀", "社区队伍", "社群隊伍"
+  ),
+  "champ.cloudSyncHint": L(
+    "Signed in as {name}. Save teams to sync them or share them with the community.",
+    "Sesión iniciada como {name}. Guarda equipos para sincronizarlos o compartirlos con la comunidad.",
+    "Connecté en tant que {name}. Enregistrez des équipes pour les synchroniser ou les partager avec la communauté.",
+    "Angemeldet als {name}. Speichere Teams, um sie zu synchronisieren oder in der Community zu teilen.",
+    "Accesso effettuato come {name}. Salva i team per sincronizzarli o condividerli con la community.",
+    "{name}としてログイン中。チームを保存すると同期・コミュニティ共有できます。",
+    "{name} 계정으로 로그인됨. 팀을 저장하면 동기화하거나 커뮤니티에 공유할 수 있습니다.",
+    "已登录为 {name}。保存队伍即可同步或分享给社区。",
+    "已登入為 {name}。儲存隊伍即可同步或分享給社群。"
+  ),
+  "champ.loginSyncHint": L(
+    "Log in to save teams and share them with the community.",
+    "Inicia sesión para guardar equipos y compartirlos con la comunidad.",
+    "Connectez-vous pour enregistrer des équipes et les partager avec la communauté.",
+    "Melde dich an, um Teams zu speichern und in der Community zu teilen.",
+    "Accedi per salvare i team e condividerli con la community.",
+    "ログインするとチームを保存してコミュニティに共有できます。",
+    "로그인하면 팀을 저장하고 커뮤니티에 공유할 수 있습니다.",
+    "登录即可保存队伍并分享给社区。",
+    "登入即可儲存隊伍並分享給社群。"
+  ),
+  "champ.tabSavedTeams": L(
+    "Saved Teams", "Equipos guardados", "Équipes enregistrées", "Gespeicherte Teams", "Team salvati",
+    "保存済みチーム", "저장된 팀", "已保存队伍", "已儲存隊伍"
+  ),
+  "champ.savedTeamEmpty": L(
+    "Empty team", "Equipo vacío", "Équipe vide", "Leeres Team", "Team vuoto",
+    "空のチーム", "빈 팀", "空队伍", "空隊伍"
+  ),
+  "champ.saveTeamTitle": L(
+    "Save current team", "Guardar equipo actual", "Enregistrer l'équipe actuelle", "Aktuelles Team speichern", "Salva team attuale",
+    "現在のチームを保存", "현재 팀 저장", "保存当前队伍", "儲存目前隊伍"
+  ),
+  "champ.saveTeamHint": L(
+    "Save Team A or Team B under a name. Private teams are only visible to you; public teams appear in the community list.",
+    "Guarda el Equipo A o el Equipo B con un nombre. Los equipos privados solo los ves tú; los públicos aparecen en la lista de la comunidad.",
+    "Enregistrez l'Équipe A ou l'Équipe B sous un nom. Les équipes privées ne sont visibles que par vous ; les équipes publiques apparaissent dans la liste de la communauté.",
+    "Speichere Team A oder Team B unter einem Namen. Private Teams siehst nur du; öffentliche Teams erscheinen in der Community-Liste.",
+    "Salva il Team A o il Team B con un nome. I team privati sono visibili solo a te; quelli pubblici compaiono nella lista della community.",
+    "チームAまたはチームBに名前を付けて保存します。非公開チームは自分のみ表示され、公開チームはコミュニティ一覧に表示されます。",
+    "팀 A 또는 팀 B에 이름을 붙여 저장합니다. 비공개 팀은 본인만 볼 수 있고, 공개 팀은 커뮤니티 목록에 표시됩니다.",
+    "将队伍 A 或队伍 B 命名保存。私有队伍仅自己可见；公开队伍会显示在社区列表中。",
+    "將隊伍 A 或隊伍 B 命名儲存。私有隊伍僅自己可見；公開隊伍會顯示在社群列表中。"
+  ),
+  "champ.saveTeamLoginPrompt": L(
+    "Log in to save your teams and publish them to the community.",
+    "Inicia sesión para guardar tus equipos y publicarlos en la comunidad.",
+    "Connectez-vous pour enregistrer vos équipes et les publier dans la communauté.",
+    "Melde dich an, um deine Teams zu speichern und in der Community zu veröffentlichen.",
+    "Accedi per salvare i tuoi team e pubblicarli nella community.",
+    "ログインするとチームを保存し、コミュニティに公開できます。",
+    "로그인하면 팀을 저장하고 커뮤니티에 공개할 수 있습니다.",
+    "登录即可保存队伍并发布到社区。",
+    "登入即可儲存隊伍並發佈到社群。"
+  ),
+  "champ.saveTeamSource": L(
+    "Team to save", "Equipo a guardar", "Équipe à enregistrer", "Zu speicherndes Team", "Team da salvare",
+    "保存するチーム", "저장할 팀", "要保存的队伍", "要儲存的隊伍"
+  ),
+  "champ.saveTeamName": L(
+    "Team name", "Nombre del equipo", "Nom de l'équipe", "Teamname", "Nome del team",
+    "チーム名", "팀 이름", "队伍名称", "隊伍名稱"
+  ),
+  "champ.saveTeamNamePlaceholder": L(
+    "e.g. Sun Balance", "p. ej. Sol equilibrado", "ex. Soleil équilibré", "z. B. Sonnen-Balance", "es. Sole equilibrato",
+    "例：晴れバランス", "예: 쾌청 밸런스", "例如：晴天平衡队", "例如：晴天平衡隊"
+  ),
+  "champ.saveTeamVisibility": L(
+    "Visibility", "Visibilidad", "Visibilité", "Sichtbarkeit", "Visibilità",
+    "公開設定", "공개 범위", "可见性", "可見性"
+  ),
+  "champ.saveTeamPrivate": L(
+    "Private", "Privado", "Privé", "Privat", "Privato",
+    "非公開", "비공개", "私有", "私有"
+  ),
+  "champ.saveTeamPublic": L(
+    "Public", "Público", "Public", "Öffentlich", "Pubblico",
+    "公開", "공개", "公开", "公開"
+  ),
+  "champ.saveTeamCurrent": L(
+    "Current team", "Equipo actual", "Équipe actuelle", "Aktuelles Team", "Team attuale",
+    "現在のチーム", "현재 팀", "当前队伍", "目前隊伍"
+  ),
+  "champ.saveTeamSubmit": L(
+    "Save team", "Guardar equipo", "Enregistrer l'équipe", "Team speichern", "Salva team",
+    "チームを保存", "팀 저장", "保存队伍", "儲存隊伍"
+  ),
+  "champ.saveTeamNeedMember": L(
+    "Add at least one Pokémon to this team before saving.",
+    "Añade al menos un Pokémon a este equipo antes de guardarlo.",
+    "Ajoutez au moins un Pokémon à cette équipe avant de l'enregistrer.",
+    "Füge diesem Team vor dem Speichern mindestens ein Pokémon hinzu.",
+    "Aggiungi almeno un Pokémon a questo team prima di salvarlo.",
+    "保存する前にこのチームへポケモンを1匹以上追加してください。",
+    "저장하기 전에 이 팀에 포켓몬을 1마리 이상 추가하세요.",
+    "保存前请先为该队伍添加至少一只宝可梦。",
+    "儲存前請先為該隊伍加入至少一隻寶可夢。"
+  ),
+  "champ.saveTeamNameRequired": L(
+    "Give the team a name.", "Dale un nombre al equipo.", "Donnez un nom à l'équipe.", "Gib dem Team einen Namen.", "Dai un nome al team.",
+    "チームに名前を付けてください。", "팀에 이름을 입력하세요.", "请为队伍命名。", "請為隊伍命名。"
+  ),
+  "champ.saveTeamSaved": L(
+    "Saved \"{name}\".", "Se guardó «{name}».", "\"{name}\" enregistrée.", "\"{name}\" gespeichert.", "\"{name}\" salvato.",
+    "「{name}」を保存しました。", "\"{name}\" 저장했습니다.", "已保存“{name}”。", "已儲存「{name}」。"
+  ),
+  "champ.saveTeamLoaded": L(
+    "Loaded {name} into {team}.", "Se cargó {name} en {team}.", "{name} chargé dans {team}.", "{name} in {team} geladen.", "{name} caricato in {team}.",
+    "{name}を{team}に読み込みました。", "{name} 팀을 {team}에 불러왔습니다.", "已将 {name} 载入{team}。", "已將 {name} 載入{team}。"
+  ),
+  "champ.teamActionError": L(
+    "Something went wrong. Try again.",
+    "Algo salió mal. Inténtalo de nuevo.",
+    "Une erreur est survenue. Réessayez.",
+    "Etwas ist schiefgelaufen. Versuche es erneut.",
+    "Qualcosa è andato storto. Riprova.",
+    "エラーが発生しました。もう一度お試しください。",
+    "문제가 발생했습니다. 다시 시도하세요.",
+    "出错了，请重试。",
+    "發生錯誤，請重試。"
+  ),
+  "champ.deleteTeamConfirm": L(
+    "Delete team {name}?", "¿Eliminar el equipo {name}?", "Supprimer l'équipe {name} ?", "Team {name} löschen?", "Eliminare il team {name}?",
+    "チーム「{name}」を削除しますか？", "\"{name}\" 팀을 삭제할까요?", "删除队伍 {name}？", "刪除隊伍 {name}？"
+  ),
+  "champ.mySavedTeams": L(
+    "My saved teams", "Mis equipos guardados", "Mes équipes enregistrées", "Meine gespeicherten Teams", "I miei team salvati",
+    "保存済みチーム", "내 저장된 팀", "我保存的队伍", "我儲存的隊伍"
+  ),
+  "champ.mySavedTeamsLogin": L(
+    "Log in to see and manage your saved teams.",
+    "Inicia sesión para ver y gestionar tus equipos guardados.",
+    "Connectez-vous pour voir et gérer vos équipes enregistrées.",
+    "Melde dich an, um deine gespeicherten Teams zu sehen und zu verwalten.",
+    "Accedi per vedere e gestire i tuoi team salvati.",
+    "ログインすると保存済みチームの確認・管理ができます。",
+    "로그인하면 저장된 팀을 보고 관리할 수 있습니다.",
+    "登录以查看和管理你保存的队伍。",
+    "登入以查看和管理你儲存的隊伍。"
+  ),
+  "champ.noSavedTeams": L(
+    "You haven't saved any teams yet.",
+    "Aún no has guardado ningún equipo.",
+    "Vous n'avez encore enregistré aucune équipe.",
+    "Du hast noch keine Teams gespeichert.",
+    "Non hai ancora salvato nessun team.",
+    "まだチームを保存していません。",
+    "아직 저장한 팀이 없습니다.",
+    "你还没有保存任何队伍。",
+    "你還沒有儲存任何隊伍。"
+  ),
+  "champ.saveTeamLoadToA": L(
+    "Load into A", "Cargar en A", "Charger dans A", "In A laden", "Carica in A",
+    "Aに読み込む", "A에 불러오기", "载入 A", "載入 A"
+  ),
+  "champ.saveTeamLoadToB": L(
+    "Load into B", "Cargar en B", "Charger dans B", "In B laden", "Carica in B",
+    "Bに読み込む", "B에 불러오기", "载入 B", "載入 B"
+  ),
+  "champ.makePrivate": L(
+    "Make private", "Hacer privado", "Rendre privé", "Privat machen", "Rendi privato",
+    "非公開にする", "비공개로 전환", "设为私有", "設為私有"
+  ),
+  "champ.makePublic": L(
+    "Make public", "Hacer público", "Rendre public", "Öffentlich machen", "Rendi pubblico",
+    "公開する", "공개로 전환", "设为公开", "設為公開"
+  ),
+  "champ.deleteTeam": L(
+    "Delete", "Eliminar", "Supprimer", "Löschen", "Elimina",
+    "削除", "삭제", "删除", "刪除"
+  ),
+  "champ.publicTeams": L(
+    "Public community teams", "Equipos públicos de la comunidad", "Équipes publiques de la communauté", "Öffentliche Community-Teams", "Team pubblici della community",
+    "コミュニティの公開チーム", "커뮤니티 공개 팀", "社区公开队伍", "社群公開隊伍"
+  ),
+  "champ.noPublicTeams": L(
+    "No public teams yet.", "Aún no hay equipos públicos.", "Aucune équipe publique pour le moment.", "Noch keine öffentlichen Teams.", "Nessun team pubblico per ora.",
+    "公開チームはまだありません。", "아직 공개된 팀이 없습니다.", "还没有公开队伍。", "還沒有公開隊伍。"
+  ),
+  "champ.teamAuthor": L(
+    "by {name}", "por {name}", "par {name}", "von {name}", "di {name}",
+    "{name}作", "{name} 작성", "作者：{name}", "作者：{name}"
   ),
   "champ.loading": L(
     "Loading Champions data…", "Cargando datos de Champions…", "Chargement des données Champions…", "Champions-Daten werden geladen…", "Caricamento dati Champions…",
@@ -601,7 +793,7 @@ export const championsTranslations = {
     "選擇規則即可只查看該規則下可用的寶可夢。超級進化、地區形態和其他形態繼承基礎種的冠軍招式。"
   ),
 
-  // 1v1 Compare
+  // 1v1 Calculator
   "champ.pickPokemon": L(
     "Choose a Pokémon", "Elige un Pokémon", "Choisir un Pokémon", "Pokémon wählen", "Scegli un Pokémon",
     "ポケモンを選ぶ", "포켓몬 선택", "选择宝可梦", "選擇寶可夢"
@@ -618,7 +810,7 @@ export const championsTranslations = {
     "Stat Comparison", "Comparación de estadísticas", "Comparaison des stats", "Wertevergleich", "Confronto statistiche",
     "能力値比較", "능력치 비교", "能力值对比", "能力值對比"
   ),
-  // Battle conditions / move picker in 1v1 Compare.
+  // Battle conditions in 1v1 Calculator.
   "champ.battleConditions": L(
     "Battle conditions", "Condiciones de batalla", "Conditions de combat", "Kampfbedingungen", "Condizioni di battaglia",
     "対戦条件", "배틀 조건", "对战条件", "對戰條件"
@@ -736,6 +928,184 @@ export const championsTranslations = {
     "성격·66SP·특성·도구·기술 4개를 설정해 최대 6마리 팀을 만드세요. 팀은 이 브라우저에 저장됩니다.",
     "设置性格、66SP、特性、道具与四个招式，最多组建六只宝可梦的队伍。队伍保存在此浏览器中。",
     "設定性格、66SP、特性、道具與四個招式，最多組建六隻寶可夢的隊伍。隊伍儲存在此瀏覽器中。"
+  ),
+  "champ.showdownImport": L(
+    "Import Showdown", "Importar Showdown", "Importer Showdown", "Showdown importieren", "Importa Showdown",
+    "Showdownをインポート", "Showdown 가져오기", "导入 Showdown", "匯入 Showdown"
+  ),
+  "champ.showdownExport": L(
+    "Copy Showdown", "Copiar Showdown", "Copier Showdown", "Showdown kopieren", "Copia Showdown",
+    "Showdownをコピー", "Showdown 복사", "复制 Showdown", "複製 Showdown"
+  ),
+  "champ.showdownTitle": L(
+    "Showdown import / export", "Importar / exportar Showdown", "Import / export Showdown", "Showdown Import / Export", "Importa / esporta Showdown",
+    "Showdown のインポート / エクスポート", "Showdown 가져오기 / 내보내기", "Showdown 导入 / 导出", "Showdown 匯入 / 匯出"
+  ),
+  "champ.showdownClose": L(
+    "Close", "Cerrar", "Fermer", "Schließen", "Chiudi",
+    "閉じる", "닫기", "关闭", "關閉"
+  ),
+  "champ.showdownImportPlaceholder": L(
+    "Paste a Pokémon Showdown team export here…",
+    "Pega aquí una exportación de equipo de Pokémon Showdown…",
+    "Collez ici une exportation d'équipe Pokémon Showdown…",
+    "Füge hier einen Pokémon-Showdown-Teamexport ein…",
+    "Incolla qui un'esportazione di squadra di Pokémon Showdown…",
+    "Pokémon Showdown のチーム出力をここに貼り付けてください…",
+    "Pokémon Showdown 팀 내보내기를 여기에 붙여넣으세요…",
+    "在此粘贴 Pokémon Showdown 队伍导出文本…",
+    "在此貼上 Pokémon Showdown 隊伍匯出文字…"
+  ),
+  "champ.showdownImportHint": L(
+    "EVs are converted to SP (1 SP ≈ 8 EVs), capped at 32 per stat and 66 total. Levels, IVs and Tera Types are ignored.",
+    "Los EV se convierten a SP (1 SP ≈ 8 EV), con un máximo de 32 por estadística y 66 en total. El nivel, los IV y el tipo Tera se ignoran.",
+    "Les EV sont convertis en SP (1 SP ≈ 8 EV), avec un maximum de 32 par stat et 66 au total. Le niveau, les IV et le type Téra sont ignorés.",
+    "EV werden in SP umgerechnet (1 SP ≈ 8 EV), maximal 32 pro Wert und 66 insgesamt. Level, IVs und Tera-Typen werden ignoriert.",
+    "Gli EV vengono convertiti in SP (1 SP ≈ 8 EV), con un massimo di 32 per statistica e 66 in totale. Livello, IV e Tipo Tera vengono ignorati.",
+    "EVはSPに変換されます（1 SP ≈ 8 EV）。1能力最大32、合計66までに制限され、レベル・個体値・テラスタイプは無視されます。",
+    "EV는 SP로 변환됩니다(1 SP ≈ 8 EV). 능력치당 최대 32, 합계 66으로 제한되며 레벨·개체값·테라 타입은 무시됩니다.",
+    "EV 会转换为 SP（1 SP ≈ 8 EV），每项能力最多 32、总计最多 66。等级、个体值和太晶属性会被忽略。",
+    "EV 會轉換為 SP（1 SP ≈ 8 EV），每項能力最多 32、總計最多 66。等級、個體值和太晶屬性會被忽略。"
+  ),
+  "champ.showdownReplaceHint": L(
+    "Importing replaces the current {team}.",
+    "Importar reemplaza el {team} actual.",
+    "L'import remplace l'équipe actuelle : {team}.",
+    "Der Import ersetzt das aktuelle {team}.",
+    "L'importazione sostituisce il {team} attuale.",
+    "インポートすると現在の{team}が置き換わります。",
+    "가져오면 현재 {team} 내용이 대체됩니다.",
+    "导入会替换当前的{team}。",
+    "匯入會替換目前的{team}。"
+  ),
+  "champ.showdownImportButton": L(
+    "Import team", "Importar equipo", "Importer l'équipe", "Team importieren", "Importa team",
+    "チームをインポート", "팀 가져오기", "导入队伍", "匯入隊伍"
+  ),
+  "champ.showdownCopyButton": L(
+    "Copy to clipboard", "Copiar al portapapeles", "Copier dans le presse-papiers", "In die Zwischenablage kopieren", "Copia negli appunti",
+    "クリップボードにコピー", "클립보드에 복사", "复制到剪贴板", "複製到剪貼簿"
+  ),
+  "champ.showdownCopied": L(
+    "Showdown team copied to clipboard.",
+    "Equipo de Showdown copiado al portapapeles.",
+    "Équipe Showdown copiée dans le presse-papiers.",
+    "Showdown-Team in die Zwischenablage kopiert.",
+    "Team Showdown copiato negli appunti.",
+    "Showdown チームをクリップボードにコピーしました。",
+    "Showdown 팀을 클립보드에 복사했습니다.",
+    "Showdown 队伍已复制到剪贴板。",
+    "Showdown 隊伍已複製到剪貼簿。"
+  ),
+  "champ.showdownCopyFailed": L(
+    "Clipboard unavailable — select the text below and copy it manually.",
+    "Portapapeles no disponible: selecciona el texto de abajo y cópialo manualmente.",
+    "Presse-papiers indisponible — sélectionnez le texte ci-dessous et copiez-le manuellement.",
+    "Zwischenablage nicht verfügbar – markiere den Text unten und kopiere ihn manuell.",
+    "Appunti non disponibili: seleziona il testo qui sotto e copialo manualmente.",
+    "クリップボードが利用できません。下のテキストを選択して手動でコピーしてください。",
+    "클립보드를 사용할 수 없습니다. 아래 텍스트를 선택해 직접 복사하세요.",
+    "无法访问剪贴板——请选择下方文本手动复制。",
+    "無法存取剪貼簿——請選取下方文字手動複製。"
+  ),
+  "champ.showdownImported": L(
+    "Imported {count} Pokémon into {team}.",
+    "Se importaron {count} Pokémon en {team}.",
+    "{count} Pokémon importés dans {team}.",
+    "{count} Pokémon in {team} importiert.",
+    "Importati {count} Pokémon in {team}.",
+    "{count}匹のポケモンを{team}にインポートしました。",
+    "{team}에 포켓몬 {count}마리를 가져왔습니다.",
+    "已将 {count} 只宝可梦导入{team}。",
+    "已將 {count} 隻寶可夢匯入{team}。"
+  ),
+  "champ.showdownNoSets": L(
+    "No Pokémon sets were imported.",
+    "No se importó ningún conjunto de Pokémon.",
+    "Aucun ensemble Pokémon n'a été importé.",
+    "Es wurden keine Pokémon-Sets importiert.",
+    "Nessun set di Pokémon importato.",
+    "ポケモンのセットはインポートされませんでした。",
+    "가져온 포켓몬 세트가 없습니다.",
+    "未导入任何宝可梦配置。",
+    "未匯入任何寶可夢配置。"
+  ),
+  "champ.showdownSkippedSpecies": L(
+    "Skipped {name}: not available in Pokémon Champions.",
+    "Se omitió {name}: no está disponible en Pokémon Champions.",
+    "{name} ignoré : indisponible dans Pokémon Champions.",
+    "{name} übersprungen: in Pokémon Champions nicht verfügbar.",
+    "{name} saltato: non disponibile in Pokémon Champions.",
+    "{name}をスキップ：Pokémon Champions では使用できません。",
+    "{name} 건너뜀: Pokémon Champions에서 사용할 수 없습니다.",
+    "已跳过 {name}：在 Pokémon Champions 中不可用。",
+    "已略過 {name}：在 Pokémon Champions 中無法使用。"
+  ),
+  "champ.showdownUnknownMove": L(
+    "Skipped {move} for {name}: not found in Champions data.",
+    "Se omitió {move} para {name}: no aparece en los datos de Champions.",
+    "{move} ignorée pour {name} : introuvable dans les données Champions.",
+    "{move} für {name} übersprungen: nicht in den Champions-Daten gefunden.",
+    "{move} saltata per {name}: non trovata nei dati di Champions.",
+    "{name}の{move}をスキップ：Championsデータに見つかりません。",
+    "{name}의 {move} 건너뜀: Champions 데이터에서 찾을 수 없습니다.",
+    "已跳过 {name} 的 {move}：Champions 数据中未找到。",
+    "已略過 {name} 的 {move}：Champions 資料中未找到。"
+  ),
+  "champ.showdownUnknownAbility": L(
+    "Skipped ability {ability} for {name}: not found in Champions data.",
+    "Se omitió la habilidad {ability} de {name}: no aparece en los datos de Champions.",
+    "Talent {ability} ignoré pour {name} : introuvable dans les données Champions.",
+    "Fähigkeit {ability} für {name} übersprungen: nicht in den Champions-Daten gefunden.",
+    "Abilità {ability} saltata per {name}: non trovata nei dati di Champions.",
+    "{name}の特性{ability}をスキップ：Championsデータに見つかりません。",
+    "{name}의 특성 {ability} 건너뜀: Champions 데이터에서 찾을 수 없습니다.",
+    "已跳过 {name} 的特性 {ability}：Champions 数据中未找到。",
+    "已略過 {name} 的特性 {ability}：Champions 資料中未找到。"
+  ),
+  "champ.showdownUnknownItem": L(
+    "Skipped item {item} for {name}: not found in Champions data.",
+    "Se omitió el objeto {item} de {name}: no aparece en los datos de Champions.",
+    "Objet {item} ignoré pour {name} : introuvable dans les données Champions.",
+    "Item {item} für {name} übersprungen: nicht in den Champions-Daten gefunden.",
+    "Strumento {item} saltato per {name}: non trovato nei dati di Champions.",
+    "{name}の道具{item}をスキップ：Championsデータに見つかりません。",
+    "{name}의 도구 {item} 건너뜀: Champions 데이터에서 찾을 수 없습니다.",
+    "已跳过 {name} 的道具 {item}：Champions 数据中未找到。",
+    "已略過 {name} 的道具 {item}：Champions 資料中未找到。"
+  ),
+  "champ.showdownMoveNotLearned": L(
+    "{name} can't learn {move} in Pokémon Champions.",
+    "{name} no puede aprender {move} en Pokémon Champions.",
+    "{name} ne peut pas apprendre {move} dans Pokémon Champions.",
+    "{name} kann {move} in Pokémon Champions nicht erlernen.",
+    "{name} non può imparare {move} in Pokémon Champions.",
+    "{name}は Pokémon Champions で{move}を覚えられません。",
+    "{name}는 Pokémon Champions에서 {move}를 배울 수 없습니다.",
+    "{name} 在 Pokémon Champions 中无法学会 {move}。",
+    "{name} 在 Pokémon Champions 中無法學會 {move}。"
+  ),
+  "champ.showdownSpreadTrimmed": L(
+    "Trimmed {name}'s SP spread to the 66 SP limit.",
+    "Se recortó la distribución de SP de {name} al límite de 66 SP.",
+    "Répartition des SP de {name} réduite à la limite de 66 SP.",
+    "SP-Verteilung von {name} auf das Limit von 66 SP gekürzt.",
+    "Distribuzione SP di {name} ridotta al limite di 66 SP.",
+    "{name}のSP配分を合計66SPの上限に調整しました。",
+    "{name}의 SP 배분을 총 66 SP 한도에 맞게 조정했습니다.",
+    "已将 {name} 的 SP 分配裁剪至 66 SP 上限。",
+    "已將 {name} 的 SP 分配裁減至 66 SP 上限。"
+  ),
+  "champ.showdownExtraSets": L(
+    "Only the first 6 Pokémon were imported.",
+    "Solo se importaron los 6 primeros Pokémon.",
+    "Seuls les 6 premiers Pokémon ont été importés.",
+    "Nur die ersten 6 Pokémon wurden importiert.",
+    "Sono stati importati solo i primi 6 Pokémon.",
+    "最初の6匹のポケモンのみインポートしました。",
+    "처음 6마리의 포켓몬만 가져왔습니다.",
+    "仅导入了前 6 只宝可梦。",
+    "僅匯入了前 6 隻寶可夢。"
   ),
   "champ.emptySlot": L(
     "Empty slot", "Ranura vacía", "Emplacement vide", "Leerer Platz", "Slot vuoto",

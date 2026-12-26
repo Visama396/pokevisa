@@ -214,6 +214,62 @@ export async function saveSlotsProgress(accountId, state, records) {
   return error;
 }
 
+// ─── Champions teams ───
+// champions_teams (migration 018) stores one row per saved team:
+// { id, account_id, name, team (6-slot array), is_public, created_at, updated_at }.
+// Public rows are readable by everyone; private rows only by their owner (RLS).
+
+// All teams owned by accountId (private + public), newest first.
+export async function getChampionsTeams(accountId) {
+  const { data, error } = await supabase
+    .from("champions_teams")
+    .select("*")
+    .eq("account_id", accountId)
+    .order("updated_at", { ascending: false });
+  return error ? [] : data || [];
+}
+
+// Public community teams, with their owner's username/display name.
+export async function getPublicChampionsTeams() {
+  const { data, error } = await supabase
+    .from("champions_teams")
+    .select("*, accounts(username, display_name)")
+    .eq("is_public", true)
+    .order("updated_at", { ascending: false });
+  return error ? [] : data || [];
+}
+
+export async function saveChampionsTeam({ id, accountId, name, team, isPublic = false }) {
+  const row = {
+    account_id: accountId,
+    name: String(name || "Untitled team").trim().slice(0, 80) || "Untitled team",
+    team: team || [],
+    is_public: !!isPublic,
+  };
+  if (id) row.id = id;
+  const { data, error } = await supabase
+    .from("champions_teams")
+    .upsert(row)
+    .select()
+    .single();
+  return error ? { error } : { team: data };
+}
+
+export async function updateChampionsTeam(id, updates) {
+  const { data, error } = await supabase
+    .from("champions_teams")
+    .update(updates)
+    .eq("id", id)
+    .select()
+    .single();
+  return error ? { error } : { team: data };
+}
+
+export async function deleteChampionsTeam(id) {
+  const { error } = await supabase.from("champions_teams").delete().eq("id", id);
+  return error;
+}
+
 // ─── Friends (social system) ───
 // Rows live in the `friends` table: account_id = requester, friend_id =
 // recipient. A request is 'pending'; once accepted the row is a friendship.

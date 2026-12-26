@@ -4,19 +4,34 @@ import {
   defensiveProfile,
   localized,
   NEUTRAL_MODS,
+  spreadTotal,
+  TYPES,
 } from "../../lib/champions";
 import { getStatLabel, getStatShortLabel, getTypeName, t } from "../../stores/translations";
-import { ChampionSprite, Combobox, EffectBadge, MoveCategoryIcon, TypeBadges, pokemonOptions } from "./shared";
-import { ClickTooltip } from "@/components/ui/click-tooltip";
+import {
+  ChampionSprite,
+  ChampCheckbox,
+  ChampRadioCards,
+  ChampRadioGroup,
+  ChampSelect,
+  Combobox,
+  EffectBadge,
+  MoveCategoryIcon,
+  TypeBadges,
+  pokemonOptions,
+} from "./shared";
 
-// 1v1 comparison tab. Uses deterministic Level 50 neutral/0 SP stats by
-// default, shows side-by-side stat comparison, Speed order, each side's best
-// damaging moves (or a specifically selected move), damage estimates and
-// defensive type profiles. Battle conditions (stat stages, status, item,
-// ability, weather, terrain, screens, Tailwind, Trick Room) are approximate
-// modifiers passed to analyze1v1/estimateDamage.
+// 1v1 Calculator tab. Uses deterministic Level 50 neutral stats by default
+// (with optional 66 SP spread per side), shows two colour-coded columns
+// (blue player left, red enemy right) with each side's conditions, searchable
+// learnset moves, damage estimates and defensive type profile. Battle
+// conditions (status, item, ability, weather, terrain, screens, Tailwind,
+// Trick Room) are approximate modifiers passed to analyze1v1/estimateDamage.
 
-const STAT_ROWS = [
+const SP_MAX_PER_STAT = 32;
+const SP_MAX_TOTAL = 66;
+
+const SP_STATS = [
   { key: "hp", labelKey: "hp" },
   { key: "atk", labelKey: "attack" },
   { key: "def", labelKey: "defense" },
@@ -25,9 +40,8 @@ const STAT_ROWS = [
   { key: "spe", labelKey: "speed" },
 ];
 
-const STAGE_STATS = ["atk", "def", "spa", "spd", "spe"];
-const WEATHER_OPTIONS = ["none", "harsh-sunlight", "rain", "sandstorm", "snow"];
-const TERRAIN_OPTIONS = ["none", "electric-terrain", "grassy-terrain", "psychic-terrain", "misty-terrain"];
+const WEATHER_OPTIONS = ["harsh-sunlight", "rain", "sandstorm", "snow"];
+const TERRAIN_OPTIONS = ["electric-terrain", "grassy-terrain", "psychic-terrain", "misty-terrain"];
 const STATUS_OPTIONS = ["none", "burn", "paralysis", "poison", "badlyPoisoned", "sleep", "freeze"];
 const WEATHER_VALUES = {
   none: "none",
@@ -50,8 +64,9 @@ function defaultMods(pokemon) {
   return {
     ...NEUTRAL_MODS,
     stages: { ...NEUTRAL_MODS.stages },
+    spread: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
     ability,
-    item: "",
+    item: null,
   };
 }
 
@@ -64,8 +79,6 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
   const [aMods, setAMods] = useState(() => defaultMods(pokemonById[presetA || "venusaur"]));
   const [bMods, setBMods] = useState(() => defaultMods(pokemonById[presetB || "charizard"]));
   const [field, setField] = useState({ weather: "none", terrain: "none", trickRoom: false });
-  const [aMove, setAMove] = useState("");
-  const [bMove, setBMove] = useState("");
 
   useEffect(() => {
     if (presetA && pokemonById[presetA]) setAId(presetA);
@@ -74,14 +87,12 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
     if (presetB && pokemonById[presetB]) setBId(presetB);
   }, [presetB, pokemonById]);
 
-  // Switching species resets that side's battle conditions and selected move.
+  // Switching species resets that side's battle conditions.
   useEffect(() => {
     setAMods(defaultMods(pokemonById[aId]));
-    setAMove("");
   }, [aId, pokemonById]);
   useEffect(() => {
     setBMods(defaultMods(pokemonById[bId]));
-    setBMove("");
   }, [bId, pokemonById]);
 
   const a = pokemonById[aId];
@@ -91,152 +102,114 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
   const battleStatesById = data.battleStates || {};
   const stateName = (id) => localized(battleStatesById[id]?.names, language) || id;
 
+  // Item choices for the Held item Combobox, matching the Team Builder picker.
   const itemOptions = useMemo(
     () =>
       Object.values(data.itemsById)
         .sort((x, y) => localized(x.names, language).localeCompare(localized(y.names, language), language))
-        .map((item) => [item.id, localized(item.names, language)]),
+        .map((item) => ({
+          value: item.id,
+          label: localized(item.names, language),
+          sub: item.battleCategories?.slice(0, 2).join(", ") || "",
+          search: `${item.id} ${Object.values(item.names || {}).join(" ")}`.toLowerCase(),
+        })),
     [data.itemsById, language]
   );
-
-  const moveOptionsFor = (pokemon) =>
-    (pokemon?.learnset || [])
-      .map((id) => movesById[id])
-      .filter(Boolean)
-      .sort((x, y) => localized(x.names, language).localeCompare(localized(y.names, language), language))
-      .map((move) => [move.id, localized(move.names, language)]);
-  const aMoveOptions = useMemo(() => moveOptionsFor(a), [a, language, movesById]);
-  const bMoveOptions = useMemo(() => moveOptionsFor(b), [b, language, movesById]);
 
   const analysis = useMemo(() => {
     if (!a || !b) return null;
     return analyze1v1(a, b, movesById, {
       aMods,
       bMods,
+      aSpread: aMods.spread,
+      bSpread: bMods.spread,
       field: {
         weather: WEATHER_VALUES[field.weather] || "none",
         terrain: TERRAIN_VALUES[field.terrain] || "none",
         trickRoom: field.trickRoom,
       },
-      aSelectedMoveId: aMove || null,
-      bSelectedMoveId: bMove || null,
     });
-  }, [a, b, movesById, aMods, bMods, field, aMove, bMove]);
+  }, [a, b, movesById, aMods, bMods, field]);
 
   const labelA = a ? localized(a.names, language) : "";
   const labelB = b ? localized(b.names, language) : "";
   const optionA = options.find((o) => o.value === aId);
   const optionB = options.find((o) => o.value === bId);
 
+  const weatherChoices = WEATHER_OPTIONS.map((id) => ({ value: id, label: stateName(id) }));
+  const terrainChoices = TERRAIN_OPTIONS.map((id) => ({ value: id, label: stateName(id) }));
+
   return (
     <div className="space-y-5">
-      <div className="grid items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-800/40 p-4 md:grid-cols-[1fr_auto_1fr]">
-        <div className="space-y-2">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            {t("champ.pickPokemon", language)}
-          </label>
-          <Combobox
-            options={options}
-            value={aId}
-            selectedLabel={optionA?.label}
-            onChange={setAId}
-            placeholder={t("champ.pickPokemon", language)}
-            language={language}
-            clearable={false}
-          />
-        </div>
-        <div className="mx-auto rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-400">
-          {t("champ.vs", language)}
-        </div>
-        <div className="space-y-2">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            {t("champ.pickOpponent", language)}
-          </label>
-          <Combobox
-            options={options}
-            value={bId}
-            selectedLabel={optionB?.label}
-            onChange={setBId}
-            placeholder={t("champ.pickOpponent", language)}
-            language={language}
-            clearable={false}
-          />
-        </div>
-      </div>
-
-      {/* Battle conditions shared by both sides */}
-      <section className="space-y-3 rounded-2xl border border-slate-700/80 bg-slate-800/40 p-4">
+      {/* Battle conditions shared by both sides. Sticky so field settings
+          follow the user while scrolling through the two Pokémon columns. */}
+      <section className="sticky top-2 z-30 space-y-3 rounded-2xl border border-slate-700/80 bg-slate-900/95 p-4 shadow-lg shadow-black/30 backdrop-blur">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-white">{t("champ.battleConditions", language)}</h2>
           <span className="text-[10px] text-slate-500">{t("champ.matchupNote", language)}</span>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3">
-          <label className="flex items-center gap-2 text-[11px] text-slate-400">
-            <span className="shrink-0">{t("champ.weather", language)}</span>
-            <select
-              value={field.weather}
-              onChange={(e) => setField((prev) => ({ ...prev, weather: e.target.value }))}
-              className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
-            >
-              {WEATHER_OPTIONS.map((id) => (
-                <option key={id} value={id}>
-                  {id === "none" ? t("champ.none", language) : stateName(id)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-2 text-[11px] text-slate-400">
-            <span className="shrink-0">{t("champ.terrain", language)}</span>
-            <select
-              value={field.terrain}
-              onChange={(e) => setField((prev) => ({ ...prev, terrain: e.target.value }))}
-              className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
-            >
-              {TERRAIN_OPTIONS.map((id) => (
-                <option key={id} value={id}>
-                  {id === "none" ? t("champ.none", language) : stateName(id)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-2 py-1.5 text-xs text-slate-300">
-            <input
-              type="checkbox"
+        <div className="grid gap-3 lg:grid-cols-2">
+          <div className="space-y-2 rounded-xl border border-slate-700/60 bg-slate-900/30 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                {t("champ.weather", language)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setField((prev) => ({ ...prev, weather: "none" }))}
+                disabled={field.weather === "none"}
+                className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                  field.weather === "none"
+                    ? "cursor-default border-slate-700/60 bg-slate-800/40 text-slate-500"
+                    : "border-slate-600 bg-slate-800 text-slate-200 hover:border-slate-500 hover:bg-slate-700 hover:text-white"
+                }`}
+              >
+                {t("champ.none", language)}
+              </button>
+            </div>
+            <ChampRadioGroup
+              name="champ-weather"
+              value={field.weather === "none" ? null : field.weather}
+              onChange={(value) => setField((prev) => ({ ...prev, weather: value }))}
+              options={weatherChoices}
+              className="grid grid-cols-2 gap-x-3 gap-y-1.5"
+            />
+          </div>
+          <div className="space-y-2 rounded-xl border border-slate-700/60 bg-slate-900/30 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                {t("champ.terrain", language)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setField((prev) => ({ ...prev, terrain: "none" }))}
+                disabled={field.terrain === "none"}
+                className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                  field.terrain === "none"
+                    ? "cursor-default border-slate-700/60 bg-slate-800/40 text-slate-500"
+                    : "border-slate-600 bg-slate-800 text-slate-200 hover:border-slate-500 hover:bg-slate-700 hover:text-white"
+                }`}
+              >
+                {t("champ.none", language)}
+              </button>
+            </div>
+            <ChampRadioGroup
+              name="champ-terrain"
+              value={field.terrain === "none" ? null : field.terrain}
+              onChange={(value) => setField((prev) => ({ ...prev, terrain: value }))}
+              options={terrainChoices}
+              className="grid grid-cols-2 gap-x-3 gap-y-1.5"
+            />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-xs text-slate-300">
+            <ChampCheckbox
               checked={field.trickRoom}
-              onChange={(e) => setField((prev) => ({ ...prev, trickRoom: e.target.checked }))}
-              className="accent-sky-400"
+              onChange={(checked) => setField((prev) => ({ ...prev, trickRoom: checked }))}
             />
             <span>{stateName("trick-room")}</span>
           </label>
-        </div>
-
-        <div className="grid gap-3 lg:grid-cols-2">
-          <SideConditions
-            side="a"
-            pokemon={a}
-            mods={aMods}
-            setMods={setAMods}
-            language={language}
-            itemOptions={itemOptions}
-            moveOptions={aMoveOptions}
-            selectedMove={aMove}
-            setSelectedMove={setAMove}
-            stateName={stateName}
-            abilitiesById={abilitiesById}
-          />
-          <SideConditions
-            side="b"
-            pokemon={b}
-            mods={bMods}
-            setMods={setBMods}
-            language={language}
-            itemOptions={itemOptions}
-            moveOptions={bMoveOptions}
-            selectedMove={bMove}
-            setSelectedMove={setBMove}
-            stateName={stateName}
-            abilitiesById={abilitiesById}
-          />
         </div>
       </section>
 
@@ -246,113 +219,119 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
         </div>
       ) : (
         <>
-          {/* Identity + verdict */}
-          <div className="grid gap-3 lg:grid-cols-[1fr_auto_1fr]">
-            <CompareIdentity pokemon={a} label={labelA} language={language} stats={analysis.aStats} side="a" abilitiesById={abilitiesById} />
-            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-700/80 bg-slate-800/40 px-5 py-4 text-center">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                {t("champ.speedOrder", language)}
-              </span>
-              {analysis.faster === "tie" ? (
-                <span className="text-sm font-semibold text-slate-200">{t("champ.speedTie", language)}</span>
+          <div className="flex justify-center">
+            <div
+              className={`inline-flex flex-wrap items-center justify-center gap-2 rounded-full border px-3 py-1 text-xs ${
+                analysis.verdict === "a"
+                  ? "border-sky-500/40 bg-sky-500/10 text-sky-200"
+                  : analysis.verdict === "b"
+                    ? "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                    : "border-slate-700 bg-slate-900/50 text-slate-300"
+              }`}
+            >
+              {analysis.verdict === "even" ? (
+                <span className="font-semibold">{t("champ.evenMatchup", language)}</span>
               ) : (
-                <span className="text-sm font-semibold text-slate-100">
-                  {localized((analysis.faster === "a" ? a : b).names, language)}{" "}
-                  {t("champ.movesFirst", language)}
-                </span>
+                <>
+                  <span className="text-slate-400">{t("champ.matchupFavors", language)}</span>
+                  <span className="font-bold">
+                    {localized((analysis.verdict === "a" ? a : b).names, language)}
+                  </span>
+                </>
               )}
-              <span className="font-mono text-[10px] text-slate-500">
-                {getStatShortLabel("spe", language)} {analysis.aSpeed} / {analysis.bSpeed}
-              </span>
-              <div className="h-px w-full bg-slate-700" />
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                {analysis.verdict === "even" ? "" : t("champ.matchupFavors", language)}
-              </span>
-              <span
-                className={`text-sm font-bold ${
-                  analysis.verdict === "a"
-                    ? "text-sky-300"
-                    : analysis.verdict === "b"
-                      ? "text-rose-300"
-                      : "text-slate-200"
-                }`}
-              >
-                {analysis.verdict === "even"
-                  ? t("champ.evenMatchup", language)
-                  : localized((analysis.verdict === "a" ? a : b).names, language)}
-              </span>
+              {analysis.faster === "tie" && (
+                <span className="text-[10px] text-slate-500">· {t("champ.speedTie", language)}</span>
+              )}
             </div>
-            <CompareIdentity pokemon={b} label={labelB} language={language} stats={analysis.bStats} side="b" abilitiesById={abilitiesById} />
           </div>
 
-          {/* Stat comparison */}
-          <section className="rounded-2xl border border-slate-700/80 bg-slate-800/40 p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-white">{t("champ.statComparison", language)}</h2>
-              <span className="text-[10px] text-slate-500">{t("champ.damageEstimate", language)}</span>
+          {/* Two-column layout: blue player side (left), red enemy side (right) */}
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            <div className="space-y-3 rounded-2xl border border-sky-500/25 bg-sky-500/[0.03] p-3">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+                  {t("champ.pickPokemon", language)}
+                </label>
+                <Combobox
+                  options={options}
+                  value={aId}
+                  selectedLabel={optionA?.label}
+                  onChange={setAId}
+                  placeholder={t("champ.pickPokemon", language)}
+                  language={language}
+                  clearable={false}
+                />
+              </div>
+              <CompareIdentity
+                pokemon={a}
+                label={labelA}
+                language={language}
+                speed={analysis.aSpeed}
+                side="a"
+                isFirst={analysis.faster === "a"}
+              />
+              <SideConditions
+                side="a"
+                pokemon={a}
+                mods={aMods}
+                setMods={setAMods}
+                language={language}
+                itemOptions={itemOptions}
+                stateName={stateName}
+                abilitiesById={abilitiesById}
+              />
+              <BestMovesCard
+                title={`${t("champ.moves", language)} · ${labelA}`}
+                moves={analysis.aAllMoves}
+                pokemon={a}
+                language={language}
+                accent="sky"
+              />
+              <DefenseCard pokemon={a} label={labelA} language={language} />
             </div>
-            <div className="space-y-1.5">
-              {STAT_ROWS.map((row) => {
-                const av = analysis.aStats[row.key];
-                const bv = analysis.bStats[row.key];
-                const aWins = av > bv;
-                const bWins = bv > av;
-                const max = Math.max(av, bv, 1);
-                return (
-                  <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1fr)] items-center gap-1.5 text-[11px] sm:gap-2 sm:text-xs">
-                    <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-2">
-                      <span className={`whitespace-nowrap font-mono font-semibold ${aWins ? "text-sky-300" : "text-slate-300"}`}>
-                        {av}
-                        <span className="ml-1 text-[10px] font-normal text-slate-500">({a.baseStats[row.key]})</span>
-                      </span>
-                      <div className="flex h-2 w-12 min-w-0 shrink justify-end overflow-hidden rounded-full bg-slate-700/50 sm:w-24 lg:w-32">
-                        <div
-                          className={`h-full rounded-full ${aWins ? "bg-sky-400" : "bg-slate-500"}`}
-                          style={{ width: `${(av / max) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-                    <span className="break-words text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-slate-500">
-                      {getStatLabel(row.labelKey, language)}
-                    </span>
-                    <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-                      <div className="flex h-2 w-12 min-w-0 shrink overflow-hidden rounded-full bg-slate-700/50 sm:w-24 lg:w-32">
-                        <div
-                          className={`h-full rounded-full ${bWins ? "bg-rose-400" : "bg-slate-500"}`}
-                          style={{ width: `${(bv / max) * 100}%` }}
-                        />
-                      </div>
-                      <span className={`whitespace-nowrap font-mono font-semibold ${bWins ? "text-rose-300" : "text-slate-300"}`}>
-                        {bv}
-                        <span className="ml-1 text-[10px] font-normal text-slate-500">({b.baseStats[row.key]})</span>
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
+
+            <div className="space-y-3 rounded-2xl border border-rose-500/25 bg-rose-500/[0.03] p-3">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+                  {t("champ.pickOpponent", language)}
+                </label>
+                <Combobox
+                  options={options}
+                  value={bId}
+                  selectedLabel={optionB?.label}
+                  onChange={setBId}
+                  placeholder={t("champ.pickOpponent", language)}
+                  language={language}
+                  clearable={false}
+                />
+              </div>
+              <CompareIdentity
+                pokemon={b}
+                label={labelB}
+                language={language}
+                speed={analysis.bSpeed}
+                side="b"
+                isFirst={analysis.faster === "b"}
+              />
+              <SideConditions
+                side="b"
+                pokemon={b}
+                mods={bMods}
+                setMods={setBMods}
+                language={language}
+                itemOptions={itemOptions}
+                stateName={stateName}
+                abilitiesById={abilitiesById}
+              />
+              <BestMovesCard
+                title={`${t("champ.moves", language)} · ${labelB}`}
+                moves={analysis.bAllMoves}
+                pokemon={b}
+                language={language}
+                accent="rose"
+              />
+              <DefenseCard pokemon={b} label={labelB} language={language} />
             </div>
-          </section>
-
-          {/* Best moves / selected move */}
-          <div className="grid gap-3 lg:grid-cols-2">
-            <BestMovesCard
-              title={`${t(aMove ? "champ.selectedMove" : "champ.bestMoves", language)} · ${labelA}`}
-              moves={analysis.aMoves}
-              language={language}
-              accent="sky"
-            />
-            <BestMovesCard
-              title={`${t(bMove ? "champ.selectedMove" : "champ.bestMoves", language)} · ${labelB}`}
-              moves={analysis.bMoves}
-              language={language}
-              accent="rose"
-            />
-          </div>
-
-          {/* Defensive profiles */}
-          <div className="grid gap-3 lg:grid-cols-2">
-            <DefenseCard pokemon={a} label={labelA} language={language} />
-            <DefenseCard pokemon={b} label={labelB} language={language} />
           </div>
 
           <p className="text-center text-[11px] text-slate-500">{t("champ.matchupNote", language)}</p>
@@ -369,123 +348,87 @@ function SideConditions({
   setMods,
   language,
   itemOptions,
-  moveOptions,
-  selectedMove,
-  setSelectedMove,
   stateName,
   abilitiesById,
 }) {
   const accent = side === "a" ? "border-sky-500/30" : "border-rose-500/30";
   const heading = side === "a" ? "text-sky-300" : "text-rose-300";
+  const rangeAccent = side === "a" ? "accent-sky-500" : "accent-rose-500";
   if (!pokemon) return null;
   const pokemonName = localized(pokemon.names, language) || pokemon.id;
 
   const abilityOptions = (pokemon.abilities || []).map((entry) => {
     const ability = abilitiesById?.[entry.id];
-    const name = localized(ability?.names, language) || entry.id;
-    return [
-      entry.id,
-      entry.hidden ? `${name} · ${t("champ.hiddenAbility", language)}` : name,
-    ];
+    return {
+      value: entry.id,
+      label: localized(ability?.names, language) || entry.id,
+      badge: entry.hidden ? t("champ.hiddenAbility", language) : "",
+      description: localized(ability?.descs, language) || "",
+    };
   });
+  const selectedItem = itemOptions.find((option) => option.value === mods.item);
 
   const patch = (next) => setMods((prev) => ({ ...prev, ...next }));
-  const setStage = (stat, value) =>
-    setMods((prev) => ({
-      ...prev,
-      stages: { ...prev.stages, [stat]: Number(value) },
-    }));
+  // Clamp against both the 32/stat cap and the shared 66 SP budget. The
+  // sliders always keep max 32 so the track/thumb stay proportional even when
+  // only a couple of points remain; extra drag input simply snaps back.
+  const setSp = (stat, rawValue) =>
+    setMods((prev) => {
+      const spread = prev.spread || {};
+      const current = Number(spread[stat] || 0);
+      const otherTotal = spreadTotal(spread) - current;
+      let next = Number.isFinite(Number(rawValue)) ? Math.floor(Number(rawValue)) : 0;
+      next = Math.max(0, Math.min(SP_MAX_PER_STAT, next));
+      next = Math.max(0, Math.min(next, SP_MAX_TOTAL - otherTotal));
+      return { ...prev, spread: { ...spread, [stat]: next } };
+    });
 
   const toggle = (key, checked) => patch({ [key]: checked });
+  const totalSp = spreadTotal(mods.spread || {});
 
   return (
     <div className={`space-y-2.5 rounded-xl border ${accent} bg-slate-900/40 p-3`}>
       <div className={`text-[11px] font-semibold uppercase tracking-wider ${heading}`}>
         {pokemonName}
       </div>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <label className="flex items-center gap-2 text-[11px] text-slate-400">
-          <span className="w-14 shrink-0">{t("champ.ability", language)}</span>
-          <select
-            value={mods.ability || ""}
-            onChange={(e) => patch({ ability: e.target.value })}
-            className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
-          >
-            {abilityOptions.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-2 text-[11px] text-slate-400">
-          <span className="w-14 shrink-0">{t("champ.heldItem", language)}</span>
-          <select
-            value={mods.item || ""}
-            onChange={(e) => patch({ item: e.target.value })}
-            className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
-          >
-            <option value="">{t("champ.none", language)}</option>
-            {itemOptions.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-2 text-[11px] text-slate-400">
-          <span className="w-14 shrink-0">{t("champ.move", language)}</span>
-          <select
-            value={selectedMove}
-            onChange={(e) => setSelectedMove(e.target.value)}
-            className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
-          >
-            <option value="">{t("champ.autoMoves", language)}</option>
-            {moveOptions.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex items-center gap-2 text-[11px] text-slate-400">
-          <span className="w-14 shrink-0">{t("champ.status", language)}</span>
-          <select
-            value={mods.status || "none"}
-            onChange={(e) => patch({ status: e.target.value })}
-            className="min-w-0 w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
-          >
-            {STATUS_OPTIONS.map((id) => (
-              <option key={id} value={id}>
-                {id === "none" ? t("champ.none", language) : t(`champ.status.${id}.name`, language)}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="space-y-1">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          {t("champ.ability", language)}
+        </div>
+        <ChampRadioCards
+          name={`champ-ability-${side}`}
+          value={mods.ability || ""}
+          onChange={(value) => patch({ ability: value })}
+          options={abilityOptions}
+        />
       </div>
 
-      <div>
-        <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-          {t("champ.statStages", language)}
+      <Combobox
+        options={itemOptions}
+        value={mods.item || null}
+        selectedLabel={selectedItem?.label || ""}
+        onChange={(id) => patch({ item: id || null })}
+        placeholder={t("champ.noItem", language)}
+        language={language}
+        clearable
+        onClear={() => patch({ item: null })}
+        className="min-w-0"
+      />
+
+      <div className="space-y-1">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          {t("champ.status", language)}
         </div>
-        <div className="grid grid-cols-5 gap-1">
-          {STAGE_STATS.map((stat) => (
-            <label key={stat} className="flex flex-col items-center gap-0.5 text-[10px] text-slate-400">
-              <span>{getStatShortLabel(stat, language)}</span>
-              <select
-                value={mods.stages?.[stat] ?? 0}
-                onChange={(e) => setStage(stat, e.target.value)}
-                className="w-full rounded-md border border-slate-700 bg-slate-900/70 px-0.5 py-1 text-center text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none"
-              >
-                {Array.from({ length: 13 }, (_, i) => i - 6).map((n) => (
-                  <option key={n} value={n}>
-                    {n > 0 ? `+${n}` : n}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </div>
+        <ChampRadioGroup
+          name={`champ-status-${side}`}
+          value={mods.status || "none"}
+          onChange={(value) => patch({ status: value })}
+          options={STATUS_OPTIONS.map((id) => ({
+            value: id,
+            label: id === "none" ? t("champ.none", language) : t(`champ.status.${id}.name`, language),
+          }))}
+          className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-3"
+        />
       </div>
 
       <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-slate-300">
@@ -495,96 +438,204 @@ function SideConditions({
           ["lightScreen", "light-screen"],
           ["auroraVeil", "aurora-veil"],
         ].map(([key, stateId]) => (
-          <label key={key} className="inline-flex items-center gap-1.5">
-            <input
-              type="checkbox"
+          <label key={key} className="inline-flex cursor-pointer items-center gap-1.5">
+            <ChampCheckbox
               checked={!!mods[key]}
-              onChange={(e) => toggle(key, e.target.checked)}
-              className="accent-sky-400"
+              onChange={(checked) => toggle(key, checked)}
             />
             <span>{stateName(stateId)}</span>
           </label>
         ))}
       </div>
+      <div className="rounded-lg border border-slate-700/60 bg-slate-900/30 p-2">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            {t("champ.statPoints", language)}
+          </span>
+          <span className="text-[10px] text-slate-500">
+            {t("champ.spTotal", language)}{" "}
+            <span className="font-mono text-slate-300">{totalSp}/66</span>
+          </span>
+        </div>
+        <div className="space-y-1">
+          {SP_STATS.map(({ key, labelKey }) => {
+            const sp = Number(mods.spread?.[key] || 0);
+            return (
+              <label key={key} className="grid grid-cols-[3.2rem_1fr_1.8rem] items-center gap-2 text-[10px] text-slate-400">
+                <span className="truncate">{getStatLabel(labelKey, language)}</span>
+                <input
+                  type="range"
+                  min="0"
+                  max={SP_MAX_PER_STAT}
+                  step="1"
+                  value={sp}
+                  onChange={(e) => setSp(key, e.target.value)}
+                  className={`h-1.5 w-full cursor-pointer ${rangeAccent}`}
+                />
+                <span className="text-right font-mono text-[10px] text-slate-300">{sp}</span>
+              </label>
+            );
+          })}
+        </div>
+        <p className="mt-1.5 text-[10px] leading-snug text-slate-500">{t("champ.spHint", language)}</p>
+      </div>
+
     </div>
   );
 }
 
-function CompareIdentity({ pokemon, label, language, stats, side, abilitiesById }) {
-  const accent = side === "a" ? "border-sky-500/30" : "border-rose-500/30";
-  const abilities = (pokemon.abilities || []).map((ab) => {
-    const ability = abilitiesById?.[ab.id];
-    return {
-      id: ab.id,
-      hidden: !!ab.hidden,
-      name: localized(ability?.names, language) || ab.id,
-      desc: localized(ability?.descs, language) || "",
-    };
-  });
+function CompareIdentity({ pokemon, label, language, speed, side, isFirst }) {
+  const baseBorder = side === "a" ? "border-sky-500/30" : "border-rose-500/30";
+  const firstStyle =
+    side === "a"
+      ? "border-sky-400/70 bg-sky-500/15"
+      : "border-rose-400/70 bg-rose-500/15";
   return (
-    <div className={`flex items-center gap-4 rounded-2xl border ${accent} bg-slate-800/45 p-4`}>
+    <div
+      className={`flex items-center gap-4 rounded-2xl border p-4 transition-colors ${
+        isFirst ? firstStyle : `${baseBorder} bg-slate-800/45`
+      }`}
+    >
       <div className="flex size-20 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900/60">
         <ChampionSprite pokemon={pokemon} className="size-16" alt={label} />
       </div>
       <div className="min-w-0 space-y-1.5">
-        <div className="text-[10px] font-mono text-slate-500">#{String(pokemon.dexNum).padStart(4, "0")}</div>
-        <h2 className="truncate text-lg font-bold text-white">{label}</h2>
+        <h2 className="truncate text-lg font-bold text-white">
+          {label}
+          <span className="font-mono text-slate-500">#{String(pokemon.dexNum).padStart(4, "0")}</span>
+        </h2>
         <TypeBadges types={pokemon.types} language={language} small />
-        {abilities.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              {t("champ.abilities", language)}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
+          <span>BST {pokemon.bst}</span>
+          <span>
+            · {getStatShortLabel("spe", language)} {speed}
+          </span>
+          {pokemon.weightKg != null && (
+            <span>
+              · {t("champ.weight", language)} {pokemon.weightKg} kg
             </span>
-            {abilities.map((ab) => {
-              const chip = (
-                <span
-                  className={`rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${
-                    ab.hidden
-                      ? "border-violet-500/40 bg-violet-500/10 text-violet-300"
-                      : "border-slate-600 bg-slate-900/60 text-slate-300"
-                  }`}
-                >
-                  {ab.name}
-                  {ab.hidden ? ` · ${t("champ.hiddenAbility", language)}` : ""}
-                </span>
-              );
-              if (!ab.desc) return <span key={`${ab.id}-${ab.hidden}`}>{chip}</span>;
-              return (
-                <ClickTooltip
-                  key={`${ab.id}-${ab.hidden}`}
-                  content={ab.desc}
-                  contentClassName="max-w-xs bg-slate-700 text-slate-200 border border-slate-600 text-xs leading-relaxed p-2"
-                >
-                  {chip}
-                </ClickTooltip>
-              );
-            })}
-          </div>
-        )}
-        <div className="text-[11px] text-slate-400">
-          BST {pokemon.bst} · {getStatShortLabel("spe", language)} {stats.spe}
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-function BestMovesCard({ title, moves, language, accent }) {
+function BestMovesCard({ title, moves, pokemon, language, accent }) {
+  const [query, setQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [sort, setSort] = useState("damage-desc");
+  const [stabOnly, setStabOnly] = useState(false);
   const border = accent === "sky" ? "border-sky-500/25" : "border-rose-500/25";
+  const normalized = query.trim().toLowerCase();
+  const filtered = useMemo(() => {
+    const compareName = (x, y) =>
+      localized(x.move.names, language).localeCompare(localized(y.move.names, language), language);
+    let list = moves;
+    if (stabOnly) {
+      list = list.filter(({ move }) => (pokemon?.types || []).includes(move.type));
+    }
+    if (typeFilter !== "all") list = list.filter(({ move }) => move.type === typeFilter);
+    if (categoryFilter !== "all") list = list.filter(({ move }) => move.category === categoryFilter);
+    if (normalized) {
+      list = list.filter(({ move }) => {
+        const haystack = `${move.id} ${Object.values(move.names || {}).join(" ")}`.toLowerCase();
+        return haystack.includes(normalized);
+      });
+    }
+    return [...list].sort((x, y) => {
+      const xm = x.move;
+      const ym = y.move;
+      if (sort === "name") return compareName(x, y);
+      if (sort === "power-desc" || sort === "power-asc") {
+        const xp = xm.power || 0;
+        const yp = ym.power || 0;
+        if (sort === "power-asc") {
+          // Keep non-damaging moves at the bottom even in ascending order.
+          if (xp === 0 && yp !== 0) return 1;
+          if (yp === 0 && xp !== 0) return -1;
+          return xp - yp || compareName(x, y);
+        }
+        return yp - xp || compareName(x, y);
+      }
+      if (sort === "accuracy-desc" || sort === "accuracy-asc") {
+        const acc = (move) => (move.accuracy == null || move.accuracy > 100 ? 101 : move.accuracy);
+        const diff = sort === "accuracy-desc" ? acc(ym) - acc(xm) : acc(xm) - acc(ym);
+        return diff || compareName(x, y);
+      }
+      const dx = x.estimate?.max || 0;
+      const dy = y.estimate?.max || 0;
+      return dy - dx || compareName(x, y);
+    });
+  }, [moves, normalized, language, typeFilter, categoryFilter, sort, stabOnly, pokemon]);
+
   return (
     <section className={`rounded-2xl border ${border} bg-slate-800/40 p-4`}>
       <h3 className="mb-3 text-sm font-bold text-white">{title}</h3>
-      {moves.length === 0 ? (
-        <p className="text-xs text-slate-500">{t("champ.noDamagingMove", language)}</p>
+      <div className="mb-3 space-y-2">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("champ.filterMoves", language)}
+          aria-label={t("champ.filterMoves", language)}
+          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+        />
+        <div className="grid grid-cols-2 gap-2">
+          <ChampSelect
+            value={typeFilter}
+            onChange={setTypeFilter}
+            ariaLabel={t("champ.allTypes", language)}
+            options={[
+              { value: "all", label: t("champ.allTypes", language) },
+              ...TYPES.map((type) => ({ value: type, label: getTypeName(type, language) })),
+            ]}
+            className="min-w-0 px-2 py-1.5 text-xs"
+          />
+          <ChampSelect
+            value={categoryFilter}
+            onChange={setCategoryFilter}
+            ariaLabel={t("champ.allCategories", language)}
+            options={[
+              { value: "all", label: t("champ.allCategories", language) },
+              { value: "physical", label: t("champ.physical", language) },
+              { value: "special", label: t("champ.special", language) },
+              { value: "status", label: t("champ.status", language) },
+            ]}
+            className="min-w-0 px-2 py-1.5 text-xs"
+          />
+          <ChampSelect
+            value={sort}
+            onChange={setSort}
+            ariaLabel={t("champ.sortMoves", language)}
+            options={[
+              { value: "damage-desc", label: `${t("champ.damage", language)} ↓` },
+              { value: "power-desc", label: `${t("champ.power", language)} ↓` },
+              { value: "power-asc", label: `${t("champ.power", language)} ↑` },
+              { value: "accuracy-desc", label: `${t("champ.accuracy", language)} ↓` },
+              { value: "accuracy-asc", label: `${t("champ.accuracy", language)} ↑` },
+              { value: "name", label: t("champ.sortName", language) },
+            ]}
+            className="min-w-0 px-2 py-1.5 text-xs"
+          />
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-[11px] text-slate-300">
+            <ChampCheckbox checked={stabOnly} onChange={setStabOnly} />
+            <span>{t("champ.stabOnly", language)}</span>
+          </label>
+        </div>
+      </div>
+      {filtered.length === 0 ? (
+        <p className="text-xs text-slate-500">{t("champ.noMoves", language)}</p>
       ) : (
-        <div className="space-y-2">
-          {moves.map(({ move, estimate }, index) => {
+        <div className="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
+          {filtered.map(({ move, estimate }, index) => {
             const isDamaging = move.category !== "status" && move.power > 0;
             return (
               <div key={move.id} className="rounded-xl border border-slate-700/70 bg-slate-900/40 p-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    {index === 0 && (
+                    {index === 0 && isDamaging && (
                       <span className="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">
                         #1
                       </span>
@@ -595,7 +646,7 @@ function BestMovesCard({ title, moves, language, accent }) {
                     <TypeBadges types={[move.type]} language={language} small />
                     <MoveCategoryIcon category={move.category} language={language} className="size-5" />
                   </div>
-                  {isDamaging && <EffectBadge mult={estimate.effectiveness} />}
+                  {isDamaging && estimate && <EffectBadge mult={estimate.effectiveness} />}
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
                   <span>
@@ -605,7 +656,7 @@ function BestMovesCard({ title, moves, language, accent }) {
                     {t("champ.accuracy", language)}{" "}
                     {move.accuracy == null || move.accuracy > 100 ? "—" : move.accuracy}
                   </span>
-                  {isDamaging ? (
+                  {isDamaging && estimate ? (
                     <>
                       <span className={estimate.stab > 1 ? "text-emerald-300" : ""}>
                         STAB {estimate.stab > 1 ? `×${estimate.stab}` : "×1"}

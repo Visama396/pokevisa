@@ -29,7 +29,7 @@ function advantageBadge(adv, language) {
   );
 }
 
-export default function ChampionsTeamCompare({ data, language, teams, setTab }) {
+export default function ChampionsTeamCompare({ data, language, teams, onOpenBuilder }) {
   const { pokemonById, movesById } = data;
   const [selectedCell, setSelectedCell] = useState(null);
 
@@ -51,7 +51,7 @@ export default function ChampionsTeamCompare({ data, language, teams, setTab }) 
           <p className="text-sm text-slate-300">{t("champ.needTwoPokemon", language)}</p>
           <button
             type="button"
-            onClick={() => setTab("team")}
+            onClick={onOpenBuilder}
             className="mt-3 rounded-lg border border-sky-500/60 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
           >
             {t("champ.tabTeam", language)}
@@ -69,7 +69,7 @@ export default function ChampionsTeamCompare({ data, language, teams, setTab }) 
           <p className="text-sm text-slate-300">{t("champ.teamNeedsBoth", language)}</p>
           <button
             type="button"
-            onClick={() => setTab("team")}
+            onClick={onOpenBuilder}
             className="mt-3 rounded-lg border border-sky-500/60 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
           >
             {t("champ.tabTeam", language)}

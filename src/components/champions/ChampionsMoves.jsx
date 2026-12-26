@@ -3,6 +3,7 @@ import { localized, TYPES } from "../../lib/champions";
 import { getTypeName, t } from "../../stores/translations";
 import {
   ChampionSprite,
+  ChampSelect,
   MoveCategoryIcon,
   MoveFlagBadges,
   MOVE_FLAG_META,
@@ -210,58 +211,54 @@ export default function ChampionsMoves({ data, language }) {
             </button>
           )}
         </div>
-        <select
+        <ChampSelect
           value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-          aria-label={t("champ.allTypes", language)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-        >
-          <option value="all">{t("champ.allTypes", language)}</option>
-          {TYPES.map((type) => (
-            <option key={type} value={type}>
-              {getTypeName(type, language)}
-            </option>
-          ))}
-        </select>
-        <select
+          onChange={setTypeFilter}
+          ariaLabel={t("champ.allTypes", language)}
+          options={[
+            { value: "all", label: t("champ.allTypes", language) },
+            ...TYPES.map((type) => ({ value: type, label: getTypeName(type, language) })),
+          ]}
+          className="px-2 data-[size=default]:h-9"
+        />
+        <ChampSelect
           value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-        >
-          {CATEGORY_FILTERS.map(([value, labelKey]) => (
-            <option key={value} value={value}>
-              {t(labelKey, language)}
-            </option>
-          ))}
-        </select>
-        <select
+          onChange={setCategoryFilter}
+          options={CATEGORY_FILTERS.map(([value, labelKey]) => ({
+            value,
+            label: t(labelKey, language),
+          }))}
+          className="px-2 data-[size=default]:h-9"
+        />
+        <ChampSelect
           value={flagFilter}
-          onChange={(e) => setFlagFilter(e.target.value)}
-          aria-label={t("champ.allFlags", language)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-        >
-          <option value="all">{t("champ.allFlags", language)}</option>
-          {Object.entries(MOVE_FLAG_META).map(([flag, meta]) => (
-            <option key={flag} value={flag}>
-              {t(meta.key, language)}
-            </option>
-          ))}
-        </select>
-        <select
+          onChange={setFlagFilter}
+          ariaLabel={t("champ.allFlags", language)}
+          options={[
+            { value: "all", label: t("champ.allFlags", language) },
+            ...Object.entries(MOVE_FLAG_META).map(([flag, meta]) => ({
+              value: flag,
+              label: t(meta.key, language),
+            })),
+          ]}
+          className="px-2 data-[size=default]:h-9"
+        />
+        <ChampSelect
           value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          aria-label={t("champ.sortMoves", language)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-2 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-        >
-          <option value="name">{t("champ.sortName", language)}</option>
-          <option value="type">{t("champ.sortType", language)}</option>
-          <option value="power-desc">{t("champ.power", language)} ↓</option>
-          <option value="power-asc">{t("champ.power", language)} ↑</option>
-          <option value="accuracy-desc">{t("champ.accuracy", language)} ↓</option>
-          <option value="accuracy-asc">{t("champ.accuracy", language)} ↑</option>
-          <option value="pp-desc">{t("champ.pp", language)} ↓</option>
-          <option value="pp-asc">{t("champ.pp", language)} ↑</option>
-        </select>
+          onChange={setSort}
+          ariaLabel={t("champ.sortMoves", language)}
+          options={[
+            { value: "name", label: t("champ.sortName", language) },
+            { value: "type", label: t("champ.sortType", language) },
+            { value: "power-desc", label: `${t("champ.power", language)} ↓` },
+            { value: "power-asc", label: `${t("champ.power", language)} ↑` },
+            { value: "accuracy-desc", label: `${t("champ.accuracy", language)} ↓` },
+            { value: "accuracy-asc", label: `${t("champ.accuracy", language)} ↑` },
+            { value: "pp-desc", label: `${t("champ.pp", language)} ↓` },
+            { value: "pp-asc", label: `${t("champ.pp", language)} ↑` },
+          ]}
+          className="px-2 data-[size=default]:h-9"
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -276,7 +273,7 @@ export default function ChampionsMoves({ data, language }) {
           {t("champ.noMoves", language)}
         </div>
       ) : (
-        <div className="grid gap-2 lg:grid-cols-2">
+        <div className="grid gap-2 lg:grid-cols-2 1400:grid-cols-3 2100:grid-cols-4">
           {filtered.map((m) => {
             const mName = localized(m.names, language);
             const desc = localized(m.descs, language);

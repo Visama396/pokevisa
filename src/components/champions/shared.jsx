@@ -2,12 +2,26 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import PokeTypeBadge from "../PokeTypeBadge";
 import { localized, typeEffectiveness } from "../../lib/champions";
 import { getTypeName, t } from "../../stores/translations";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 
 // Shared widgets for the Champions companion tabs:
 //   ChampionSprite     — roster sprite with lazy loading
 //   TypeBadges         — site-standard type pills
 //   EffectBadge        — coloured type-effectiveness multiplier
 //   Combobox           — searchable picker used for Pokémon, moves and opponents
+//   ChampSelect        — dark shadcn Select wrapper
+//   ChampRadioGroup    — dark shadcn RadioGroup for short option lists
+//   ChampRadioCards    — card-styled radio group with labels + descriptions
+//   ChampCheckbox      — dark shadcn Checkbox for boolean toggles
 
 export function ChampionSprite({ pokemon, className = "size-20", alt }) {
   if (!pokemon?.sprite) return null;
@@ -22,9 +36,9 @@ export function ChampionSprite({ pokemon, className = "size-20", alt }) {
   );
 }
 
-export function TypeBadges({ types, language, small = false }) {
+export function TypeBadges({ types, language, small = false, className = "" }) {
   return (
-    <span className={`inline-flex flex-wrap items-center gap-1 ${small ? "scale-90 origin-left" : ""}`}>
+    <span className={`inline-flex flex-wrap items-center justify-center gap-1 ${small ? "scale-90" : ""} ${className}`}>
       {types?.map((type) => (
         <PokeTypeBadge key={type} type={type} language={language} />
       ))}
@@ -227,6 +241,148 @@ export function Combobox({
         </div>
       )}
     </div>
+  );
+}
+
+// ChampSelect — shadcn/Base UI Select styled for the dark Champions panels,
+// replacing native <select> controls. Pass `options` as [{ value, label }];
+// the same list feeds Select.Root's `items` prop so the closed trigger shows
+// the localized label (Base UI resolves labels from `items` because the popup
+// is unmounted while closed). `onChange` receives the selected value.
+export function ChampSelect({
+  value,
+  onChange,
+  options,
+  placeholder,
+  ariaLabel,
+  className = "",
+  valueClassName = "",
+  size,
+}) {
+  const items = options.map((opt) => ({ value: opt.value, label: opt.label }));
+  return (
+    <Select
+      items={items}
+      value={value}
+      onValueChange={(next) => onChange(next == null ? "" : next)}
+    >
+      <SelectTrigger
+        aria-label={ariaLabel}
+        size={size}
+        className={cn(
+          "w-full min-w-0 rounded-lg border-slate-700 bg-slate-900/70 px-2.5 text-slate-100 hover:bg-slate-800/80 focus-visible:border-sky-500 focus-visible:ring-2 focus-visible:ring-sky-500/30 [&_svg]:text-slate-400",
+          className
+        )}
+      >
+        <SelectValue placeholder={placeholder} className={valueClassName} />
+      </SelectTrigger>
+      <SelectContent
+        className="w-max min-w-(--anchor-width) max-w-[min(24rem,var(--available-width))] border border-slate-700 bg-slate-900 text-slate-100 shadow-xl shadow-black/40 ring-0 [&_[data-slot=select-scroll-up-button]]:bg-slate-900 [&_[data-slot=select-scroll-down-button]]:bg-slate-900"
+      >
+        {options.map((opt) => (
+          <SelectItem
+            key={String(opt.value)}
+            value={opt.value}
+            className="focus:bg-slate-800 focus:text-slate-100 data-highlighted:bg-slate-800 data-highlighted:text-slate-100"
+          >
+            {opt.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+// ChampRadioGroup — shadcn/Base UI radio group styled for the dark Champions
+// panels. Used by the 1v1 Calculator for weather, terrain and status choices.
+// `options` is [{ value, label }]; `onChange` receives the selected value.
+export function ChampRadioGroup({ name, options, value, onChange, className = "" }) {
+  return (
+    <RadioGroup
+      name={name}
+      value={value}
+      onValueChange={(next) => onChange(next)}
+      className={cn("flex flex-wrap gap-x-3 gap-y-1.5", className)}
+    >
+      {options.map((opt) => (
+        <label
+          key={String(opt.value)}
+          className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-300"
+        >
+          <RadioGroupItem
+            value={opt.value}
+            className="border-slate-600 bg-slate-900 focus-visible:border-sky-400 focus-visible:ring-2 focus-visible:ring-sky-500/30 data-checked:border-sky-400 data-checked:bg-sky-500 data-checked:text-white"
+          />
+          <span>{opt.label}</span>
+        </label>
+      ))}
+    </RadioGroup>
+  );
+}
+
+// ChampRadioCards — radio options rendered as selectable cards. Used for the
+// 1v1 Calculator ability picker where each option carries a name, optional
+// hidden badge and description. `options` entries are
+// { value, label, badge?, description? }; selection is exclusive like radios.
+export function ChampRadioCards({ name, options, value, onChange, className = "" }) {
+  return (
+    <RadioGroup
+      name={name}
+      value={value}
+      onValueChange={(next) => onChange(next == null ? "" : next)}
+      className={cn("grid gap-1.5", className)}
+    >
+      {options.map((opt) => {
+        const active = opt.value === value;
+        return (
+          <label
+            key={String(opt.value)}
+            className={cn(
+              "flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-2 text-[11px] transition-colors",
+              active
+                ? "border-sky-500/60 bg-sky-500/10 text-slate-100"
+                : "border-slate-700 bg-slate-900/50 text-slate-300 hover:border-slate-600 hover:bg-slate-800/60"
+            )}
+          >
+            <RadioGroupItem
+              value={opt.value}
+              className="sr-only"
+            />
+            <span className="min-w-0 flex-1 space-y-0.5">
+              <span className="flex flex-wrap items-center gap-1.5">
+                <span className="font-semibold">{opt.label}</span>
+                {opt.badge && (
+                  <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-violet-300">
+                    {opt.badge}
+                  </span>
+                )}
+              </span>
+              {opt.description && (
+                <span className="block text-[10px] leading-relaxed text-slate-400 line-clamp-3">
+                  {opt.description}
+                </span>
+              )}
+            </span>
+          </label>
+        );
+      })}
+    </RadioGroup>
+  );
+}
+
+// ChampCheckbox — shadcn/Base UI checkbox with dark-panel colours. Native
+// <input type="checkbox"> usages in Champions should use this instead.
+export function ChampCheckbox({ checked, onChange, className = "", ariaLabel }) {
+  return (
+    <Checkbox
+      checked={checked}
+      onCheckedChange={(next) => onChange(!!next)}
+      aria-label={ariaLabel}
+      className={cn(
+        "size-4 border-slate-600 bg-slate-900 focus-visible:border-sky-400 focus-visible:ring-2 focus-visible:ring-sky-500/30 data-checked:border-sky-400 data-checked:bg-sky-500 data-checked:text-white",
+        className
+      )}
+    />
   );
 }
 

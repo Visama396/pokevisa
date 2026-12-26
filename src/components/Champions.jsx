@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../stores/language";
 import { t } from "../stores/translations";
 import { emptyTeam, suggestSet } from "../lib/champions";
+import { getCurrentAccount, logout } from "../lib/auth";
+import AuthScreen from "./AuthScreen";
 import HomeButton from "./HomeButton";
 import LanguageSelector from "./LanguageSelector";
 import ChampionsRoster from "./champions/ChampionsRoster";
@@ -10,14 +12,18 @@ import ChampionsMechanics from "./champions/ChampionsMechanics";
 import ChampionsCompare from "./champions/ChampionsCompare";
 import ChampionsTeamBuilder from "./champions/ChampionsTeamBuilder";
 import ChampionsTeamCompare from "./champions/ChampionsTeamCompare";
+import ChampionsSavedTeams from "./champions/ChampionsSavedTeams";
 
 // Pokémon Champions companion (/champions):
-//   Roster · Moves · Mechanics & Status · 1v1 Compare · Team Builder · Team Compare
+//   Roster · Moves · Mechanics & Status · 1v1 Calculator · Community Teams
+//   (Community Teams contains Team Builder, Team Compare and Saved Teams.)
 //
 // Data loads from public/champions/*.json (built by scripts/build-champions.js
-// from pokepc/dataset). Teams (A and B, six slots each) persist in localStorage
-// under "pokevisa_champions_teams"; the roster and compare tabs use the same
-// data object. All matchup logic lives in src/lib/champions.js.
+// from pokepc/dataset). Working Team A/B (six slots each) persist in
+// localStorage under "pokevisa_champions_teams"; named private/public teams are
+// saved to champions_teams for logged-in accounts by ChampionsSavedTeams. The
+// roster and compare tabs use the same data object. All matchup logic lives in
+// src/lib/champions.js.
 
 const TEAMS_STORAGE_KEY = "pokevisa_champions_teams";
 
@@ -26,23 +32,32 @@ const TABS = [
   { id: "moves", labelKey: "champ.tabMoves" },
   { id: "mechanics", labelKey: "champ.tabMechanics" },
   { id: "compare", labelKey: "champ.tabCompare" },
-  { id: "team", labelKey: "champ.tabTeam" },
-  { id: "teamcompare", labelKey: "champ.tabTeamCompare" },
+  { id: "community", labelKey: "champ.tabCommunity" },
 ];
+
+const COMMUNITY_VIEWS = [
+  { id: "builder", labelKey: "champ.tabTeam" },
+  { id: "compare", labelKey: "champ.tabTeamCompare" },
+  { id: "saved", labelKey: "champ.tabSavedTeams" },
+];
+
+function normalizeTeam(team) {
+  const base = emptyTeam();
+  if (Array.isArray(team)) {
+    for (let i = 0; i < 6; i += 1) base[i] = team[i]?.pid ? team[i] : null;
+  }
+  return base;
+}
+
+function normalizeTeams(raw) {
+  return { a: normalizeTeam(raw?.a), b: normalizeTeam(raw?.b) };
+}
 
 function loadStoredTeams() {
   try {
     const raw = localStorage.getItem(TEAMS_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    const normalize = (team) => {
-      const base = emptyTeam();
-      if (Array.isArray(team)) {
-        for (let i = 0; i < 6; i += 1) base[i] = team[i]?.pid ? team[i] : null;
-      }
-      return base;
-    };
-    return { a: normalize(parsed?.a), b: normalize(parsed?.b) };
+    return normalizeTeams(JSON.parse(raw));
   } catch {
     return null;
   }
@@ -53,8 +68,11 @@ export default function Champions() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [tab, setTab] = useState("roster");
+  const [communityView, setCommunityView] = useState("builder");
   const [teams, setTeams] = useState(() => ({ a: emptyTeam(), b: emptyTeam() }));
   const [hydrated, setHydrated] = useState(false);
+  const [account, setAccount] = useState(null);
+  const [showAuth, setShowAuth] = useState(false);
   const [activeSide, setActiveSide] = useState("a");
   const [comparePreset, setComparePreset] = useState({ a: null, b: null });
   const tabsRef = useRef(null);
@@ -122,14 +140,25 @@ export default function Champions() {
     };
   }, []);
 
-  // Restore saved teams after hydration.
+  // Restore working Team A/B from localStorage and check for an existing login
+  // session. Named teams saved by the account are handled by Saved Teams.
   useEffect(() => {
+    let cancelled = false;
     const stored = loadStoredTeams();
     if (stored) setTeams(stored);
     setHydrated(true);
+    (async () => {
+      try {
+        const acc = await getCurrentAccount();
+        if (!cancelled) setAccount(acc);
+      } catch {}
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Persist teams whenever they change (after restore).
+  // Persist teams to localStorage whenever they change (after restore).
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -138,6 +167,16 @@ export default function Champions() {
       // Storage may be unavailable (private mode); teams still work in memory.
     }
   }, [teams, hydrated]);
+
+  const handleAuth = (acc) => {
+    setShowAuth(false);
+    setAccount(acc);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setAccount(null);
+  };
 
   const setTeam = (side, team) => {
     setTeams((prev) => ({ ...prev, [side]: team }));
@@ -183,10 +222,27 @@ export default function Champions() {
     [teams]
   );
 
+  // Login/register replaces the page while open, like the other games; the
+  // back button returns to the companion as a guest.
+  if (showAuth) {
+    return (
+      <div className="relative">
+        <AuthScreen onAuth={handleAuth} subtitle="Pokémon Champions" />
+        <button
+          type="button"
+          onClick={() => setShowAuth(false)}
+          className="absolute left-4 top-4 text-xs text-slate-400 transition-colors hover:text-slate-200"
+        >
+          ← {t("Play as guest", language)}
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-slate-950 px-3 py-5 text-slate-100 sm:px-6">
+    <div className="min-h-screen bg-slate-950 px-2 py-4 text-slate-100 sm:px-4 2xl:px-6">
       {/* Header */}
-      <div className="mx-auto mb-5 grid max-w-6xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+      <div className="mx-auto mb-5 grid w-full max-w-[1800px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 2xl:max-w-[2480px]">
         <HomeButton />
         <div className="text-center">
           <h1 className="text-2xl font-black tracking-tight sm:text-4xl">
@@ -195,11 +251,31 @@ export default function Champions() {
           <p className="text-[11px] text-slate-500 sm:text-xs">{t("champ.subtitle", language)}</p>
         </div>
         <div className="flex flex-col items-end gap-1.5">
+          {account ? (
+            <div className="flex items-center gap-2 text-[11px]">
+              <span className="font-semibold text-slate-300">{account.display_name || account.username}</span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="text-slate-500 transition-colors hover:text-red-400"
+              >
+                {t("Logout", language)}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowAuth(true)}
+              className="rounded-lg bg-sky-600 px-3 py-1 text-[11px] font-bold text-white transition-colors hover:bg-sky-500"
+            >
+              {t("Login", language)}
+            </button>
+          )}
           <LanguageSelector />
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl space-y-5">
+      <div className="mx-auto w-full max-w-[1800px] space-y-5 2xl:max-w-[2480px]">
         {/* Tabs */}
         <nav
           ref={tabsRef}
@@ -220,7 +296,7 @@ export default function Champions() {
                 }`}
               >
                 {t(item.labelKey, language)}
-                {item.id === "team" && activeTeamCount > 0 && (
+                {item.id === "community" && activeTeamCount > 0 && (
                   <span className="rounded-full bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
                     {activeTeamCount}
                   </span>
@@ -258,26 +334,65 @@ export default function Champions() {
                 presetB={comparePreset.b}
               />
             )}
-            {tab === "team" && (
-              <ChampionsTeamBuilder
-                data={data}
-                language={language}
-                teams={teams}
-                setTeam={setTeam}
-                copyAToB={copyAToB}
-                swapTeams={swapTeams}
-                clearTeam={clearTeam}
-                activeSide={activeSide}
-                setActiveSide={setActiveSide}
-              />
-            )}
-            {tab === "teamcompare" && (
-              <ChampionsTeamCompare
-                data={data}
-                language={language}
-                teams={teams}
-                setTab={setTab}
-              />
+            {tab === "community" && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex gap-1 rounded-xl border border-slate-800 bg-slate-900/50 p-1">
+                    {COMMUNITY_VIEWS.map((view) => {
+                      const active = communityView === view.id;
+                      return (
+                        <button
+                          key={view.id}
+                          type="button"
+                          onClick={() => setCommunityView(view.id)}
+                          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                            active
+                              ? "bg-sky-500/20 text-sky-200 ring-1 ring-sky-500/40"
+                              : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                          }`}
+                        >
+                          {t(view.labelKey, language)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    {account
+                      ? t("champ.cloudSyncHint", language).replaceAll("{name}", account.display_name || account.username)
+                      : t("champ.loginSyncHint", language)}
+                  </p>
+                </div>
+                {communityView === "builder" ? (
+                  <ChampionsTeamBuilder
+                    data={data}
+                    language={language}
+                    teams={teams}
+                    setTeam={setTeam}
+                    copyAToB={copyAToB}
+                    swapTeams={swapTeams}
+                    clearTeam={clearTeam}
+                    activeSide={activeSide}
+                    setActiveSide={setActiveSide}
+                  />
+                ) : communityView === "compare" ? (
+                  <ChampionsTeamCompare
+                    data={data}
+                    language={language}
+                    teams={teams}
+                    onOpenBuilder={() => setCommunityView("builder")}
+                  />
+                ) : (
+                  <ChampionsSavedTeams
+                    data={data}
+                    language={language}
+                    account={account}
+                    teams={teams}
+                    activeSide={activeSide}
+                    onLoadTeam={(side, team) => setTeam(side, normalizeTeam(team))}
+                    onRequireLogin={() => setShowAuth(true)}
+                  />
+                )}
+              </div>
             )}
           </main>
         )}

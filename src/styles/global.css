@@ -5,6 +5,22 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Extra wide-screen breakpoints. Tailwind defaults stop at 2xl (1536px).
+   - wide: 1700px, between xl and 3xl for large roster grids
+   - 3xl:  1920px
+   - 4xl:  2400px (covers 2K/QHD 2560px screens with scaling tolerance)
+   Keep these in rem like Tailwind's defaults: pixel-valued breakpoints sort
+   before the default rem breakpoints in generated CSS, so lower named
+   breakpoints like xl would win over them. */
+@theme {
+    --breakpoint-1400: 87.5rem;
+    --breakpoint-2000: 125rem;
+    --breakpoint-2100: 131.25rem;
+    --breakpoint-wide: 106.25rem;
+    --breakpoint-3xl: 120rem;
+    --breakpoint-4xl: 150rem;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
