@@ -56,6 +56,23 @@ const DESC_OVERRIDES = {
   },
 };
 
+// Move-specific description fixes where the Champions dataset text omits a
+// mechanic that matters in battle. Keyed by the English move slug so it also
+// applies to Pokédex entries; all 9 app languages are filled here.
+const MOVE_DESC_OVERRIDES = {
+  "ice-shard": {
+    en: "The user flash-freezes chunks of ice and hurls them at the target. This move has +1 priority, so it always goes first.",
+    es: "Crea bolas de hielo y las lanza a gran velocidad. Tiene prioridad +1, así que siempre ataca primero.",
+    fr: "Le lanceur crée des éclats de glace et les projette sur l'adversaire. Cette capacité a une priorité de +1 et frappe toujours en premier.",
+    de: "Der Anwender bewirft das Ziel mit Eisklumpen. Diese Attacke hat Priorität +1 und wird immer zuerst ausgeführt.",
+    it: "Chi la usa crea dei pezzi di ghiaccio e li lancia. Questa mossa ha priorità +1 e attacca sempre per prima.",
+    ja: "氷の塊を　一瞬で　つくり　相手に　素早く　放つ。優先度+1のため、必ず先制攻撃できる。",
+    ko: "얼음덩어리를 순식간에 만들어 상대에게 빠르게 쏜다. 우선도 +1이라 반드시 선제공격할 수 있다.",
+    "zh-hans": "瞬间制作冰块，快速地扔向对手。优先度为+1，必定能够先制攻击。",
+    "zh-hant": "將瞬間製造出的冰塊快速地扔向對手。優先度為+1，必定能夠發動先制攻擊。",
+  },
+};
+
 const REPO = "pokepc/dataset";
 const SOURCE_URL = `https://github.com/${REPO}`;
 const TARBALL_URL = `https://codeload.github.com/${REPO}/tar.gz/refs/heads/main`;
@@ -443,6 +460,13 @@ async function main() {
     // effect." in es) without overwriting text the dataset already provides.
     for (const [lang, map] of Object.entries(DESC_OVERRIDES)) {
       if (!descs[lang] && map[descs.en]) descs[lang] = map[descs.en];
+    }
+    // Move-specific corrections (e.g. Ice Shard's +1 priority wording).
+    const descOverride = MOVE_DESC_OVERRIDES[englishSlug(names.en)];
+    if (descOverride) {
+      for (const lang of LANG_KEYS) {
+        if (descOverride[lang]) descs[lang] = descOverride[lang];
+      }
     }
     movesOut[moveId] = {
       id: moveId,
