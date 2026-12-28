@@ -6,23 +6,24 @@ import {
   localized,
   NEUTRAL_MODS,
   spreadTotal,
-  TYPES,
 } from "../../lib/champions";
 import { useIsMobile } from "../../lib/useIsMobile";
 import { getStatLabel, getStatShortLabel, getTypeName, t } from "../../stores/translations";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import {
   ChampionSprite,
+  ChampionMoveList,
   ChampCheckbox,
   ChampRadioCards,
   ChampRadioGroup,
   ChampSelect,
   Combobox,
   EffectBadge,
-  MoveCategoryIcon,
+  SpStatCells,
   TypeBadges,
+  CHAMP_SP_STATS,
+  champNatureOptions,
   pokemonOptions,
 } from "./shared";
 
@@ -30,25 +31,14 @@ import {
 // (with optional 66 SP spread per side), shows two colour-coded columns
 // (blue player left, red enemy right) with each side's conditions, searchable
 // learnset moves, damage estimates and defensive type profile. Battle
-// conditions (status, item, ability, weather, terrain, screens, Tailwind,
-// Trick Room) are approximate modifiers passed to analyze1v1/estimateDamage.
+// conditions (nature, status, item, ability, weather, terrain, screens,
+// Tailwind, Trick Room) are approximate modifiers passed to analyze1v1/estimateDamage.
 
 const SP_MAX_PER_STAT = 32;
 const SP_MAX_TOTAL = 66;
 
-const SP_STATS = [
-  { key: "hp", labelKey: "hp", shortKey: "hp" },
-  { key: "atk", labelKey: "attack", shortKey: "atk" },
-  { key: "def", labelKey: "defense", shortKey: "def" },
-  { key: "spa", labelKey: "special-attack", shortKey: "spa" },
-  { key: "spd", labelKey: "special-defense", shortKey: "spd" },
-  { key: "spe", labelKey: "speed", shortKey: "spe" },
-];
-
-// Battle stat stages exist for every stat except HP and range from -6 to +6.
-const STAGE_KEYS = new Set(["atk", "def", "spa", "spd", "spe"]);
 // In-battle stat boosts (no HP stage).
-const STAGE_STATS = SP_STATS.filter(({ key }) => STAGE_KEYS.has(key));
+const STAGE_STATS = CHAMP_SP_STATS.filter(({ key }) => key !== "hp");
 
 const WEATHER_OPTIONS = ["harsh-sunlight", "rain", "sandstorm", "snow"];
 const TERRAIN_OPTIONS = ["electric-terrain", "grassy-terrain", "psychic-terrain", "misty-terrain"];
@@ -77,11 +67,12 @@ function defaultMods(pokemon) {
     spread: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
     ability,
     item: null,
+    nature: null,
   };
 }
 
 export default function ChampionsCompare({ data, language, presetA, presetB }) {
-  const { pokemon, pokemonById, movesById, abilitiesById } = data;
+  const { pokemon, pokemonById, movesById, abilitiesById, naturesById } = data;
   const options = useMemo(() => pokemonOptions(pokemon, language, movesById, abilitiesById), [pokemon, language, movesById, abilitiesById]);
 
   const [aId, setAId] = useState(presetA || "venusaur");
@@ -143,13 +134,15 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
       bMods,
       aSpread: aMods.spread,
       bSpread: bMods.spread,
+      aNature: naturesById?.[aMods.nature] || null,
+      bNature: naturesById?.[bMods.nature] || null,
       field: {
         weather: WEATHER_VALUES[field.weather] || "none",
         terrain: TERRAIN_VALUES[field.terrain] || "none",
         trickRoom: field.trickRoom,
       },
     });
-  }, [a, b, movesById, aMods, bMods, field]);
+  }, [a, b, movesById, aMods, bMods, naturesById, field]);
 
   const labelA = a ? localized(a.names, language) : "";
   const labelB = b ? localized(b.names, language) : "";
@@ -319,6 +312,7 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
                 itemOptions={itemOptions}
                 stateName={stateName}
                 abilitiesById={abilitiesById}
+                naturesById={naturesById}
                 isMobile={isMobile}
               />
               <BestMovesCard
@@ -363,6 +357,7 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
                 itemOptions={itemOptions}
                 stateName={stateName}
                 abilitiesById={abilitiesById}
+                naturesById={naturesById}
                 isMobile={isMobile}
               />
               <BestMovesCard
@@ -392,6 +387,7 @@ function SideConditions({
   itemOptions,
   stateName,
   abilitiesById,
+  naturesById,
   isMobile,
 }) {
   const accent = side === "a" ? "border-sky-500/30" : "border-rose-500/30";
@@ -462,6 +458,19 @@ function SideConditions({
         {pokemonName}
       </div>
       <div className="space-y-1">
+        <div className="text-[10px] font-semibold uppercase leading-none tracking-wider text-slate-500">
+          {t("champ.nature", language)}
+        </div>
+        <ChampSelect
+          value={mods.nature || ""}
+          onChange={(value) => patch({ nature: value || null })}
+          ariaLabel={t("champ.nature", language)}
+          options={champNatureOptions(naturesById, language)}
+          className="px-2 py-1.5 text-xs font-normal"
+        />
+      </div>
+
+      <div className="space-y-1">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           {t("champ.ability", language)}
         </div>
@@ -473,17 +482,22 @@ function SideConditions({
         />
       </div>
 
-      <Combobox
-        options={itemOptions}
-        value={mods.item || null}
-        selectedLabel={selectedItem?.label || ""}
-        onChange={(id) => patch({ item: id || null })}
-        placeholder={t("champ.noItem", language)}
-        language={language}
-        clearable
-        onClear={() => patch({ item: null })}
-        className="min-w-0"
-      />
+      <div className="space-y-1">
+        <div className="text-[10px] font-semibold uppercase leading-none tracking-wider text-slate-500">
+          {t("champ.heldItem", language)}
+        </div>
+        <Combobox
+          options={itemOptions}
+          value={mods.item || null}
+          selectedLabel={selectedItem?.label || ""}
+          onChange={(id) => patch({ item: id || null })}
+          placeholder={t("champ.noItem", language)}
+          language={language}
+          clearable
+          onClear={() => patch({ item: null })}
+          className="min-w-0"
+        />
+      </div>
 
       <div className="space-y-1">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
@@ -526,9 +540,9 @@ function SideConditions({
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             {t("champ.stats", language)}
           </span>
-          <span className="flex items-center gap-1.5 text-[10px] text-slate-500">
+          <span className="flex items-center gap-1.5 text-[11px] text-slate-500 sm:text-xs">
             {t("champ.spTotal", language)}{" "}
-            <span className="font-mono text-slate-300">{totalSp}/66</span>
+            <span className="font-mono text-xs font-semibold text-slate-300 sm:text-sm">{totalSp}/66</span>
             <ChevronDown
               className={`size-3.5 transition-transform ${statsOpen ? "rotate-180" : ""}`}
             />
@@ -545,90 +559,13 @@ function SideConditions({
               {t("champ.clear", language)}
             </button>
           </div>
-          {/* Stat Points: each stat has a 0SP quick-reset button, a clickable
-              current value that opens the SP slider popover, and a quick-fill
-              button up to 32 SP (or however many points are still available). */}
-          <ButtonGroup orientation="horizontal" className="w-full">
-            {SP_STATS.map(({ key, labelKey, shortKey }) => {
-              const sp = Number(mods.spread?.[key] || 0);
-              const statLabel = getStatLabel(labelKey, language);
-              const shortLabel = getStatShortLabel(shortKey, language);
-              // Max this stat can reach: 32, or current + remaining budget if
-              // other stats already used too many of the 66 SP.
-              const maxSp = Math.max(
-                0,
-                Math.min(SP_MAX_PER_STAT, SP_MAX_TOTAL - (totalSp - sp))
-              );
-              return (
-                <div
-                  key={key}
-                  data-slot="stat-point"
-                  className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-slate-700/60 bg-slate-900/50 px-0.5 py-1.5"
-                >
-                  <span className="w-full truncate text-center text-[9px] font-semibold uppercase tracking-wide text-slate-400">
-                    {shortLabel}
-                  </span>
-                  <div className="flex items-center justify-center gap-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setSp(key, 0)}
-                      disabled={sp === 0}
-                      aria-label={`${statLabel}: 0 SP`}
-                      className="rounded border border-slate-700 bg-slate-900/70 px-0.5 py-1 font-mono text-[7px] font-bold leading-none text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-30 sm:text-[9px]"
-                    >
-                      0SP
-                    </button>
-                    <Popover>
-                      <PopoverTrigger
-                        aria-label={`${statLabel}: ${sp} SP`}
-                        className="flex min-w-4 items-center justify-center rounded px-0.5 py-0.5 font-mono text-xs font-bold leading-none text-slate-200 transition-colors hover:bg-slate-800/70 data-popup-open:bg-slate-800/70 sm:text-sm"
-                      >
-                        {sp}
-                      </PopoverTrigger>
-                      <PopoverContent
-                        align="start"
-                        sideOffset={6}
-                        className="w-[min(18rem,calc(100vw-1.5rem))] gap-3 rounded-xl border border-slate-700 bg-slate-900 p-3 text-slate-100 shadow-2xl shadow-black/50 ring-0"
-                      >
-                        <PopoverHeader>
-                          <PopoverTitle className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-100">
-                            <span>{statLabel}</span>
-                            <span className="font-mono text-[10px] font-normal text-slate-400">
-                              {t("champ.statPoints", language)}: {sp}
-                            </span>
-                          </PopoverTitle>
-                        </PopoverHeader>
-                        <label className="block space-y-1">
-                          <input
-                            type="range"
-                            min="0"
-                            max={SP_MAX_PER_STAT}
-                            step="1"
-                            value={sp}
-                            onChange={(e) => setSp(key, e.target.value)}
-                            className={`h-1.5 w-full cursor-pointer ${rangeAccent}`}
-                          />
-                          <span className="flex justify-between font-mono text-[9px] text-slate-500">
-                            <span>0</span>
-                            <span>{SP_MAX_PER_STAT}</span>
-                          </span>
-                        </label>
-                      </PopoverContent>
-                    </Popover>
-                    <button
-                      type="button"
-                      onClick={() => setSp(key, maxSp)}
-                      disabled={sp >= maxSp}
-                      aria-label={`${statLabel}: ${maxSp} SP`}
-                      className="rounded border border-slate-700 bg-slate-900/70 px-0.5 py-1 font-mono text-[7px] font-bold leading-none text-slate-400 transition-colors hover:border-sky-500/60 hover:text-sky-300 disabled:cursor-not-allowed disabled:opacity-30 sm:text-[9px]"
-                    >
-                      {maxSp}SP
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </ButtonGroup>
+          <SpStatCells
+            spread={mods.spread || {}}
+            totalSp={totalSp}
+            setSp={setSp}
+            language={language}
+            sliderClassName={rangeAccent}
+          />
           <p className="text-[10px] leading-snug text-slate-500">{t("champ.spHint", language)}</p>
 
           {/* In-battle stat boosts: a second row of - / + steppers clamped to
@@ -731,158 +668,16 @@ function CompareIdentity({ pokemon, label, language, speed, side, isFirst }) {
 }
 
 function BestMovesCard({ title, moves, pokemon, language, accent }) {
-  const [query, setQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [sort, setSort] = useState("damage-desc");
-  const [stabOnly, setStabOnly] = useState(false);
   const border = accent === "sky" ? "border-sky-500/25" : "border-rose-500/25";
-  const normalized = query.trim().toLowerCase();
-  const filtered = useMemo(() => {
-    const compareName = (x, y) =>
-      localized(x.move.names, language).localeCompare(localized(y.move.names, language), language);
-    let list = moves;
-    if (stabOnly) {
-      list = list.filter(({ move }) => (pokemon?.types || []).includes(move.type));
-    }
-    if (typeFilter !== "all") list = list.filter(({ move }) => move.type === typeFilter);
-    if (categoryFilter !== "all") list = list.filter(({ move }) => move.category === categoryFilter);
-    if (normalized) {
-      list = list.filter(({ move }) => {
-        const haystack = `${move.id} ${Object.values(move.names || {}).join(" ")}`.toLowerCase();
-        return haystack.includes(normalized);
-      });
-    }
-    return [...list].sort((x, y) => {
-      const xm = x.move;
-      const ym = y.move;
-      if (sort === "name") return compareName(x, y);
-      if (sort === "power-desc" || sort === "power-asc") {
-        const xp = xm.power || 0;
-        const yp = ym.power || 0;
-        if (sort === "power-asc") {
-          // Keep non-damaging moves at the bottom even in ascending order.
-          if (xp === 0 && yp !== 0) return 1;
-          if (yp === 0 && xp !== 0) return -1;
-          return xp - yp || compareName(x, y);
-        }
-        return yp - xp || compareName(x, y);
-      }
-      if (sort === "accuracy-desc" || sort === "accuracy-asc") {
-        const acc = (move) => (move.accuracy == null || move.accuracy > 100 ? 101 : move.accuracy);
-        const diff = sort === "accuracy-desc" ? acc(ym) - acc(xm) : acc(xm) - acc(ym);
-        return diff || compareName(x, y);
-      }
-      const dx = x.estimate?.max || 0;
-      const dy = y.estimate?.max || 0;
-      return dy - dx || compareName(x, y);
-    });
-  }, [moves, normalized, language, typeFilter, categoryFilter, sort, stabOnly, pokemon]);
-
   return (
     <section className={`rounded-2xl border ${border} bg-slate-800/40 p-4`}>
       <h3 className="mb-3 text-sm font-bold text-white">{title}</h3>
-      <div className="mb-3 space-y-2">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("champ.filterMoves", language)}
-          aria-label={t("champ.filterMoves", language)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
-        />
-        <div className="grid grid-cols-2 gap-2">
-          <ChampSelect
-            value={typeFilter}
-            onChange={setTypeFilter}
-            ariaLabel={t("champ.allTypes", language)}
-            options={[
-              { value: "all", label: t("champ.allTypes", language) },
-              ...TYPES.map((type) => ({ value: type, label: getTypeName(type, language) })),
-            ]}
-            className="min-w-0 px-2 py-1.5 text-xs"
-          />
-          <ChampSelect
-            value={categoryFilter}
-            onChange={setCategoryFilter}
-            ariaLabel={t("champ.allCategories", language)}
-            options={[
-              { value: "all", label: t("champ.allCategories", language) },
-              { value: "physical", label: t("champ.physical", language) },
-              { value: "special", label: t("champ.special", language) },
-              { value: "status", label: t("champ.status", language) },
-            ]}
-            className="min-w-0 px-2 py-1.5 text-xs"
-          />
-          <ChampSelect
-            value={sort}
-            onChange={setSort}
-            ariaLabel={t("champ.sortMoves", language)}
-            options={[
-              { value: "damage-desc", label: `${t("champ.damage", language)} ↓` },
-              { value: "power-desc", label: `${t("champ.power", language)} ↓` },
-              { value: "power-asc", label: `${t("champ.power", language)} ↑` },
-              { value: "accuracy-desc", label: `${t("champ.accuracy", language)} ↓` },
-              { value: "accuracy-asc", label: `${t("champ.accuracy", language)} ↑` },
-              { value: "name", label: t("champ.sortName", language) },
-            ]}
-            className="min-w-0 px-2 py-1.5 text-xs"
-          />
-          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-[11px] text-slate-300">
-            <ChampCheckbox checked={stabOnly} onChange={setStabOnly} />
-            <span>{t("champ.stabOnly", language)}</span>
-          </label>
-        </div>
-      </div>
-      {filtered.length === 0 ? (
-        <p className="text-xs text-slate-500">{t("champ.noMoves", language)}</p>
-      ) : (
-        <div className="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
-          {filtered.map(({ move, estimate }, index) => {
-            const isDamaging = move.category !== "status" && move.power > 0;
-            return (
-              <div key={move.id} className="rounded-xl border border-slate-700/70 bg-slate-900/40 p-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {index === 0 && isDamaging && (
-                      <span className="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">
-                        #1
-                      </span>
-                    )}
-                    <span className="text-sm font-semibold text-slate-100">
-                      {localized(move.names, language)}
-                    </span>
-                    <TypeBadges types={[move.type]} language={language} small />
-                    <MoveCategoryIcon category={move.category} language={language} className="size-5" />
-                  </div>
-                  {isDamaging && estimate && <EffectBadge mult={estimate.effectiveness} />}
-                </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-                  <span>
-                    {t("champ.power", language)} {move.power || "—"}
-                  </span>
-                  <span>
-                    {t("champ.accuracy", language)}{" "}
-                    {move.accuracy == null || move.accuracy > 100 ? "—" : move.accuracy}
-                  </span>
-                  {isDamaging && estimate ? (
-                    <>
-                      <span className={estimate.stab > 1 ? "text-emerald-300" : ""}>
-                        STAB {estimate.stab > 1 ? `×${estimate.stab}` : "×1"}
-                      </span>
-                      <span className="ml-auto font-mono text-slate-300">
-                        {estimate.min}–{estimate.max} ({estimate.minPct}–{estimate.maxPct}%)
-                      </span>
-                    </>
-                  ) : (
-                    <span className="ml-auto text-slate-500">{t("champ.status", language)}</span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <ChampionMoveList
+        moves={moves}
+        pokemon={pokemon}
+        language={language}
+        hasEstimates
+      />
     </section>
   );
 }

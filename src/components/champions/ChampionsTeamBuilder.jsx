@@ -3,15 +3,24 @@ import {
   calcChampionStats,
   exportShowdownTeam,
   localized,
-  natureMultiplier,
   parseShowdownTeam,
   sharedWeaknesses,
   spreadTotal,
   suggestSet,
   teamWeaknessSummary,
 } from "../../lib/champions";
-import { getStatLabel, getTypeName, t } from "../../stores/translations";
-import { ChampionSprite, ChampSelect, Combobox, MoveCategoryIcon, TypeBadges } from "./shared";
+import { getTypeName, t } from "../../stores/translations";
+import {
+  ChampionMoveList,
+  ChampionSprite,
+  ChampRadioCards,
+  ChampSelect,
+  Combobox,
+  MoveCategoryIcon,
+  SpStatCells,
+  TypeBadges,
+  champNatureOptions,
+} from "./shared";
 
 // Team Builder tab:
 //   - One editable working team with up to six Pokémon, persisted in
@@ -24,15 +33,6 @@ import { ChampionSprite, ChampSelect, Combobox, MoveCategoryIcon, TypeBadges } f
 
 const SP_MAX_PER_STAT = 32;
 const SP_MAX_TOTAL = 66;
-
-const STAT_ROWS = [
-  { key: "hp", label: "hp" },
-  { key: "atk", label: "attack" },
-  { key: "def", label: "defense" },
-  { key: "spa", label: "special-attack" },
-  { key: "spd", label: "special-defense" },
-  { key: "spe", label: "speed" },
-];
 
 export default function ChampionsTeamBuilder({ data, language, team, setTeam, clearTeam }) {
   const { pokemonById, movesById, itemsById, abilitiesById, naturesById } = data;
@@ -369,6 +369,17 @@ function TeamSlot({
   onAutoBuild,
 }) {
   const pokemon = set?.pid ? pokemonById[set.pid] : null;
+  // Every Champions-learnable move for the shared move list (same list UI as
+  // the 1v1 Calculator), used to add/remove the four set moves. Declared
+  // before the empty-slot early return so hook order stays stable.
+  const moveList = useMemo(
+    () =>
+      (pokemon?.learnset || [])
+        .map((id) => movesById[id])
+        .filter(Boolean)
+        .map((move) => ({ move })),
+    [pokemon, movesById]
+  );
 
   if (!pokemon) {
     return (
@@ -393,7 +404,6 @@ function TeamSlot({
   const stats = calcChampionStats(pokemon, set.sp || {}, nature);
   const totalSp = spreadTotal(set.sp);
   const item = set.item ? data.itemsById[set.item] : null;
-  const ability = set.ability ? abilitiesById[set.ability] : null;
 
   const update = (patch) => onChange({ ...set, ...patch });
 
@@ -416,17 +426,14 @@ function TeamSlot({
   };
 
   const chosenMoves = (set.moves || []).map((id) => movesById[id]).filter(Boolean);
-  const moveOptions = (pokemon.learnset || [])
-    .filter((id) => movesById[id] && !(set.moves || []).includes(id))
-    .map((id) => {
-      const m = movesById[id];
-      return {
-        value: m.id,
-        label: localized(m.names, language),
-        sub: `${getTypeName(m.type, language)} · ${m.category === "status" ? t("champ.status", language) : m.category === "physical" ? t("champ.physical", language) : t("champ.special", language)}${m.power ? ` · ${m.power}` : ""}`,
-        search: `${m.id} ${Object.values(m.names || {}).join(" ")}`.toLowerCase(),
-      };
-    });
+  const addMove = (moveId) => {
+    const moves = set.moves || [];
+    if (!moveId || moves.includes(moveId) || moves.length >= 4) return;
+    update({ moves: [...moves, moveId].slice(0, 4) });
+  };
+  const removeMove = (moveId) => {
+    update({ moves: (set.moves || []).filter((id) => id !== moveId) });
+  };
 
   const abilityOptions = pokemon.abilities || [];
 
@@ -462,39 +469,23 @@ function TeamSlot({
         </div>
       </div>
 
-      {/* Nature / ability / item */}
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <label className="space-y-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-          <span>{t("champ.nature", language)}</span>
+      {/* Nature / item — both wrappers use the same block-label structure so
+          the two labels share the exact same line-height and baseline. */}
+      <div className="mt-3 grid items-start gap-2 sm:grid-cols-2">
+        <div className="space-y-1">
+          <span className="block text-[10px] font-semibold uppercase leading-none tracking-wider text-slate-500">
+            {t("champ.nature", language)}
+          </span>
           <ChampSelect
             value={set.nature || ""}
             onChange={(value) => update({ nature: value })}
             ariaLabel={t("champ.nature", language)}
-            options={[
-              { value: "", label: t("champ.autoNature", language) },
-              ...Object.values(naturesById).map((n) => ({
-                value: n.id,
-                label: localized(n.names, language),
-              })),
-            ]}
+            options={champNatureOptions(naturesById, language)}
             className="px-2 py-1.5 text-xs font-normal normal-case tracking-normal"
           />
-        </label>
-        <label className="space-y-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-          <span>{t("champ.ability", language)}</span>
-          <ChampSelect
-            value={set.ability || ""}
-            onChange={(value) => update({ ability: value || null })}
-            ariaLabel={t("champ.ability", language)}
-            options={abilityOptions.map((ab) => ({
-              value: ab.id,
-              label: `${localized(abilitiesById[ab.id]?.names, language) || ab.id}${ab.hidden ? ` (${t("champ.hiddenAbility", language)})` : ""}`,
-            }))}
-            className="px-2 py-1.5 text-xs font-normal normal-case tracking-normal"
-          />
-        </label>
+        </div>
         <div className="space-y-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          <span className="block text-[10px] font-semibold uppercase leading-none tracking-wider text-slate-500">
             {t("champ.heldItem", language)}
           </span>
           <Combobox
@@ -511,11 +502,24 @@ function TeamSlot({
         </div>
       </div>
 
-      {ability && localized(ability.descs, language) && (
-        <p className="mt-2 whitespace-pre-line rounded-lg border border-slate-700/60 bg-slate-900/30 p-2 text-[10px] leading-relaxed text-slate-400">
-          {localized(ability.descs, language)}
-        </p>
-      )}
+      {/* Ability cards, matching the 1v1 Calculator picker (name, hidden badge,
+          description). */}
+      <div className="mt-3 space-y-1">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+          {t("champ.ability", language)}
+        </div>
+        <ChampRadioCards
+          name={`champ-builder-ability-${index}`}
+          value={set.ability || ""}
+          onChange={(value) => update({ ability: value || null })}
+          options={abilityOptions.map((ab) => ({
+            value: ab.id,
+            label: localized(abilitiesById[ab.id]?.names, language) || ab.id,
+            badge: ab.hidden ? t("champ.hiddenAbility", language) : "",
+            description: localized(abilitiesById[ab.id]?.descs, language) || "",
+          }))}
+        />
+      </div>
 
       {/* SP editor + computed stats */}
       <div className="mt-3 rounded-xl border border-slate-700/70 bg-slate-900/35 p-3">
@@ -523,47 +527,24 @@ function TeamSlot({
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             {t("champ.statPoints", language)}
           </span>
-          <span className="text-[10px] text-slate-500">
-            {t("champ.spTotal", language)} <span className="font-mono text-slate-300">{totalSp}/66</span>
+          <span className="text-[11px] text-slate-500 sm:text-xs">
+            {t("champ.spTotal", language)}{" "}
+            <span className="font-mono text-xs font-semibold text-slate-300 sm:text-sm">{totalSp}/66</span>
             {" · "}
-            {t("champ.spLeft", language)} <span className="font-mono text-slate-300">{Math.max(0, 66 - totalSp)}</span>
+            {t("champ.spLeft", language)}{" "}
+            <span className="font-mono text-xs font-semibold text-slate-300 sm:text-sm">{Math.max(0, 66 - totalSp)}</span>
           </span>
         </div>
-        <div className="space-y-1.5">
-          {STAT_ROWS.map(({ key, label }) => {
-            const sp = Number(set.sp?.[key] || 0);
-            const natureMult = natureMultiplier(nature, key);
-            return (
-              <div key={key} className="grid grid-cols-[3.6rem_3rem_1fr_2.6rem] items-center gap-2 text-[11px] sm:grid-cols-[4.5rem_3.2rem_1fr_2.6rem_3.5rem]">
-                <span className="truncate text-slate-400">{getStatLabel(label, language)}</span>
-                <span className="text-right font-mono font-semibold text-slate-100">{stats[key]}</span>
-                <input
-                  type="range"
-                  min="0"
-                  max={SP_MAX_PER_STAT}
-                  value={sp}
-                  onChange={(e) => setSp(key, e.target.value)}
-                  className="h-1.5 w-full accent-sky-500"
-                />
-                <input
-                  type="number"
-                  min="0"
-                  max={SP_MAX_PER_STAT}
-                  value={sp}
-                  onChange={(e) => setSp(key, e.target.value)}
-                  className="w-full rounded-md border border-slate-700 bg-slate-900/70 px-1.5 py-0.5 text-right font-mono text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none"
-                />
-                <span
-                  className={`hidden font-mono text-[10px] sm:inline ${
-                    natureMult > 1 ? "text-emerald-300" : natureMult < 1 ? "text-red-300" : "text-slate-600"
-                  }`}
-                >
-                  {natureMult > 1 ? "+10%" : natureMult < 1 ? "-10%" : "—"}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        {/* Same stat-points grid as the 1v1 Calculator; computed stats are
+            shown beside each stat label. */}
+        <SpStatCells
+          spread={set.sp || {}}
+          totalSp={totalSp}
+          setSp={setSp}
+          language={language}
+          results={stats}
+          nature={nature}
+        />
         <p className="mt-2 text-[10px] text-slate-500">{t("champ.spHint", language)}</p>
       </div>
 
@@ -575,44 +556,51 @@ function TeamSlot({
           </span>
           <span className="text-[10px] text-slate-500">{chosenMoves.length}/4</span>
         </div>
-        {chosenMoves.map((move, slot) => {
-          const desc = localized(move.descs, language);
-          return (
-            <div key={move.id} className="rounded-lg border border-slate-700/70 bg-slate-900/40 p-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-semibold text-slate-100">{localized(move.names, language)}</span>
-                <TypeBadges types={[move.type]} language={language} small />
-                <MoveCategoryIcon category={move.category} language={language} />
-                <span className="text-[10px] text-slate-500">
-                  {move.power ? `${t("champ.power", language)} ${move.power}` : ""}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMove(slot, "")}
-                  aria-label={t("champ.remove", language)}
-                  className="ml-auto rounded px-1.5 text-xs text-slate-500 hover:bg-slate-800 hover:text-red-300"
-                >
-                  ×
-                </button>
-              </div>
-              {desc && (
-                <p className="mt-1 text-[10px] leading-relaxed text-slate-400">{desc}</p>
-              )}
-            </div>
-          );
-        })}
-        {chosenMoves.length < 4 && (
-          <Combobox
-            options={moveOptions}
-            value={null}
-            selectedLabel=""
-            onChange={(moveId) => {
-              if (moveId) update({ moves: [...(set.moves || []), moveId].slice(0, 4) });
-            }}
-            placeholder={t("champ.addMove", language)}
-            language={language}
-          />
+        {chosenMoves.length > 0 && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {chosenMoves.map((move, slot) => {
+              const desc = localized(move.descs, language);
+              return (
+                <div key={move.id} className="h-full rounded-lg border border-slate-700/70 bg-slate-900/40 p-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-slate-100">{localized(move.names, language)}</span>
+                    <TypeBadges types={[move.type]} language={language} small />
+                    <MoveCategoryIcon category={move.category} language={language} />
+                    <span className="text-[10px] text-slate-500">
+                      {move.power ? `${t("champ.power", language)} ${move.power}` : ""}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMove(slot, "")}
+                      aria-label={t("champ.remove", language)}
+                      className="ml-auto rounded px-1.5 text-xs text-slate-500 hover:bg-slate-800 hover:text-red-300"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  {desc && (
+                    <p className="mt-1 text-[10px] leading-relaxed text-slate-400">{desc}</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         )}
+        <div className="rounded-xl border border-slate-700/70 bg-slate-900/30 p-2.5">
+          <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            {t("champ.addMove", language)}
+          </div>
+          <ChampionMoveList
+            moves={moveList}
+            pokemon={pokemon}
+            language={language}
+            hasEstimates={false}
+            selectedMoveIds={set.moves || []}
+            onAddMove={addMove}
+            onRemoveMove={removeMove}
+            maxMoves={4}
+          />
+        </div>
       </div>
     </article>
   );

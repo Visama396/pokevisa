@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import PokeTypeBadge from "../PokeTypeBadge";
-import { localized, typeEffectiveness } from "../../lib/champions";
+import { localized, natureMultiplier, spreadTotal, TYPES, typeEffectiveness } from "../../lib/champions";
 import { METAROLL_URL } from "../../lib/championsMeta";
-import { getTypeName, t } from "../../stores/translations";
+import { getStatLabel, getStatShortLabel, getTypeName, t } from "../../stores/translations";
 import {
   Select,
   SelectContent,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 // Shared widgets for the Champions companion tabs:
@@ -318,6 +319,149 @@ export function Combobox({
   );
 }
 
+// Shared stat-points grid for the 1v1 Calculator and Team Builder. On phones
+// the six per-stat cells wrap into two rows of three; on larger screens they
+// form one joined row of six. Each cell has a 0SP reset button, a clickable
+// current SP value opening its slider popover, and a quick-fill button up to
+// 32 SP (or whatever the remaining 66 SP budget allows). Team Builder also
+// passes `results` + `nature` to show the computed stat beside each label.
+export const CHAMP_SP_STATS = [
+  { key: "hp", labelKey: "hp", shortKey: "hp" },
+  { key: "atk", labelKey: "attack", shortKey: "atk" },
+  { key: "def", labelKey: "defense", shortKey: "def" },
+  { key: "spa", labelKey: "special-attack", shortKey: "spa" },
+  { key: "spd", labelKey: "special-defense", shortKey: "spd" },
+  { key: "spe", labelKey: "speed", shortKey: "spe" },
+];
+const SP_MAX_PER_STAT = 32;
+const SP_MAX_TOTAL = 66;
+
+export function SpStatCells({
+  spread,
+  totalSp,
+  setSp,
+  language,
+  sliderClassName = "accent-sky-500",
+  results = null,
+  nature = null,
+}) {
+  const values = spread || {};
+  const used = totalSp ?? spreadTotal(values);
+  return (
+    <div role="group" data-slot="stat-points" className="grid w-full grid-cols-3 gap-1 sm:flex sm:gap-0">
+      {CHAMP_SP_STATS.map(({ key, labelKey, shortKey }) => {
+        const sp = Number(values[key] || 0);
+        const statLabel = getStatLabel(labelKey, language);
+        const shortLabel = getStatShortLabel(shortKey, language);
+        // Max this stat can reach: 32, or current + remaining budget if other
+        // stats already used too many of the 66 SP.
+        const maxSp = Math.max(0, Math.min(SP_MAX_PER_STAT, SP_MAX_TOTAL - (used - sp)));
+        const natureMult = results && nature ? natureMultiplier(nature, key) : 1;
+        const resultColor =
+          natureMult > 1
+            ? "text-emerald-300"
+            : natureMult < 1
+              ? "text-red-300"
+              : "text-slate-400";
+        return (
+          <div
+            key={key}
+            data-slot="stat-point"
+            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-slate-700/60 bg-slate-900/50 px-0.5 py-1.5 sm:rounded-none sm:border-l-0 sm:first:rounded-l-lg sm:first:border-l sm:last:rounded-r-lg"
+          >
+            {results ? (
+              <span className="flex w-full items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
+                <span className="truncate">{shortLabel}</span>
+                <span className={`font-mono text-[11px] normal-case sm:text-xs ${resultColor}`}>
+                  {results[key]}
+                </span>
+              </span>
+            ) : (
+              <span className="w-full truncate text-center text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
+                {shortLabel}
+              </span>
+            )}
+            <div className="flex items-center justify-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => setSp(key, 0)}
+                disabled={sp === 0}
+                aria-label={`${statLabel}: 0 SP`}
+                className="rounded border border-slate-700 bg-slate-900/70 px-0.5 py-1 font-mono text-[7px] font-bold leading-none text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-30 sm:text-[9px]"
+              >
+                0SP
+              </button>
+              <Popover>
+                <PopoverTrigger
+                  aria-label={`${statLabel}: ${sp} SP`}
+                  className="flex min-w-4 items-center justify-center rounded px-0.5 py-0.5 font-mono text-sm font-bold leading-none text-slate-200 transition-colors hover:bg-slate-800/70 data-popup-open:bg-slate-800/70 sm:text-base"
+                >
+                  {sp}
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  sideOffset={6}
+                  className="w-[min(18rem,calc(100vw-1.5rem))] gap-3 rounded-xl border border-slate-700 bg-slate-900 p-3 text-slate-100 shadow-2xl shadow-black/50 ring-0"
+                >
+                  <PopoverHeader>
+                    <PopoverTitle className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-100">
+                      <span>{statLabel}</span>
+                      <span className="font-mono text-[10px] font-normal text-slate-400">
+                        {t("champ.statPoints", language)}: {sp}
+                      </span>
+                    </PopoverTitle>
+                  </PopoverHeader>
+                  <label className="block space-y-1">
+                    <input
+                      type="range"
+                      min="0"
+                      max={SP_MAX_PER_STAT}
+                      step="1"
+                      value={sp}
+                      onChange={(e) => setSp(key, e.target.value)}
+                      className={`h-1.5 w-full cursor-pointer ${sliderClassName}`}
+                    />
+                    <span className="flex justify-between font-mono text-[9px] text-slate-500">
+                      <span>0</span>
+                      <span>{SP_MAX_PER_STAT}</span>
+                    </span>
+                  </label>
+                </PopoverContent>
+              </Popover>
+              <button
+                type="button"
+                onClick={() => setSp(key, maxSp)}
+                disabled={sp >= maxSp}
+                aria-label={`${statLabel}: ${maxSp} SP`}
+                className="rounded border border-slate-700 bg-slate-900/70 px-0.5 py-1 font-mono text-[7px] font-bold leading-none text-slate-400 transition-colors hover:border-sky-500/60 hover:text-sky-300 disabled:cursor-not-allowed disabled:opacity-30 sm:text-[9px]"
+              >
+                {maxSp}SP
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Nature picker options shared by Team Builder and the 1v1 Calculator. Each
+// option spells out the +10% / -10% stat change so players don't need to
+// memorize natures; neutral natures show "(Neutral)".
+export function champNatureOptions(naturesById, language) {
+  return [
+    { value: "", label: t("champ.autoNature", language) },
+    ...Object.values(naturesById || {}).map((nature) => {
+      const name = localized(nature.names, language) || nature.id;
+      const neutral = !nature.up || !nature.down || nature.up === nature.down;
+      const label = neutral
+        ? `${name} (${t("champ.autoNature", language)})`
+        : `${name} (+${getStatShortLabel(nature.up, language)} / -${getStatShortLabel(nature.down, language)})`;
+      return { value: nature.id, label };
+    }),
+  ];
+}
+
 // ChampSelect — shadcn/Base UI Select styled for the dark Champions panels,
 // replacing native <select> controls. Pass `options` as [{ value, label }];
 // the same list feeds Select.Root's `items` prop so the closed trigger shows
@@ -367,6 +511,217 @@ export function ChampSelect({
   );
 }
 
+// ChampionMoveList — the searchable/filterable learnset move list shared by the
+// 1v1 Calculator and Team Builder. In the 1v1 Calculator `moves` entries carry
+// damage `estimate` data (so damage sort, STAB and range are shown). Team
+// Builder passes selection props instead: selected moves are highlighted and
+// get Add / Remove buttons up to `maxMoves`.
+export function ChampionMoveList({
+  moves,
+  pokemon,
+  language,
+  hasEstimates = false,
+  selectedMoveIds = null,
+  onAddMove = null,
+  onRemoveMove = null,
+  maxMoves = 4,
+}) {
+  const [query, setQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [sort, setSort] = useState(hasEstimates ? "damage-desc" : "power-desc");
+  const [stabOnly, setStabOnly] = useState(false);
+  const selected = selectedMoveIds ? new Set(selectedMoveIds) : null;
+  const atMax = selected ? selected.size >= maxMoves : false;
+  const normalized = query.trim().toLowerCase();
+
+  const filtered = useMemo(() => {
+    const compareName = (x, y) =>
+      localized(x.move.names, language).localeCompare(localized(y.move.names, language), language);
+    let list = moves;
+    if (stabOnly) {
+      list = list.filter(({ move }) => (pokemon?.types || []).includes(move.type));
+    }
+    if (typeFilter !== "all") list = list.filter(({ move }) => move.type === typeFilter);
+    if (categoryFilter !== "all") list = list.filter(({ move }) => move.category === categoryFilter);
+    if (normalized) {
+      list = list.filter(({ move }) => {
+        const haystack = `${move.id} ${Object.values(move.names || {}).join(" ")}`.toLowerCase();
+        return haystack.includes(normalized);
+      });
+    }
+    return [...list].sort((x, y) => {
+      const xm = x.move;
+      const ym = y.move;
+      if (sort === "name") return compareName(x, y);
+      if (sort === "power-desc" || sort === "power-asc") {
+        const xp = xm.power || 0;
+        const yp = ym.power || 0;
+        if (sort === "power-asc") {
+          // Keep non-damaging moves at the bottom even in ascending order.
+          if (xp === 0 && yp !== 0) return 1;
+          if (yp === 0 && xp !== 0) return -1;
+          return xp - yp || compareName(x, y);
+        }
+        return yp - xp || compareName(x, y);
+      }
+      if (sort === "accuracy-desc" || sort === "accuracy-asc") {
+        const acc = (move) => (move.accuracy == null || move.accuracy > 100 ? 101 : move.accuracy);
+        const diff = sort === "accuracy-desc" ? acc(ym) - acc(xm) : acc(xm) - acc(ym);
+        return diff || compareName(x, y);
+      }
+      const dx = x.estimate?.max || 0;
+      const dy = y.estimate?.max || 0;
+      return dy - dx || compareName(x, y);
+    });
+  }, [moves, normalized, language, typeFilter, categoryFilter, sort, stabOnly, pokemon]);
+
+  const sortOptions = [
+    ...(hasEstimates
+      ? [{ value: "damage-desc", label: `${t("champ.damage", language)} ↓` }]
+      : []),
+    { value: "power-desc", label: `${t("champ.power", language)} ↓` },
+    { value: "power-asc", label: `${t("champ.power", language)} ↑` },
+    { value: "accuracy-desc", label: `${t("champ.accuracy", language)} ↓` },
+    { value: "accuracy-asc", label: `${t("champ.accuracy", language)} ↑` },
+    { value: "name", label: t("champ.sortName", language) },
+  ];
+
+  return (
+    <>
+      <div className="mb-3 space-y-2">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("champ.filterMoves", language)}
+          aria-label={t("champ.filterMoves", language)}
+          className="w-full rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+        />
+        <div className="grid grid-cols-2 gap-2">
+          <ChampSelect
+            value={typeFilter}
+            onChange={setTypeFilter}
+            ariaLabel={t("champ.allTypes", language)}
+            options={[
+              { value: "all", label: t("champ.allTypes", language) },
+              ...TYPES.map((type) => ({ value: type, label: getTypeName(type, language) })),
+            ]}
+            className="min-w-0 px-2 py-1.5 text-xs"
+          />
+          <ChampSelect
+            value={categoryFilter}
+            onChange={setCategoryFilter}
+            ariaLabel={t("champ.allCategories", language)}
+            options={[
+              { value: "all", label: t("champ.allCategories", language) },
+              { value: "physical", label: t("champ.physical", language) },
+              { value: "special", label: t("champ.special", language) },
+              { value: "status", label: t("champ.status", language) },
+            ]}
+            className="min-w-0 px-2 py-1.5 text-xs"
+          />
+          <ChampSelect
+            value={sort}
+            onChange={setSort}
+            ariaLabel={t("champ.sortMoves", language)}
+            options={sortOptions}
+            className="min-w-0 px-2 py-1.5 text-xs"
+          />
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-[11px] text-slate-300">
+            <ChampCheckbox checked={stabOnly} onChange={setStabOnly} />
+            <span>{t("champ.stabOnly", language)}</span>
+          </label>
+        </div>
+      </div>
+      {filtered.length === 0 ? (
+        <p className="text-xs text-slate-500">{t("champ.noMoves", language)}</p>
+      ) : (
+        <div className="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
+          {filtered.map(({ move, estimate }, index) => {
+            const isDamaging = move.category !== "status" && move.power > 0;
+            const isSelected = selected ? selected.has(move.id) : false;
+            return (
+              <div
+                key={move.id}
+                className={`rounded-xl border p-2.5 ${
+                  isSelected
+                    ? "border-sky-500/60 bg-sky-500/10"
+                    : "border-slate-700/70 bg-slate-900/40"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {index === 0 && isDamaging && hasEstimates && (
+                      <span className="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">
+                        #1
+                      </span>
+                    )}
+                    <span className="text-sm font-semibold text-slate-100">
+                      {localized(move.names, language)}
+                    </span>
+                    <TypeBadges types={[move.type]} language={language} small />
+                    <MoveCategoryIcon category={move.category} language={language} className="size-5" />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {hasEstimates && isDamaging && estimate && (
+                      <EffectBadge mult={estimate.effectiveness} />
+                    )}
+                    {selected && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          isSelected ? onRemoveMove?.(move.id) : onAddMove?.(move.id)
+                        }
+                        disabled={!isSelected && atMax}
+                        className={`rounded-md border px-2 py-1 text-[10px] font-semibold transition-colors ${
+                          isSelected
+                            ? "border-rose-500/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20"
+                            : "border-sky-500/50 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-900/50 disabled:text-slate-500"
+                        }`}
+                      >
+                        {t(isSelected ? "champ.remove" : "champ.addMove", language)}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
+                  <span>
+                    {t("champ.power", language)} {move.power || "—"}
+                  </span>
+                  <span>
+                    {t("champ.accuracy", language)}{" "}
+                    {move.accuracy == null || move.accuracy > 100 ? "—" : move.accuracy}
+                  </span>
+                  {hasEstimates && isDamaging && estimate ? (
+                    <>
+                      <span className={estimate.stab > 1 ? "text-emerald-300" : ""}>
+                        STAB {estimate.stab > 1 ? `×${estimate.stab}` : "×1"}
+                      </span>
+                      <span className="ml-auto font-mono text-slate-300">
+                        {estimate.min}–{estimate.max} ({estimate.minPct}–{estimate.maxPct}%)
+                      </span>
+                    </>
+                  ) : (
+                    !isDamaging && (
+                      <span className="ml-auto text-slate-500">{t("champ.status", language)}</span>
+                    )
+                  )}
+                </div>
+                {localized(move.descs, language) && (
+                  <p className="mt-1.5 whitespace-pre-line text-[11px] leading-relaxed text-slate-400">
+                    {localized(move.descs, language)}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
 // ChampRadioGroup — shadcn/Base UI radio group styled for the dark Champions
 // panels. Used by the 1v1 Calculator for weather, terrain and status choices.
 // `options` is [{ value, label }]; `onChange` receives the selected value.
@@ -395,8 +750,9 @@ export function ChampRadioGroup({ name, options, value, onChange, className = ""
 }
 
 // ChampRadioCards — radio options rendered as selectable cards. Used for the
-// 1v1 Calculator ability picker where each option carries a name, optional
-// hidden badge and description. `options` entries are
+// 1v1 Calculator and Team Builder ability pickers where each option carries a
+// name, optional hidden badge and description. Cards stack vertically on
+// phones and sit side by side on larger screens. `options` entries are
 // { value, label, badge?, description? }; selection is exclusive like radios.
 export function ChampRadioCards({ name, options, value, onChange, className = "" }) {
   return (
@@ -404,7 +760,7 @@ export function ChampRadioCards({ name, options, value, onChange, className = ""
       name={name}
       value={value}
       onValueChange={(next) => onChange(next == null ? "" : next)}
-      className={cn("grid gap-1.5", className)}
+      className={cn("grid gap-1.5 sm:auto-cols-fr sm:grid-flow-col", className)}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -418,9 +774,12 @@ export function ChampRadioCards({ name, options, value, onChange, className = ""
                 : "border-slate-700 bg-slate-900/50 text-slate-300 hover:border-slate-600 hover:bg-slate-800/60"
             )}
           >
+            {/* Keep the hidden radio out of the flex flow; otherwise its
+                margin + flex gap makes the card's left/right padding unequal. */}
             <RadioGroupItem
               value={opt.value}
               className="sr-only"
+              style={{ position: "absolute" }}
             />
             <span className="min-w-0 flex-1 space-y-0.5">
               <span className="flex flex-wrap items-center gap-1.5">
