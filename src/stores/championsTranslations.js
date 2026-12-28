@@ -136,15 +136,8 @@ export const championsTranslations = {
     "現在のチームを保存", "현재 팀 저장", "保存当前队伍", "儲存目前隊伍"
   ),
   "champ.saveTeamHint": L(
-    "Save Team A or Team B under a name. Private teams are only visible to you; public teams appear in the community list.",
-    "Guarda el Equipo A o el Equipo B con un nombre. Los equipos privados solo los ves tú; los públicos aparecen en la lista de la comunidad.",
-    "Enregistrez l'Équipe A ou l'Équipe B sous un nom. Les équipes privées ne sont visibles que par vous ; les équipes publiques apparaissent dans la liste de la communauté.",
-    "Speichere Team A oder Team B unter einem Namen. Private Teams siehst nur du; öffentliche Teams erscheinen in der Community-Liste.",
-    "Salva il Team A o il Team B con un nome. I team privati sono visibili solo a te; quelli pubblici compaiono nella lista della community.",
-    "チームAまたはチームBに名前を付けて保存します。非公開チームは自分のみ表示され、公開チームはコミュニティ一覧に表示されます。",
-    "팀 A 또는 팀 B에 이름을 붙여 저장합니다. 비공개 팀은 본인만 볼 수 있고, 공개 팀은 커뮤니티 목록에 표시됩니다.",
-    "将队伍 A 或队伍 B 命名保存。私有队伍仅自己可见；公开队伍会显示在社区列表中。",
-    "將隊伍 A 或隊伍 B 命名儲存。私有隊伍僅自己可見；公開隊伍會顯示在社群列表中。"
+    "Save the current working team under a name. Private teams are only visible to you; public teams appear in the community list.", "Guarda el equipo actual con un nombre. Los equipos privados solo los ves tú; los públicos aparecen en la lista de la comunidad.", "Enregistrez l'équipe actuelle sous un nom. Les équipes privées ne sont visibles que par vous ; les équipes publiques apparaissent dans la liste de la communauté.", "Speichere das aktuelle Team unter einem Namen. Private Teams siehst nur du; öffentliche Teams erscheinen in der Community-Liste.", "Salva il team attuale con un nome. I team privati sono visibili solo a te; quelli pubblici compaiono nella lista della community.",
+    "現在のチームに名前を付けて保存します。非公開チームは自分のみ表示され、公開チームはコミュニティ一覧に表示されます。", "현재 팀에 이름을 붙여 저장합니다. 비공개 팀은 본인만 볼 수 있고, 공개 팀은 커뮤니티 목록에 표시됩니다.", "将当前队伍命名保存。私有队伍仅自己可见；公开队伍会显示在社区列表中。", "將目前隊伍命名儲存。私有隊伍僅自己可見；公開隊伍會顯示在社群列表中。"
   ),
   "champ.saveTeamLoginPrompt": L(
     "Log in to save your teams and publish them to the community.",
@@ -156,10 +149,6 @@ export const championsTranslations = {
     "로그인하면 팀을 저장하고 커뮤니티에 공개할 수 있습니다.",
     "登录即可保存队伍并发布到社区。",
     "登入即可儲存隊伍並發佈到社群。"
-  ),
-  "champ.saveTeamSource": L(
-    "Team to save", "Equipo a guardar", "Équipe à enregistrer", "Zu speicherndes Team", "Team da salvare",
-    "保存するチーム", "저장할 팀", "要保存的队伍", "要儲存的隊伍"
   ),
   "champ.saveTeamName": L(
     "Team name", "Nombre del equipo", "Nom de l'équipe", "Teamname", "Nome del team",
@@ -209,8 +198,8 @@ export const championsTranslations = {
     "「{name}」を保存しました。", "\"{name}\" 저장했습니다.", "已保存“{name}”。", "已儲存「{name}」。"
   ),
   "champ.saveTeamLoaded": L(
-    "Loaded {name} into {team}.", "Se cargó {name} en {team}.", "{name} chargé dans {team}.", "{name} in {team} geladen.", "{name} caricato in {team}.",
-    "{name}を{team}に読み込みました。", "{name} 팀을 {team}에 불러왔습니다.", "已将 {name} 载入{team}。", "已將 {name} 載入{team}。"
+    "Loaded {name} into the Team Builder.", "Se cargó {name} en el Creador de equipos.", "{name} chargé dans le Créateur d'équipe.", "{name} in den Teambuilder geladen.", "{name} caricato nel Team Builder.",
+    "{name}をチームビルダーに読み込みました。", "{name} 팀을 팀 빌더에 불러왔습니다.", "已将 {name} 载入队伍构筑。", "已將 {name} 載入隊伍構築。"
   ),
   "champ.teamActionError": L(
     "Something went wrong. Try again.",
@@ -252,14 +241,6 @@ export const championsTranslations = {
     "아직 저장한 팀이 없습니다.",
     "你还没有保存任何队伍。",
     "你還沒有儲存任何隊伍。"
-  ),
-  "champ.saveTeamLoadToA": L(
-    "Load into A", "Cargar en A", "Charger dans A", "In A laden", "Carica in A",
-    "Aに読み込む", "A에 불러오기", "载入 A", "載入 A"
-  ),
-  "champ.saveTeamLoadToB": L(
-    "Load into B", "Cargar en B", "Charger dans B", "In B laden", "Carica in B",
-    "Bに読み込む", "B에 불러오기", "载入 B", "載入 B"
   ),
   "champ.makePrivate": L(
     "Make private", "Hacer privado", "Rendre privé", "Privat machen", "Rendi privato",
@@ -373,6 +354,10 @@ export const championsTranslations = {
   "champ.backToRoster": L(
     "Back to Pokédex", "Volver a la Pokédex", "Retour au Pokédex", "Zurück zum Pokédex", "Torna al Pokédex",
     "図鑑に戻る", "도감으로 돌아가기", "返回图鉴", "返回圖鑑"
+  ),
+  "champ.backToMeta": L(
+    "Back to Meta", "Volver a Meta", "Retour à Méta", "Zurück zu Meta", "Torna a Meta",
+    "メタに戻る", "메타로 돌아가기", "返回环境", "返回環境"
   ),
   "champ.dexNo": L(
     "Dex No.", "N.º Pokédex", "N° Pokédex", "Dex-Nr.", "N. Pokédex",
@@ -918,14 +903,6 @@ export const championsTranslations = {
   ),
 
   // Team Builder
-  "champ.teamA": L(
-    "Team A", "Equipo A", "Équipe A", "Team A", "Team A",
-    "チームA", "팀 A", "队伍 A", "隊伍 A"
-  ),
-  "champ.teamB": L(
-    "Team B", "Equipo B", "Équipe B", "Team B", "Team B",
-    "チームB", "팀 B", "队伍 B", "隊伍 B"
-  ),
   "champ.teamEditorHint": L(
     "Build up to six Pokémon with natures, 66 SP, abilities, items and four moves. Your teams are saved in this browser.",
     "Crea hasta seis Pokémon con naturaleza, 66 SP, habilidad, objeto y cuatro movimientos. Tus equipos se guardan en este navegador.",
@@ -976,15 +953,8 @@ export const championsTranslations = {
     "EV 會轉換為 SP（1 SP ≈ 8 EV），每項能力最多 32、總計最多 66。等級、個體值和太晶屬性會被忽略。"
   ),
   "champ.showdownReplaceHint": L(
-    "Importing replaces the current {team}.",
-    "Importar reemplaza el {team} actual.",
-    "L'import remplace l'équipe actuelle : {team}.",
-    "Der Import ersetzt das aktuelle {team}.",
-    "L'importazione sostituisce il {team} attuale.",
-    "インポートすると現在の{team}が置き換わります。",
-    "가져오면 현재 {team} 내용이 대체됩니다.",
-    "导入会替换当前的{team}。",
-    "匯入會替換目前的{team}。"
+    "Importing replaces the current team.", "Importar reemplaza el equipo actual.", "L'import remplace l'équipe actuelle.", "Der Import ersetzt das aktuelle Team.", "L'importazione sostituisce il team attuale.",
+    "インポートすると現在のチームが置き換わります。", "가져오면 현재 팀이 대체됩니다.", "导入会替换当前队伍。", "匯入會替換目前隊伍。"
   ),
   "champ.showdownImportButton": L(
     "Import team", "Importar equipo", "Importer l'équipe", "Team importieren", "Importa team",
@@ -1017,15 +987,8 @@ export const championsTranslations = {
     "無法存取剪貼簿——請選取下方文字手動複製。"
   ),
   "champ.showdownImported": L(
-    "Imported {count} Pokémon into {team}.",
-    "Se importaron {count} Pokémon en {team}.",
-    "{count} Pokémon importés dans {team}.",
-    "{count} Pokémon in {team} importiert.",
-    "Importati {count} Pokémon in {team}.",
-    "{count}匹のポケモンを{team}にインポートしました。",
-    "{team}에 포켓몬 {count}마리를 가져왔습니다.",
-    "已将 {count} 只宝可梦导入{team}。",
-    "已將 {count} 隻寶可夢匯入{team}。"
+    "Imported {count} Pokémon.", "Se importaron {count} Pokémon.", "{count} Pokémon importés.", "{count} Pokémon importiert.", "Importati {count} Pokémon.",
+    "{count}匹のポケモンをインポートしました。", "포켓몬 {count}마리를 가져왔습니다.", "已导入 {count} 只宝可梦。", "已匯入 {count} 隻寶可夢。"
   ),
   "champ.showdownNoSets": L(
     "No Pokémon sets were imported.",
@@ -1135,17 +1098,13 @@ export const championsTranslations = {
     "Clear team", "Vaciar equipo", "Vider l'équipe", "Team leeren", "Svuota team",
     "チームをクリア", "팀 비우기", "清空队伍", "清空隊伍"
   ),
-  "champ.copyAToB": L(
-    "Copy A to B", "Copiar A en B", "Copier A vers B", "A nach B kopieren", "Copia A in B",
-    "AをBにコピー", "A를 B로 복사", "将 A 复制到 B", "將 A 複製到 B"
-  ),
-  "champ.swapTeams": L(
-    "Swap A/B", "Intercambiar A/B", "Échanger A/B", "A/B tauschen", "Scambia A/B",
-    "A/Bを入れ替え", "A/B 교체", "交换 A/B", "交換 A/B"
-  ),
   "champ.nature": L(
     "Nature", "Naturaleza", "Nature", "Wesen", "Natura",
     "性格", "성격", "性格", "性格"
+  ),
+  "champ.stats": L(
+    "Stats", "Estadísticas", "Statistiques", "Statuswerte", "Statistiche",
+    "ステータス", "스탯", "能力值", "能力值"
   ),
   "champ.statPoints": L(
     "Stat Points", "Puntos de estadística", "Points de stat", "Statuspunkte", "Punti statistica",
@@ -1225,15 +1184,15 @@ export const championsTranslations = {
 
   // Team Compare
   "champ.teamCompareHint": L(
-    "Compare Team A against Team B. Edit both lineups in the Team Builder tab.",
-    "Compara el Equipo A con el Equipo B. Edita ambas alineaciones en la pestaña Creador de equipos.",
-    "Comparez l'Équipe A à l'Équipe B. Modifiez les deux compositions dans l'onglet Créateur d'équipe.",
-    "Vergleiche Team A mit Team B. Bearbeite beide Aufstellungen im Teambuilder.",
-    "Confronta Team A e Team B. Modifica entrambe le squadre nella scheda Team Builder.",
-    "チームAとチームBを比較します。両方の編成はチーム構築タブで編集できます。",
-    "팀 A와 팀 B를 비교합니다. 두 팀 모두 팀 빌더 탭에서 편집하세요.",
-    "对比队伍 A 与队伍 B。可在队伍构筑标签中编辑双方阵容。",
-    "對比隊伍 A 與隊伍 B。可在隊伍構築標籤中編輯雙方陣容。"
+    "Pick any two teams to compare — your saved teams or public community teams.",
+    "Elige dos equipos cualesquiera para comparar: tus equipos guardados o los públicos de la comunidad.",
+    "Choisissez deux équipes à comparer — vos équipes enregistrées ou les équipes publiques de la communauté.",
+    "Wähle zwei beliebige Teams zum Vergleichen — deine gespeicherten Teams oder öffentliche Community-Teams.",
+    "Scegli due team qualsiasi da confrontare: i tuoi team salvati o quelli pubblici della community.",
+    "保存済みチームまたはコミュニティの公開チームから2チームを選んで比較します。",
+    "저장된 팀 또는 커뮤니티 공개 팀 중 두 팀을 선택해 비교합니다.",
+    "从已保存队伍或社区公开队伍中选择两支进行对比。",
+    "從已儲存隊伍或社群公開隊伍中選擇兩支進行對比。"
   ),
   "champ.teamOverview": L(
     "Team overview", "Resumen del equipo", "Aperçu de l'équipe", "Teamübersicht", "Panoramica team",
@@ -1252,42 +1211,16 @@ export const championsTranslations = {
     "相性マトリクス", "상성 매트릭스", "对局矩阵", "對局矩陣"
   ),
   "champ.matchupMatrixHint": L(
-    "Each cell shows Team A's best type multiplier against Team B. ▲ means Team A is faster, ▼ slower.",
-    "Cada celda muestra el mejor multiplicador de tipo del Equipo A contra el Equipo B. ▲ indica que A es más rápido, ▼ más lento.",
-    "Chaque case montre le meilleur multiplicateur de type de l'Équipe A contre l'Équipe B. ▲ signifie que A est plus rapide, ▼ plus lent.",
-    "Jede Zelle zeigt den besten Typmultiplikator von Team A gegen Team B. ▲ bedeutet A ist schneller, ▼ langsamer.",
-    "Ogni cella mostra il miglior moltiplicatore di tipo del Team A contro il Team B. ▲ indica che A è più veloce, ▼ più lento.",
-    "各マスはチームAのチームBに対する最良のタイプ倍率。▲はAが速い、▼は遅い。",
-    "각 칸은 팀 A가 팀 B에게 유리한 최고 타입 배율. ▲는 A가 빠름, ▼는 느림.",
-    "每格显示队伍 A 对队伍 B 的最佳属性倍率。▲表示 A 更快，▼表示更慢。",
-    "每格顯示隊伍 A 對隊伍 B 的最佳屬性倍率。▲表示 A 更快，▼表示更慢。"
-  ),
-  "champ.teamNeedsBoth": L(
-    "Fill at least one slot in both Team A and Team B.", "Rellena al menos una ranura en el Equipo A y en el Equipo B.", "Remplissez au moins un emplacement dans l'Équipe A et l'Équipe B.", "Fülle mindestens einen Platz in Team A und Team B.", "Riempì almeno uno slot sia nel Team A sia nel Team B.",
-    "チームAとチームBの両方に1匹以上入れてください。", "팀 A와 팀 B 양쪽에 하나 이상 채우세요.", "队伍 A 和队伍 B 各至少填入一个槽位。", "隊伍 A 與隊伍 B 各至少填入一個槽位。"
-  ),
-  "champ.teamAThreats": L(
-    "Team A's biggest threats", "Mayores amenazas del Equipo A", "Menaces principales de l'Équipe A", "Größte Bedrohungen von Team A", "Principali minacce del Team A",
-    "チームAの脅威", "팀 A의 위협 요소", "队伍 A 的主要威胁", "隊伍 A 的主要威脅"
-  ),
-  "champ.teamBThreats": L(
-    "Team B's biggest threats", "Mayores amenazas del Equipo B", "Menaces principales de l'Équipe B", "Größte Bedrohungen von Team B", "Principali minacce del Team B",
-    "チームBの脅威", "팀 B의 위협 요소", "队伍 B 的主要威胁", "隊伍 B 的主要威脅"
+    "Each cell shows {teamA}'s best type multiplier against {teamB}. ▲ means {teamA} is faster, ▼ slower.", "Cada celda muestra el mejor multiplicador de tipo de {teamA} contra {teamB}. ▲ indica que {teamA} es más rápido, ▼ más lento.", "Chaque case montre le meilleur multiplicateur de type de {teamA} contre {teamB}. ▲ signifie que {teamA} est plus rapide, ▼ plus lent.", "Jede Zelle zeigt den besten Typmultiplikator von {teamA} gegen {teamB}. ▲ bedeutet {teamA} ist schneller, ▼ langsamer.", "Ogni cella mostra il miglior moltiplicatore di tipo di {teamA} contro {teamB}. ▲ indica che {teamA} è più veloce, ▼ più lento.",
+    "各マスは{teamA}の{teamB}に対する最良のタイプ倍率。▲は{teamA}が速い、▼は遅い。", "각 칸은 {teamA}가 {teamB}에게 유리한 최고 타입 배율. ▲는 {teamA}가 빠름, ▼는 느림.", "每格显示 {teamA} 对 {teamB} 的最佳属性倍率。▲表示 {teamA} 更快，▼表示更慢。", "每格顯示 {teamA} 對 {teamB} 的最佳屬性倍率。▲表示 {teamA} 更快，▼表示更慢。"
   ),
   "champ.counterplay": L(
     "Counterplay plan", "Plan de contraataque", "Plan de contre-jeu", "Konterplan", "Piano di contromisura",
     "対策プラン", "대응 플랜", "应对方案", "應對方案"
   ),
   "champ.counterplayHint": L(
-    "Suggested Team A answers for each Team B Pokémon, based on type matchups, damage and Speed.",
-    "Respuestas sugeridas del Equipo A para cada Pokémon del Equipo B, según tipos, daño y Velocidad.",
-    "Réponses suggérées de l'Équipe A pour chaque Pokémon de l'Équipe B, selon les types, les dégâts et la Vitesse.",
-    "Vorgeschlagene Antworten von Team A auf jedes Pokémon von Team B, basierend auf Typen, Schaden und Initiative.",
-    "Risposte suggerite del Team A per ogni Pokémon del Team B, in base a tipi, danno e Velocità.",
-    "チームBの各ポケモンに対するチームAの推奨回答。タイプ相性・ダメージ・素早さを考慮。",
-    "팀 B의 각 포켓몬에 대한 팀 A의 추천 대응. 타입 상성·피해·스피드 기준.",
-    "根据属性相性、伤害与速度，为队伍 B 的每只宝可梦推荐队伍 A 的应对方案。",
-    "根據屬性相性、傷害與速度，為隊伍 B 的每隻寶可夢推薦隊伍 A 的應對方案。"
+    "Suggested {teamA} answers for each {teamB} Pokémon, based on type matchups, damage and Speed.", "Respuestas sugeridas de {teamA} para cada Pokémon de {teamB}, según tipos, daño y Velocidad.", "Réponses suggérées de {teamA} pour chaque Pokémon de {teamB}, selon les types, les dégâts et la Vitesse.", "Vorgeschlagene Antworten von {teamA} auf jedes Pokémon von {teamB}, basierend auf Typen, Schaden und Initiative.", "Risposte suggerite di {teamA} per ogni Pokémon di {teamB}, in base a tipi, danno e Velocità.",
+    "{teamB}の各ポケモンに対する{teamA}の推奨回答。タイプ相性・ダメージ・素早さを考慮。", "{teamB}의 각 포켓몬에 대한 {teamA}의 추천 대응. 타입 상성·피해·스피드 기준.", "根据属性相性、伤害与速度，为 {teamB} 的每只宝可梦推荐 {teamA} 的应对方案。", "根據屬性相性、傷害與速度，為 {teamB} 的每隻寶可夢推薦 {teamA} 的應對方案。"
   ),
   "champ.answers": L(
     "Answers", "Respuestas", "Réponses", "Antworten", "Risposte",
@@ -1321,19 +1254,160 @@ export const championsTranslations = {
     "No damaging move", "Sin movimiento ofensivo", "Aucune attaque offensive", "Keine Angriffsattacke", "Nessuna mossa offensiva",
     "攻撃わざなし", "공격 기술 없음", "没有攻击招式", "沒有攻擊招式"
   ),
-  "champ.needTwoPokemon": L(
-    "Add Pokémon to both teams in the Team Builder tab first.",
-    "Añade primero Pokémon a ambos equipos en la pestaña Creador de equipos.",
-    "Ajoutez d'abord des Pokémon aux deux équipes dans l'onglet Créateur d'équipe.",
-    "Füge zuerst Pokémon zu beiden Teams im Teambuilder hinzu.",
-    "Aggiungi prima Pokémon a entrambi i team nella scheda Team Builder.",
-    "先にチーム構築タブで両方のチームにポケモンを追加してください。",
-    "먼저 팀 빌더 탭에서 두 팀 모두에 포켓몬을 추가하세요.",
-    "请先在队伍构筑标签中为两支队伍添加宝可梦。",
-    "請先在隊伍構築標籤中為兩支隊伍添加寶可夢。"
-  ),
   "champ.autoNature": L(
     "Neutral", "Neutro", "Neutre", "Neutral", "Neutro",
     "無補正", "무보정", "无修正", "無修正"
+  ),
+
+  // Ranked usage statistics (MetaRoll) — Meta tab + detail-view usage panel.
+  "champ.tabMeta": L(
+    "Meta", "Meta", "Méta", "Meta", "Meta",
+    "環境", "메타", "环境", "環境"
+  ),
+  "champ.rankedUsage": L(
+    "Ranked Usage", "Uso en ranking", "Utilisation classée", "Ranglisten-Nutzung", "Utilizzo in classifica",
+    "ランキング使用率", "랭크 사용률", "排位使用率", "排位使用率"
+  ),
+  "champ.usageLoading": L(
+    "Loading ranked usage…", "Cargando uso en ranking…", "Chargement des statistiques classées…", "Ranglisten-Nutzung wird geladen…", "Caricamento utilizzo in classifica…",
+    "ランキング使用率を読み込み中…", "랭크 사용률 불러오는 중…", "正在加载排位使用率…", "正在載入排位使用率…"
+  ),
+  "champ.usageError": L(
+    "Couldn't load usage data.", "No se pudieron cargar los datos de uso.", "Impossible de charger les statistiques d'utilisation.", "Nutzungsdaten konnten nicht geladen werden.", "Impossibile caricare i dati di utilizzo.",
+    "使用率データを読み込めませんでした。", "사용률 데이터를 불러올 수 없습니다.", "无法加载使用率数据。", "無法載入使用率資料。"
+  ),
+  "champ.retry": L(
+    "Retry", "Reintentar", "Réessayer", "Erneut versuchen", "Riprova",
+    "再試行", "다시 시도", "重试", "重試"
+  ),
+  "champ.usageNotRanked": L(
+    "Not ranked on the current in-game ladder.", "No aparece en la escalera clasificatoria actual del juego.", "Non classé sur l'échelle classée actuelle du jeu.", "Auf der aktuellen Rangliste des Spiels nicht vertreten.", "Non presente nella classifica attuale del gioco.",
+    "現在のゲーム内ランキングに未登録です。", "현재 게임 내 랭킹에 없습니다.", "当前游戏排位榜中暂无数据。", "目前遊戲排位榜中暫無資料。"
+  ),
+  "champ.usageDataFrom": L(
+    "Usage data from", "Datos de uso de", "Données d'utilisation de", "Nutzungsdaten von", "Dati di utilizzo di",
+    "使用率データ提供:", "사용률 데이터 제공:", "使用率数据来源：", "使用率資料來源："
+  ),
+  "champ.season": L(
+    "Season", "Temporada", "Saison", "Saison", "Stagione",
+    "シーズン", "시즌", "赛季", "賽季"
+  ),
+  "champ.updated": L(
+    "Updated", "Actualizado", "Mis à jour", "Aktualisiert", "Aggiornato",
+    "更新", "업데이트", "更新于", "更新於"
+  ),
+  "champ.rank": L(
+    "Rank", "Puesto", "Rang", "Platz", "Posizione",
+    "順位", "순위", "排名", "排名"
+  ),
+  "champ.usageMoves": L(
+    "Most-used moves", "Movimientos más usados", "Attaques les plus utilisées", "Meistgenutzte Attacken", "Mosse più usate",
+    "採用率の高いわざ", "많이 쓰는 기술", "常用招式", "常用招式"
+  ),
+  "champ.usageItems": L(
+    "Most-used items", "Objetos más usados", "Objets les plus utilisés", "Meistgenutzte Items", "Strumenti più usati",
+    "採用率の高い道具", "많이 쓰는 도구", "常用道具", "常用道具"
+  ),
+  "champ.usageNatures": L(
+    "Natures", "Naturalezas", "Natures", "Wesen", "Nature",
+    "性格", "성격", "性格", "性格"
+  ),
+  "champ.usageSpreads": L(
+    "Top SP spreads", "Repartos de puntos más usados", "Répartitions de stats les plus utilisées", "Häufigste SP-Verteilungen", "Distribuzioni di punti più usate",
+    "主な能力ポイント配分", "주요 스탯 포인트 분배", "常见能力点分配", "常見能力點分配"
+  ),
+  "champ.usageTeammates": L(
+    "Common teammates", "Compañeros habituales", "Coéquipiers fréquents", "Häufige Teampartner", "Compagni più frequenti",
+    "よく組まれる味方", "자주 함께 쓰는 포켓몬", "常见队友", "常見隊友"
+  ),
+  "champ.usageBeats": L(
+    "Strong against", "Fuerte contra", "Fort contre", "Stark gegen", "Forte contro",
+    "有利な相手", "유리한 상대", "优势对手", "優勢對手"
+  ),
+  "champ.usageLosesTo": L(
+    "Weak against", "Débil contra", "Faible contre", "Schwach gegen", "Debole contro",
+    "不利な相手", "불리한 상대", "劣势对手", "劣勢對手"
+  ),
+  "champ.megaStone": L(
+    "Mega stone", "Megapiedra", "Méga-Gemme", "Mega-Stein", "Megapietra",
+    "メガストーン", "메가스톤", "超级石", "超級石"
+  ),
+  "champ.ofRankedSets": L(
+    "of ranked sets", "de los sets del ranking", "des sets classés", "der Ranglisten-Sets", "dei set in classifica",
+    "のランキング採用セット", "의 랭크 세트", "的排位配置", "的排位配置"
+  ),
+  "champ.metaTitle": L(
+    "In-game ranked ladder", "Escalera clasificatoria del juego", "Échelle classée du jeu", "Rangliste im Spiel", "Classifica ranked del gioco",
+    "ゲーム内ランキング", "게임 내 랭크", "游戏内排位榜", "遊戲內排位榜"
+  ),
+  "champ.metaHint": L(
+    "Most-used Pokémon on the official Pokémon Champions ranked doubles ladder, updated daily.",
+    "Pokémon más usados en la escalera clasificatoria oficial de dobles de Pokémon Champions, actualizada a diario.",
+    "Les Pokémon les plus utilisés sur l'échelle classée officielle Doubles de Pokémon Champions, mise à jour chaque jour.",
+    "Die meistgenutzten Pokémon auf der offiziellen Pokémon-Champions-Doppelrangliste, täglich aktualisiert.",
+    "I Pokémon più usati nella classifica ufficiale doppio di Pokémon Champions, aggiornata ogni giorno.",
+    "ポケモンチャンピオンズ公式のダブルランキングで最も使われているポケモン。毎日更新。",
+    "포켓몬 챔피언스 공식 더블 랭크에서 가장 많이 쓰이는 포켓몬. 매일 업데이트.",
+    "宝可梦 冠军官方双打排位榜中最常使用的宝可梦，每日更新。",
+    "寶可夢 冠軍官方雙打排位榜中最常使用的寶可夢，每日更新。"
+  ),
+  "champ.doubles": L(
+    "Doubles", "Dobles", "Doubles", "Doppel", "Doppio",
+    "ダブル", "더블", "双打", "雙打"
+  ),
+  "champ.nature": L(
+    "Nature", "Naturaleza", "Nature", "Wesen", "Natura",
+    "性格", "성격", "性格", "性格"
+  ),
+  "champ.newEntry": L(
+    "New", "Nuevo", "Nouveau", "Neu", "Nuovo",
+    "新規", "신규", "新上榜", "新上榜"
+  ),
+
+
+  // Team Compare selectors + Empty state + 1v1 stat stages
+  "champ.teamOne": L(
+    "Team 1", "Equipo 1", "Équipe 1", "Team 1", "Team 1",
+    "チーム1", "팀 1", "队伍 1", "隊伍 1"
+  ),
+  "champ.teamTwo": L(
+    "Team 2", "Equipo 2", "Équipe 2", "Team 2", "Team 2",
+    "チーム2", "팀 2", "队伍 2", "隊伍 2"
+  ),
+  "champ.teamThreats": L(
+    "Biggest threats · {team}", "Mayores amenazas · {team}", "Principales menaces · {team}", "Größte Bedrohungen · {team}", "Principali minacce · {team}",
+    "主な脅威 · {team}", "주요 위협 · {team}", "主要威胁 · {team}", "主要威脅 · {team}"
+  ),
+  "champ.compareEmptyTitle": L(
+    "No teams to compare", "No hay equipos para comparar", "Aucune équipe à comparer", "Keine Teams zum Vergleichen", "Nessun team da confrontare",
+    "比較するチームがありません", "비교할 팀이 없습니다", "暂无可对比的队伍", "暫無可對比的隊伍"
+  ),
+  "champ.compareEmptyDescription": L(
+    "Create a team in the Team Builder or import a Showdown team code to start comparing.", "Crea un equipo en el Creador de equipos o importa un código de equipo Showdown para empezar a comparar.", "Créez une équipe dans le Créateur d'équipe ou importez un code d'équipe Showdown pour commencer à comparer.", "Erstelle ein Team im Teambuilder oder importiere einen Showdown-Teamcode, um mit dem Vergleich zu beginnen.", "Crea un team nel Team Builder o importa un codice team Showdown per iniziare a confrontare.",
+    "チームビルダーでチームを作成するか、Showdownのチームコードをインポートして比較を始めましょう。", "팀 빌더에서 팀을 만들거나 Showdown 팀 코드를 가져와 비교를 시작하세요.", "在队伍构筑中创建队伍，或导入 Showdown 队伍代码以开始对比。", "在隊伍構築中建立隊伍，或匯入 Showdown 隊伍代碼以開始對比。"
+  ),
+  "champ.selectTwoTeams": L(
+    "Select two teams to compare.", "Selecciona dos equipos para comparar.", "Sélectionnez deux équipes à comparer.", "Wähle zwei Teams zum Vergleichen.", "Seleziona due team da confrontare.",
+    "比較する2チームを選択してください。", "비교할 두 팀을 선택하세요.", "请选择两支队伍进行对比。", "請選擇兩支隊伍進行對比。"
+  ),
+  "champ.importShowdownTeam": L(
+    "Import Showdown team", "Importar equipo Showdown", "Importer une équipe Showdown", "Showdown-Team importieren", "Importa team Showdown",
+    "Showdownチームをインポート", "Showdown 팀 가져오기", "导入 Showdown 队伍", "匯入 Showdown 隊伍"
+  ),
+  "champ.importedTeam": L(
+    "Imported team {n}", "Equipo importado {n}", "Équipe importée {n}", "Importiertes Team {n}", "Team importato {n}",
+    "インポートしたチーム {n}", "가져온 팀 {n}", "已导入队伍 {n}", "已匯入隊伍 {n}"
+  ),
+  "champ.loadingTeams": L(
+    "Loading teams…", "Cargando equipos…", "Chargement des équipes…", "Teams werden geladen…", "Caricamento team…",
+    "チームを読み込み中…", "팀 불러오는 중…", "正在加载队伍…", "正在載入隊伍…"
+  ),
+  "champ.loadIntoBuilder": L(
+    "Load into Builder", "Cargar en Creador", "Charger dans le Créateur", "In Teambuilder laden", "Carica nel Team Builder",
+    "チームビルダーに読み込む", "팀 빌더에 불러오기", "载入队伍构筑", "載入隊伍構築"
+  ),
+  "champ.statStageHint": L(
+    "In-battle stat stages (-6 to +6) apply to damage and Speed.", "Los niveles de estadística en combate (-6 a +6) se aplican al daño y la Velocidad.", "Les niveaux de stats en combat (-6 à +6) s'appliquent aux dégâts et à la Vitesse.", "Wertstufen im Kampf (-6 bis +6) wirken auf Schaden und Initiative.", "I livelli statistiche in battaglia (-6 a +6) si applicano a danno e Velocità.",
+    "戦闘中の能力ランク（-6～+6）はダメージと素早さに反映されます。", "배틀 중 능력 랭크(-6~+6)가 피해와 스피드에 반영됩니다.", "对战中的能力等级（-6 至 +6）会影响伤害与速度。", "對戰中的能力等級（-6 至 +6）會影響傷害與速度。"
   ),
 };

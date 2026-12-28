@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../stores/language";
 import { t } from "../stores/translations";
 import { emptyTeam, suggestSet } from "../lib/champions";
@@ -7,6 +7,7 @@ import AuthScreen from "./AuthScreen";
 import HomeButton from "./HomeButton";
 import LanguageSelector from "./LanguageSelector";
 import ChampionsRoster from "./champions/ChampionsRoster";
+import ChampionsMeta from "./champions/ChampionsMeta";
 import ChampionsMoves from "./champions/ChampionsMoves";
 import ChampionsMechanics from "./champions/ChampionsMechanics";
 import ChampionsCompare from "./champions/ChampionsCompare";
@@ -15,20 +16,25 @@ import ChampionsTeamCompare from "./champions/ChampionsTeamCompare";
 import ChampionsSavedTeams from "./champions/ChampionsSavedTeams";
 
 // Pokémon Champions companion (/champions):
-//   Roster · Moves · Mechanics & Status · 1v1 Calculator · Community Teams
+//   Roster · Meta · Moves · Mechanics & Status · 1v1 Calculator · Community Teams
 //   (Community Teams contains Team Builder, Team Compare and Saved Teams.)
+//   Meta (and the Roster detail usage panel) fetch ranked-ladder usage stats
+//   from MetaRoll via src/lib/championsMeta.js; the rest stays offline from
+//   public/champions/*.json.
 //
 // Data loads from public/champions/*.json (built by scripts/build-champions.js
-// from pokepc/dataset). Working Team A/B (six slots each) persist in
+// from pokepc/dataset). The single working team (six slots) persists in
 // localStorage under "pokevisa_champions_teams"; named private/public teams are
-// saved to champions_teams for logged-in accounts by ChampionsSavedTeams. The
-// roster and compare tabs use the same data object. All matchup logic lives in
-// src/lib/champions.js.
+// saved to champions_teams for logged-in accounts by ChampionsSavedTeams. Team
+// Compare lets users pick any two saved/public teams. The roster, 1v1
+// calculator and community tabs use the same data object. All matchup logic
+// lives in src/lib/champions.js.
 
 const TEAMS_STORAGE_KEY = "pokevisa_champions_teams";
 
 const TABS = [
   { id: "roster", labelKey: "champ.tabRoster" },
+  { id: "meta", labelKey: "champ.tabMeta" },
   { id: "moves", labelKey: "champ.tabMoves" },
   { id: "mechanics", labelKey: "champ.tabMechanics" },
   { id: "compare", labelKey: "champ.tabCompare" },
@@ -49,15 +55,14 @@ function normalizeTeam(team) {
   return base;
 }
 
-function normalizeTeams(raw) {
-  return { a: normalizeTeam(raw?.a), b: normalizeTeam(raw?.b) };
-}
-
-function loadStoredTeams() {
+function loadStoredTeam() {
   try {
     const raw = localStorage.getItem(TEAMS_STORAGE_KEY);
     if (!raw) return null;
-    return normalizeTeams(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    // Older saves held { a, b } teams; migrate by keeping team A.
+    if (Array.isArray(parsed)) return normalizeTeam(parsed);
+    return normalizeTeam(parsed?.a);
   } catch {
     return null;
   }
@@ -69,12 +74,16 @@ export default function Champions() {
   const [error, setError] = useState(false);
   const [tab, setTab] = useState("roster");
   const [communityView, setCommunityView] = useState("builder");
-  const [teams, setTeams] = useState(() => ({ a: emptyTeam(), b: emptyTeam() }));
+  const [team, setTeam] = useState(() => emptyTeam());
   const [hydrated, setHydrated] = useState(false);
   const [account, setAccount] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
-  const [activeSide, setActiveSide] = useState("a");
   const [comparePreset, setComparePreset] = useState({ a: null, b: null });
+  const [rosterPreset, setRosterPreset] = useState(null);
+  // Sprite id for the detail → Meta View Transition; cleared when it finishes.
+  const [metaTransitionId, setMetaTransitionId] = useState(null);
+  const metaScrollRef = useRef(0);
+  const restoreMetaScrollRef = useRef(false);
   const tabsRef = useRef(null);
 
   // Hide the native scrollbar on the tab bar but let a vertical mouse wheel
@@ -140,12 +149,12 @@ export default function Champions() {
     };
   }, []);
 
-  // Restore working Team A/B from localStorage and check for an existing login
+  // Restore the working team from localStorage and check for an existing login
   // session. Named teams saved by the account are handled by Saved Teams.
   useEffect(() => {
     let cancelled = false;
-    const stored = loadStoredTeams();
-    if (stored) setTeams(stored);
+    const stored = loadStoredTeam();
+    if (stored) setTeam(stored);
     setHydrated(true);
     (async () => {
       try {
@@ -158,15 +167,15 @@ export default function Champions() {
     };
   }, []);
 
-  // Persist teams to localStorage whenever they change (after restore).
+  // Persist the working team to localStorage whenever it changes (after restore).
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(TEAMS_STORAGE_KEY, JSON.stringify(teams));
+      localStorage.setItem(TEAMS_STORAGE_KEY, JSON.stringify(team));
     } catch {
-      // Storage may be unavailable (private mode); teams still work in memory.
+      // Storage may be unavailable (private mode); the team still works in memory.
     }
-  }, [teams, hydrated]);
+  }, [team, hydrated]);
 
   const handleAuth = (acc) => {
     setShowAuth(false);
@@ -178,37 +187,19 @@ export default function Champions() {
     setAccount(null);
   };
 
-  const setTeam = (side, team) => {
-    setTeams((prev) => ({ ...prev, [side]: team }));
-  };
-
-  const clearTeam = (side) => {
-    setTeam(side, emptyTeam());
-  };
-
-  const copyAToB = () => {
-    setTeams((prev) => ({ ...prev, b: prev.a.map((slot) => (slot ? { ...slot, sp: { ...slot.sp }, moves: [...(slot.moves || [])] } : null)) }));
-  };
-
-  const swapTeams = () => {
-    setTeams((prev) => ({ a: prev.b, b: prev.a }));
+  const clearTeam = () => {
+    setTeam(emptyTeam());
   };
 
   // Adds a Pokémon (with an auto-suggested set) to the first empty slot of the
-  // team currently selected in the Team Builder.
+  // working team in the Team Builder.
   const addToTeam = (pid) => {
     if (!data || !data.pokemonById[pid]) return;
     const suggested = suggestSet(data.pokemonById[pid], data);
-    setTeams((prev) => {
-      for (const side of [activeSide, activeSide === "a" ? "b" : "a"]) {
-        const team = prev[side];
-        const slot = team.findIndex((entry) => !entry?.pid);
-        if (slot !== -1) {
-          const next = team.map((entry, i) => (i === slot ? suggested : entry));
-          return { ...prev, [side]: next };
-        }
-      }
-      return prev;
+    setTeam((prev) => {
+      const slot = prev.findIndex((entry) => !entry?.pid);
+      if (slot === -1) return prev;
+      return prev.map((entry, i) => (i === slot ? suggested : entry));
     });
   };
 
@@ -217,10 +208,35 @@ export default function Champions() {
     setTab("compare");
   };
 
-  const activeTeamCount = useMemo(
-    () => (teams.a.some((s) => s?.pid) ? 1 : 0) + (teams.b.some((s) => s?.pid) ? 1 : 0),
-    [teams]
-  );
+  // Meta tab row → open that Pokémon's full Roster detail page. Remember the
+  // origin so the detail view's Back button (and Escape) returns to Meta, and
+  // remember the Meta scroll position so the reverse sprite morph lands on the
+  // same row.
+  const openRosterPokemon = (pid) => {
+    if (!pid) return;
+    metaScrollRef.current = typeof window !== "undefined" ? window.scrollY : 0;
+    restoreMetaScrollRef.current = true;
+    setRosterPreset({ id: pid, origin: "meta" });
+    setTab("roster");
+  };
+
+  // Detail view Back (origin Meta). `spriteId` names the Meta row sprite that
+  // should receive the shared view-transition morph; null for the no-motion
+  // fallback.
+  const showMetaFromDetail = (spriteId) => {
+    setMetaTransitionId(spriteId || null);
+    setTab("meta");
+  };
+
+  // Restore the Meta scroll position during the commit so the View Transition
+  // snapshot includes the row whose sprite is morphing back.
+  useLayoutEffect(() => {
+    if (tab !== "meta" || !restoreMetaScrollRef.current || typeof window === "undefined") return;
+    restoreMetaScrollRef.current = false;
+    window.scrollTo(0, metaScrollRef.current);
+  }, [tab]);
+
+  const activeTeamCount = useMemo(() => (team.some((s) => s?.pid) ? 1 : 0), [team]);
 
   // Login/register replaces the page while open, like the other games; the
   // back button returns to the companion as a guest.
@@ -322,6 +338,19 @@ export default function Champions() {
                 language={language}
                 onAddToTeam={addToTeam}
                 onCompare={startCompare}
+                presetSelectedId={rosterPreset?.id}
+                presetOrigin={rosterPreset?.origin}
+                onPresetConsumed={() => setRosterPreset(null)}
+                onBackToMeta={showMetaFromDetail}
+                onBackToMetaDone={() => setMetaTransitionId(null)}
+              />
+            )}
+            {tab === "meta" && (
+              <ChampionsMeta
+                data={data}
+                language={language}
+                onOpenPokemon={openRosterPokemon}
+                transitionSpriteId={metaTransitionId}
               />
             )}
             {tab === "moves" && <ChampionsMoves data={data} language={language} />}
@@ -366,19 +395,15 @@ export default function Champions() {
                   <ChampionsTeamBuilder
                     data={data}
                     language={language}
-                    teams={teams}
+                    team={team}
                     setTeam={setTeam}
-                    copyAToB={copyAToB}
-                    swapTeams={swapTeams}
                     clearTeam={clearTeam}
-                    activeSide={activeSide}
-                    setActiveSide={setActiveSide}
                   />
                 ) : communityView === "compare" ? (
                   <ChampionsTeamCompare
                     data={data}
                     language={language}
-                    teams={teams}
+                    account={account}
                     onOpenBuilder={() => setCommunityView("builder")}
                   />
                 ) : (
@@ -386,9 +411,8 @@ export default function Champions() {
                     data={data}
                     language={language}
                     account={account}
-                    teams={teams}
-                    activeSide={activeSide}
-                    onLoadTeam={(side, team) => setTeam(side, normalizeTeam(team))}
+                    team={team}
+                    onLoadTeam={(next) => setTeam(normalizeTeam(next))}
                     onRequireLogin={() => setShowAuth(true)}
                   />
                 )}

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import {
   analyze1v1,
   defensiveProfile,
@@ -7,7 +8,11 @@ import {
   spreadTotal,
   TYPES,
 } from "../../lib/champions";
+import { useIsMobile } from "../../lib/useIsMobile";
 import { getStatLabel, getStatShortLabel, getTypeName, t } from "../../stores/translations";
+import { ButtonGroup } from "@/components/ui/button-group";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import {
   ChampionSprite,
   ChampCheckbox,
@@ -32,13 +37,18 @@ const SP_MAX_PER_STAT = 32;
 const SP_MAX_TOTAL = 66;
 
 const SP_STATS = [
-  { key: "hp", labelKey: "hp" },
-  { key: "atk", labelKey: "attack" },
-  { key: "def", labelKey: "defense" },
-  { key: "spa", labelKey: "special-attack" },
-  { key: "spd", labelKey: "special-defense" },
-  { key: "spe", labelKey: "speed" },
+  { key: "hp", labelKey: "hp", shortKey: "hp" },
+  { key: "atk", labelKey: "attack", shortKey: "atk" },
+  { key: "def", labelKey: "defense", shortKey: "def" },
+  { key: "spa", labelKey: "special-attack", shortKey: "spa" },
+  { key: "spd", labelKey: "special-defense", shortKey: "spd" },
+  { key: "spe", labelKey: "speed", shortKey: "spe" },
 ];
+
+// Battle stat stages exist for every stat except HP and range from -6 to +6.
+const STAGE_KEYS = new Set(["atk", "def", "spa", "spd", "spe"]);
+// In-battle stat boosts (no HP stage).
+const STAGE_STATS = SP_STATS.filter(({ key }) => STAGE_KEYS.has(key));
 
 const WEATHER_OPTIONS = ["harsh-sunlight", "rain", "sandstorm", "snow"];
 const TERRAIN_OPTIONS = ["electric-terrain", "grassy-terrain", "psychic-terrain", "misty-terrain"];
@@ -79,6 +89,16 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
   const [aMods, setAMods] = useState(() => defaultMods(pokemonById[presetA || "venusaur"]));
   const [bMods, setBMods] = useState(() => defaultMods(pokemonById[presetB || "charizard"]));
   const [field, setField] = useState({ weather: "none", terrain: "none", trickRoom: false });
+  const isMobile = useIsMobile(1024);
+  // Battle conditions stay sticky while scrolling. Start collapsed on mobile so
+  // the sticky header doesn't cover half the screen; desktop starts expanded.
+  const [conditionsOpen, setConditionsOpen] = useState(true);
+  const conditionsInit = useRef(false);
+  useEffect(() => {
+    if (conditionsInit.current) return;
+    conditionsInit.current = true;
+    if (isMobile) setConditionsOpen(false);
+  }, [isMobile]);
 
   useEffect(() => {
     if (presetA && pokemonById[presetA]) setAId(presetA);
@@ -138,79 +158,99 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
 
   const weatherChoices = WEATHER_OPTIONS.map((id) => ({ value: id, label: stateName(id) }));
   const terrainChoices = TERRAIN_OPTIONS.map((id) => ({ value: id, label: stateName(id) }));
+  const activeConditions = [];
+  if (field.weather !== "none") activeConditions.push(stateName(field.weather));
+  if (field.terrain !== "none") activeConditions.push(stateName(field.terrain));
+  if (field.trickRoom) activeConditions.push(stateName("trick-room"));
+  const activeConditionSummary = activeConditions.join(" · ");
 
   return (
     <div className="space-y-5">
       {/* Battle conditions shared by both sides. Sticky so field settings
-          follow the user while scrolling through the two Pokémon columns. */}
-      <section className="sticky top-2 z-30 space-y-3 rounded-2xl border border-slate-700/80 bg-slate-900/95 p-4 shadow-lg shadow-black/30 backdrop-blur">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-white">{t("champ.battleConditions", language)}</h2>
-          <span className="text-[10px] text-slate-500">{t("champ.matchupNote", language)}</span>
-        </div>
-        <div className="grid gap-3 lg:grid-cols-2">
-          <div className="space-y-2 rounded-xl border border-slate-700/60 bg-slate-900/30 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                {t("champ.weather", language)}
+          follow the user while scrolling; collapsible (start collapsed on
+          mobile) so the sticky header doesn't cover half the screen. */}
+      <section className="sticky top-2 z-30 rounded-2xl border border-slate-700/80 bg-slate-900/95 shadow-lg shadow-black/30 backdrop-blur">
+        <Collapsible open={conditionsOpen} onOpenChange={setConditionsOpen}>
+          <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left">
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 text-sm font-bold text-white">
+                {t("champ.battleConditions", language)}
               </span>
-              <button
-                type="button"
-                onClick={() => setField((prev) => ({ ...prev, weather: "none" }))}
-                disabled={field.weather === "none"}
-                className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-colors ${
-                  field.weather === "none"
-                    ? "cursor-default border-slate-700/60 bg-slate-800/40 text-slate-500"
-                    : "border-slate-600 bg-slate-800 text-slate-200 hover:border-slate-500 hover:bg-slate-700 hover:text-white"
-                }`}
-              >
-                {t("champ.none", language)}
-              </button>
+              {!conditionsOpen && activeConditionSummary && (
+                <span className="truncate text-[10px] text-slate-400">{activeConditionSummary}</span>
+              )}
+            </span>
+            <ChevronDown
+              className={`size-4 shrink-0 text-slate-400 transition-transform ${conditionsOpen ? "rotate-180" : ""}`}
+            />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="space-y-3 px-4 pb-4">
+            <p className="text-[10px] text-slate-500">{t("champ.matchupNote", language)}</p>
+            <div className="grid gap-3 lg:grid-cols-2">
+              <div className="space-y-2 rounded-xl border border-slate-700/60 bg-slate-900/30 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    {t("champ.weather", language)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setField((prev) => ({ ...prev, weather: "none" }))}
+                    disabled={field.weather === "none"}
+                    className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                      field.weather === "none"
+                        ? "cursor-default border-slate-700/60 bg-slate-800/40 text-slate-500"
+                        : "border-slate-600 bg-slate-800 text-slate-200 hover:border-slate-500 hover:bg-slate-700 hover:text-white"
+                    }`}
+                  >
+                    {t("champ.none", language)}
+                  </button>
+                </div>
+                <ChampRadioGroup
+                  name="champ-weather"
+                  value={field.weather === "none" ? null : field.weather}
+                  onChange={(value) => setField((prev) => ({ ...prev, weather: value }))}
+                  options={weatherChoices}
+                  className="grid grid-cols-2 gap-x-3 gap-y-1.5"
+                />
+              </div>
+              <div className="space-y-2 rounded-xl border border-slate-700/60 bg-slate-900/30 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    {t("champ.terrain", language)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setField((prev) => ({ ...prev, terrain: "none" }))}
+                    disabled={field.terrain === "none"}
+                    className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                      field.terrain === "none"
+                        ? "cursor-default border-slate-700/60 bg-slate-800/40 text-slate-500"
+                        : "border-slate-600 bg-slate-800 text-slate-200 hover:border-slate-500 hover:bg-slate-700 hover:text-white"
+                    }`}
+                  >
+                    {t("champ.none", language)}
+                  </button>
+                </div>
+                <ChampRadioGroup
+                  name="champ-terrain"
+                  value={field.terrain === "none" ? null : field.terrain}
+                  onChange={(value) => setField((prev) => ({ ...prev, terrain: value }))}
+                  options={terrainChoices}
+                  className="grid grid-cols-2 gap-x-3 gap-y-1.5"
+                />
+              </div>
             </div>
-            <ChampRadioGroup
-              name="champ-weather"
-              value={field.weather === "none" ? null : field.weather}
-              onChange={(value) => setField((prev) => ({ ...prev, weather: value }))}
-              options={weatherChoices}
-              className="grid grid-cols-2 gap-x-3 gap-y-1.5"
-            />
-          </div>
-          <div className="space-y-2 rounded-xl border border-slate-700/60 bg-slate-900/30 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                {t("champ.terrain", language)}
-              </span>
-              <button
-                type="button"
-                onClick={() => setField((prev) => ({ ...prev, terrain: "none" }))}
-                disabled={field.terrain === "none"}
-                className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-colors ${
-                  field.terrain === "none"
-                    ? "cursor-default border-slate-700/60 bg-slate-800/40 text-slate-500"
-                    : "border-slate-600 bg-slate-800 text-slate-200 hover:border-slate-500 hover:bg-slate-700 hover:text-white"
-                }`}
-              >
-                {t("champ.none", language)}
-              </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-xs text-slate-300">
+                <ChampCheckbox
+                  checked={field.trickRoom}
+                  onChange={(checked) => setField((prev) => ({ ...prev, trickRoom: checked }))}
+                />
+                <span>{stateName("trick-room")}</span>
+              </label>
             </div>
-            <ChampRadioGroup
-              name="champ-terrain"
-              value={field.terrain === "none" ? null : field.terrain}
-              onChange={(value) => setField((prev) => ({ ...prev, terrain: value }))}
-              options={terrainChoices}
-              className="grid grid-cols-2 gap-x-3 gap-y-1.5"
-            />
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-xs text-slate-300">
-            <ChampCheckbox
-              checked={field.trickRoom}
-              onChange={(checked) => setField((prev) => ({ ...prev, trickRoom: checked }))}
-            />
-            <span>{stateName("trick-room")}</span>
-          </label>
-        </div>
+          </CollapsibleContent>
+        </Collapsible>
       </section>
 
       {!a || !b || !analysis ? (
@@ -279,6 +319,7 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
                 itemOptions={itemOptions}
                 stateName={stateName}
                 abilitiesById={abilitiesById}
+                isMobile={isMobile}
               />
               <BestMovesCard
                 title={`${t("champ.moves", language)} · ${labelA}`}
@@ -322,6 +363,7 @@ export default function ChampionsCompare({ data, language, presetA, presetB }) {
                 itemOptions={itemOptions}
                 stateName={stateName}
                 abilitiesById={abilitiesById}
+                isMobile={isMobile}
               />
               <BestMovesCard
                 title={`${t("champ.moves", language)} · ${labelB}`}
@@ -350,10 +392,19 @@ function SideConditions({
   itemOptions,
   stateName,
   abilitiesById,
+  isMobile,
 }) {
   const accent = side === "a" ? "border-sky-500/30" : "border-rose-500/30";
   const heading = side === "a" ? "text-sky-300" : "text-rose-300";
   const rangeAccent = side === "a" ? "accent-sky-500" : "accent-rose-500";
+  // Stat Points is collapsible (starts collapsed on mobile to save space).
+  const [statsOpen, setStatsOpen] = useState(true);
+  const statsInit = useRef(false);
+  useEffect(() => {
+    if (statsInit.current) return;
+    statsInit.current = true;
+    if (isMobile) setStatsOpen(false);
+  }, [isMobile]);
   if (!pokemon) return null;
   const pokemonName = localized(pokemon.names, language) || pokemon.id;
 
@@ -383,8 +434,27 @@ function SideConditions({
       return { ...prev, spread: { ...spread, [stat]: next } };
     });
 
+  // In-battle stat stages (-6..+6) are fed to analyze1v1/estimateDamage via mods.stages.
+  const setStage = (stat, value) => {
+    const next = Math.max(-6, Math.min(6, Math.floor(Number(value) || 0)));
+    setMods((prev) => ({
+      ...prev,
+      stages: { ...(prev.stages || NEUTRAL_MODS.stages), [stat]: next },
+    }));
+  };
+
   const toggle = (key, checked) => patch({ [key]: checked });
   const totalSp = spreadTotal(mods.spread || {});
+  const stages = mods.stages || {};
+  // Clear resets both SP spread and in-battle stat boosts for this side.
+  const clearStats = () =>
+    setMods((prev) => ({
+      ...prev,
+      spread: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+      stages: { ...NEUTRAL_MODS.stages },
+    }));
+  const hasStatChanges =
+    totalSp > 0 || STAGE_STATS.some(({ key }) => Number(stages[key] || 0) !== 0);
 
   return (
     <div className={`space-y-2.5 rounded-xl border ${accent} bg-slate-900/40 p-3`}>
@@ -447,39 +517,178 @@ function SideConditions({
           </label>
         ))}
       </div>
-      <div className="rounded-lg border border-slate-700/60 bg-slate-900/30 p-2">
-        <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
+      <Collapsible
+        open={statsOpen}
+        onOpenChange={setStatsOpen}
+        className="rounded-lg border border-slate-700/60 bg-slate-900/30"
+      >
+        <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-2 px-2 py-1.5 text-left">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            {t("champ.statPoints", language)}
+            {t("champ.stats", language)}
           </span>
-          <span className="text-[10px] text-slate-500">
+          <span className="flex items-center gap-1.5 text-[10px] text-slate-500">
             {t("champ.spTotal", language)}{" "}
             <span className="font-mono text-slate-300">{totalSp}/66</span>
+            <ChevronDown
+              className={`size-3.5 transition-transform ${statsOpen ? "rotate-180" : ""}`}
+            />
           </span>
-        </div>
-        <div className="space-y-1">
-          {SP_STATS.map(({ key, labelKey }) => {
-            const sp = Number(mods.spread?.[key] || 0);
-            return (
-              <label key={key} className="grid grid-cols-[3.2rem_1fr_1.8rem] items-center gap-2 text-[10px] text-slate-400">
-                <span className="truncate">{getStatLabel(labelKey, language)}</span>
-                <input
-                  type="range"
-                  min="0"
-                  max={SP_MAX_PER_STAT}
-                  step="1"
-                  value={sp}
-                  onChange={(e) => setSp(key, e.target.value)}
-                  className={`h-1.5 w-full cursor-pointer ${rangeAccent}`}
-                />
-                <span className="text-right font-mono text-[10px] text-slate-300">{sp}</span>
-              </label>
-            );
-          })}
-        </div>
-        <p className="mt-1.5 text-[10px] leading-snug text-slate-500">{t("champ.spHint", language)}</p>
-      </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="space-y-2 border-t border-slate-700/50 p-2">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={clearStats}
+              disabled={!hasStatChanges}
+              className="rounded-md border border-slate-700 bg-slate-900/60 px-2 py-1 text-[10px] font-medium text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {t("champ.clear", language)}
+            </button>
+          </div>
+          {/* Stat Points: each stat has a 0SP quick-reset button, a clickable
+              current value that opens the SP slider popover, and a quick-fill
+              button up to 32 SP (or however many points are still available). */}
+          <ButtonGroup orientation="horizontal" className="w-full">
+            {SP_STATS.map(({ key, labelKey, shortKey }) => {
+              const sp = Number(mods.spread?.[key] || 0);
+              const statLabel = getStatLabel(labelKey, language);
+              const shortLabel = getStatShortLabel(shortKey, language);
+              // Max this stat can reach: 32, or current + remaining budget if
+              // other stats already used too many of the 66 SP.
+              const maxSp = Math.max(
+                0,
+                Math.min(SP_MAX_PER_STAT, SP_MAX_TOTAL - (totalSp - sp))
+              );
+              return (
+                <div
+                  key={key}
+                  data-slot="stat-point"
+                  className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-slate-700/60 bg-slate-900/50 px-0.5 py-1.5"
+                >
+                  <span className="w-full truncate text-center text-[9px] font-semibold uppercase tracking-wide text-slate-400">
+                    {shortLabel}
+                  </span>
+                  <div className="flex items-center justify-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setSp(key, 0)}
+                      disabled={sp === 0}
+                      aria-label={`${statLabel}: 0 SP`}
+                      className="rounded border border-slate-700 bg-slate-900/70 px-0.5 py-1 font-mono text-[7px] font-bold leading-none text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200 disabled:cursor-not-allowed disabled:opacity-30 sm:text-[9px]"
+                    >
+                      0SP
+                    </button>
+                    <Popover>
+                      <PopoverTrigger
+                        aria-label={`${statLabel}: ${sp} SP`}
+                        className="flex min-w-4 items-center justify-center rounded px-0.5 py-0.5 font-mono text-xs font-bold leading-none text-slate-200 transition-colors hover:bg-slate-800/70 data-popup-open:bg-slate-800/70 sm:text-sm"
+                      >
+                        {sp}
+                      </PopoverTrigger>
+                      <PopoverContent
+                        align="start"
+                        sideOffset={6}
+                        className="w-[min(18rem,calc(100vw-1.5rem))] gap-3 rounded-xl border border-slate-700 bg-slate-900 p-3 text-slate-100 shadow-2xl shadow-black/50 ring-0"
+                      >
+                        <PopoverHeader>
+                          <PopoverTitle className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-100">
+                            <span>{statLabel}</span>
+                            <span className="font-mono text-[10px] font-normal text-slate-400">
+                              {t("champ.statPoints", language)}: {sp}
+                            </span>
+                          </PopoverTitle>
+                        </PopoverHeader>
+                        <label className="block space-y-1">
+                          <input
+                            type="range"
+                            min="0"
+                            max={SP_MAX_PER_STAT}
+                            step="1"
+                            value={sp}
+                            onChange={(e) => setSp(key, e.target.value)}
+                            className={`h-1.5 w-full cursor-pointer ${rangeAccent}`}
+                          />
+                          <span className="flex justify-between font-mono text-[9px] text-slate-500">
+                            <span>0</span>
+                            <span>{SP_MAX_PER_STAT}</span>
+                          </span>
+                        </label>
+                      </PopoverContent>
+                    </Popover>
+                    <button
+                      type="button"
+                      onClick={() => setSp(key, maxSp)}
+                      disabled={sp >= maxSp}
+                      aria-label={`${statLabel}: ${maxSp} SP`}
+                      className="rounded border border-slate-700 bg-slate-900/70 px-0.5 py-1 font-mono text-[7px] font-bold leading-none text-slate-400 transition-colors hover:border-sky-500/60 hover:text-sky-300 disabled:cursor-not-allowed disabled:opacity-30 sm:text-[9px]"
+                    >
+                      {maxSp}SP
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </ButtonGroup>
+          <p className="text-[10px] leading-snug text-slate-500">{t("champ.spHint", language)}</p>
 
+          {/* In-battle stat boosts: a second row of - / + steppers clamped to
+              -6..+6 (no HP stage). */}
+          <div className="space-y-1.5 pt-1">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              {t("champ.statStages", language)}
+            </div>
+            <ButtonGroup orientation="horizontal" className="w-full">
+              {STAGE_STATS.map(({ key, labelKey, shortKey }) => {
+                const stage = Number(stages[key] || 0);
+                const statLabel = getStatLabel(labelKey, language);
+                const shortLabel = getStatShortLabel(shortKey, language);
+                const stageColor =
+                  stage > 0 ? "text-emerald-300" : stage < 0 ? "text-red-300" : "text-slate-300";
+                const borderColor =
+                  stage > 0
+                    ? "border-emerald-500/40"
+                    : stage < 0
+                      ? "border-red-500/40"
+                      : "border-slate-700/60";
+                return (
+                  <div
+                    key={key}
+                    data-slot="stat-stage"
+                    className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg border bg-slate-900/50 px-0.5 py-1.5 ${borderColor}`}
+                  >
+                    <span className="w-full truncate text-center text-[9px] font-semibold uppercase tracking-wide text-slate-400">
+                      {shortLabel}
+                    </span>
+                    <div className="flex items-center justify-center gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setStage(key, stage - 1)}
+                        disabled={stage <= -6}
+                        aria-label={`${statLabel} -1`}
+                        className="flex size-4 shrink-0 items-center justify-center rounded border border-slate-700 bg-slate-900/70 text-[11px] font-bold leading-none text-slate-400 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        -
+                      </button>
+                      <span className={`min-w-5 text-center font-mono text-sm font-bold leading-none ${stageColor}`}>
+                        {stage > 0 ? `+${stage}` : stage}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setStage(key, stage + 1)}
+                        disabled={stage >= 6}
+                        aria-label={`${statLabel} +1`}
+                        className="flex size-4 shrink-0 items-center justify-center rounded border border-slate-700 bg-slate-900/70 text-[11px] font-bold leading-none text-slate-400 transition-colors hover:border-emerald-400/60 hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </ButtonGroup>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 }

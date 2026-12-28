@@ -14,14 +14,13 @@ import { getStatLabel, getTypeName, t } from "../../stores/translations";
 import { ChampionSprite, ChampSelect, Combobox, MoveCategoryIcon, TypeBadges } from "./shared";
 
 // Team Builder tab:
-//   - Two editable teams (A/B) with up to six Pokémon each, persisted in
+//   - One editable working team with up to six Pokémon, persisted in
 //     localStorage by the parent Champions.jsx ("pokevisa_champions_teams").
 //   - Each slot edits nature, 66 SP (max 32/stat), ability, held item and up
 //     to four Champions-learnable moves, showing the resulting Level 50 stats.
 //   - "Auto-suggest set" builds a sensible default with suggestSet().
 //   - Live team type coverage and shared weakness hints.
-// The active side switches between Team A and Team B; Team Compare tab consumes
-// both teams.
+// Showdown import/export and Saved Teams both target this single team.
 
 const SP_MAX_PER_STAT = 32;
 const SP_MAX_TOTAL = 66;
@@ -35,20 +34,8 @@ const STAT_ROWS = [
   { key: "spe", label: "speed" },
 ];
 
-export default function ChampionsTeamBuilder({
-  data,
-  language,
-  teams,
-  setTeam,
-  copyAToB,
-  swapTeams,
-  clearTeam,
-  activeSide = "a",
-  setActiveSide,
-}) {
+export default function ChampionsTeamBuilder({ data, language, team, setTeam, clearTeam }) {
   const { pokemonById, movesById, itemsById, abilitiesById, naturesById } = data;
-  const side = activeSide;
-  const team = teams[side];
 
   const pokemonOptions = useMemo(
     () =>
@@ -82,7 +69,7 @@ export default function ChampionsTeamBuilder({
 
   const updateSet = (slotIndex, nextSet) => {
     const next = team.map((set, i) => (i === slotIndex ? nextSet : set));
-    setTeam(side, next);
+    setTeam(next);
   };
 
   const addPokemon = (slotIndex, pid) => {
@@ -106,9 +93,8 @@ export default function ChampionsTeamBuilder({
   const shared = useMemo(() => sharedWeaknesses(memberPokemon), [team, pokemonById]);
   const pressure = useMemo(() => teamWeaknessSummary(memberPokemon), [team, pokemonById]);
 
-  // Showdown import/export panel state. Import replaces the active team;
+  // Showdown import/export panel state. Import replaces the working team;
   // export fills a read-only textarea and tries the clipboard.
-  const teamLabel = t(side === "a" ? "champ.teamA" : "champ.teamB", language);
   const [showdown, setShowdown] = useState({
     open: false,
     mode: "import",
@@ -153,14 +139,12 @@ export default function ChampionsTeamBuilder({
   const handleShowdownImport = () => {
     const result = parseShowdownTeam(showdown.text, data);
     if (result.imported > 0) {
-      setTeam(side, result.team);
+      setTeam(result.team);
       setShowdown((prev) => ({
         ...prev,
         notice: {
           type: "ok",
-          text: t("champ.showdownImported", language)
-            .replaceAll("{count}", String(result.imported))
-            .replaceAll("{team}", teamLabel),
+          text: t("champ.showdownImported", language).replaceAll("{count}", String(result.imported)),
         },
         warnings: result.warnings,
       }));
@@ -175,50 +159,18 @@ export default function ChampionsTeamBuilder({
 
   return (
     <div className="space-y-5">
-      {/* Team switcher */}
+      {/* Working team header + actions */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-700/80 bg-slate-800/40 p-3">
-        <div className="flex gap-1.5">
-          {["a", "b"].map((key) => {
-            const label = t(key === "a" ? "champ.teamA" : "champ.teamB", language);
-            const count = teams[key].filter((set) => set?.pid).length;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setActiveSide?.(key)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  side === key
-                    ? key === "a"
-                      ? "border-sky-500/60 bg-sky-500/20 text-sky-200"
-                      : "border-rose-500/60 bg-rose-500/20 text-rose-200"
-                    : "border-slate-700 bg-slate-900/50 text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                {label} <span className="ml-1 font-mono text-[10px] opacity-70">{count}/6</span>
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+          <span>{t("champ.saveTeamCurrent", language)}</span>
+          <span className="rounded-full border border-slate-700 bg-slate-900/60 px-2 py-0.5 font-mono text-[10px] text-slate-400">
+            {team.filter((set) => set?.pid).length}/6
+          </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
-            onClick={() => {
-              copyAToB();
-            }}
-            className="rounded-lg border border-slate-700 bg-slate-900/60 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-slate-500 hover:text-white"
-          >
-            {t("champ.copyAToB", language)}
-          </button>
-          <button
-            type="button"
-            onClick={swapTeams}
-            className="rounded-lg border border-slate-700 bg-slate-900/60 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:border-slate-500 hover:text-white"
-          >
-            {t("champ.swapTeams", language)}
-          </button>
-          <button
-            type="button"
-            onClick={() => clearTeam(side)}
+            onClick={clearTeam}
             disabled={team.every((set) => !set?.pid)}
             className="rounded-lg border border-slate-700 bg-slate-900/60 px-2.5 py-1.5 text-[11px] font-medium text-slate-400 hover:border-red-500/50 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -250,7 +202,7 @@ export default function ChampionsTeamBuilder({
         <section className="space-y-2.5 rounded-2xl border border-slate-700/80 bg-slate-800/40 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              {t("champ.showdownTitle", language)} · {teamLabel}
+              {t("champ.showdownTitle", language)} · {t("champ.saveTeamCurrent", language)}
             </h3>
             <button
               type="button"
@@ -264,7 +216,7 @@ export default function ChampionsTeamBuilder({
             <>
               <p className="text-[11px] leading-relaxed text-slate-400">
                 {t("champ.showdownImportHint", language)}{" "}
-                {t("champ.showdownReplaceHint", language).replaceAll("{team}", teamLabel)}
+                {t("champ.showdownReplaceHint", language)}
               </p>
               <textarea
                 value={showdown.text}
@@ -380,7 +332,7 @@ export default function ChampionsTeamBuilder({
       <div className="grid gap-3 xl:grid-cols-2">
         {team.map((set, index) => (
           <TeamSlot
-            key={`${side}-${index}`}
+            key={index}
             index={index}
             set={set}
             data={data}

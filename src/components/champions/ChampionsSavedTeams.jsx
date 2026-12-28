@@ -6,45 +6,18 @@ import {
   saveChampionsTeam,
   updateChampionsTeam,
 } from "../../lib/auth";
-import { localized } from "../../lib/champions";
 import { t } from "../../stores/translations";
-import { ChampionSprite, ChampSelect } from "./shared";
+import { ChampSelect, TeamPreview } from "./shared";
 
 // Saved Teams sub-tab (Community Teams):
-//   - Save the current Team A or Team B under a name as private or public.
-//   - "My saved teams": load any saved team into Team A/B, toggle its
+//   - Save the single working team under a name as private or public.
+//   - "My saved teams": load any saved team into the Team Builder, toggle its
 //     visibility, or delete it.
 //   - "Public community teams": browse teams published by all users and load
-//     them into Team A/B.
+//     them into the Team Builder.
 // Storage lives in Supabase `champions_teams` (migration 018); helpers are in
 // src/lib/auth.js. Guests can browse public teams and load them locally, but
 // need an account to save/publish/manage their own teams.
-
-function TeamPreview({ team, data, language }) {
-  const { pokemonById } = data;
-  const members = (Array.isArray(team) ? team : [])
-    .map((set) => (set?.pid ? { set, pokemon: pokemonById[set.pid] } : null))
-    .filter((entry) => entry?.pokemon);
-  if (members.length === 0) {
-    return <span className="text-[11px] text-slate-500">{t("champ.savedTeamEmpty", language)}</span>;
-  }
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {members.map(({ set, pokemon }, index) => (
-        <div
-          key={`${pokemon.id}-${index}`}
-          title={localized(pokemon.names, language)}
-          className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/50 px-1.5 py-1"
-        >
-          <ChampionSprite pokemon={pokemon} className="size-7" alt={localized(pokemon.names, language)} />
-          <span className="max-w-24 truncate text-[10px] font-medium text-slate-300">
-            {localized(pokemon.names, language)}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function VisibilityBadge({ isPublic, language }) {
   return (
@@ -64,12 +37,10 @@ export default function ChampionsSavedTeams({
   data,
   language,
   account,
-  teams,
-  activeSide = "a",
+  team,
   onLoadTeam,
   onRequireLogin,
 }) {
-  const [source, setSource] = useState(activeSide);
   const [name, setName] = useState("");
   const [visibility, setVisibility] = useState("private");
   const [myTeams, setMyTeams] = useState([]);
@@ -93,7 +64,7 @@ export default function ChampionsSavedTeams({
     refresh();
   }, [refresh]);
 
-  const sourceTeam = teams?.[source] || [];
+  const sourceTeam = team || [];
   const sourceCount = sourceTeam.filter((set) => set?.pid).length;
 
   const showNotice = (type, text) => setNotice({ type, text });
@@ -129,14 +100,9 @@ export default function ChampionsSavedTeams({
     await refresh();
   };
 
-  const handleLoad = (row, side) => {
-    onLoadTeam?.(side, Array.isArray(row.team) ? row.team : []);
-    showNotice(
-      "ok",
-      t("champ.saveTeamLoaded", language)
-        .replaceAll("{name}", row.name)
-        .replaceAll("{team}", t(side === "a" ? "champ.teamA" : "champ.teamB", language))
-    );
+  const handleLoad = (row) => {
+    onLoadTeam?.(Array.isArray(row.team) ? row.team : []);
+    showNotice("ok", t("champ.saveTeamLoaded", language).replaceAll("{name}", row.name));
   };
 
   const handleTogglePublic = async (row) => {
@@ -194,30 +160,7 @@ export default function ChampionsSavedTeams({
           </div>
         ) : (
           <>
-            <div className="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-end">
-              <div className="space-y-1">
-                <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                  {t("champ.saveTeamSource", language)}
-                </span>
-                <div className="flex gap-1 rounded-lg border border-slate-700 bg-slate-900/50 p-1">
-                  {["a", "b"].map((side) => (
-                    <button
-                      key={side}
-                      type="button"
-                      onClick={() => setSource(side)}
-                      className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                        source === side
-                          ? side === "a"
-                            ? "bg-sky-500/20 text-sky-200 ring-1 ring-sky-500/40"
-                            : "bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/40"
-                          : "text-slate-400 hover:text-slate-200"
-                      }`}
-                    >
-                      {t(side === "a" ? "champ.teamA" : "champ.teamB", language)}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
               <label className="space-y-1">
                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   {t("champ.saveTeamName", language)}
@@ -298,18 +241,10 @@ export default function ChampionsSavedTeams({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => handleLoad(row, "a")}
+                    onClick={() => handleLoad(row)}
                     className="rounded-md border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-sky-200 hover:bg-sky-500/20 disabled:opacity-40"
                   >
-                    {t("champ.saveTeamLoadToA", language)}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleLoad(row, "b")}
-                    className="rounded-md border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-rose-200 hover:bg-rose-500/20 disabled:opacity-40"
-                  >
-                    {t("champ.saveTeamLoadToB", language)}
+                    {t("champ.loadIntoBuilder", language)}
                   </button>
                   <button
                     type="button"
@@ -361,17 +296,10 @@ export default function ChampionsSavedTeams({
                   <div className="flex flex-wrap gap-1.5 text-[10px] font-medium">
                     <button
                       type="button"
-                      onClick={() => handleLoad(row, "a")}
+                      onClick={() => handleLoad(row)}
                       className="rounded-md border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-sky-200 hover:bg-sky-500/20"
                     >
-                      {t("champ.saveTeamLoadToA", language)}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleLoad(row, "b")}
-                      className="rounded-md border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-rose-200 hover:bg-rose-500/20"
-                    >
-                      {t("champ.saveTeamLoadToB", language)}
+                      {t("champ.loadIntoBuilder", language)}
                     </button>
                   </div>
                 </article>

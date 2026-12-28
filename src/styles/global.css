@@ -64,9 +64,9 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Pokémon Champions roster → detail view: morph the shared Pokémon sprite
-   (named via view-transition-name in ChampionsRoster.jsx) while the rest of
-   the view cross-fades. */
+/* Pokémon Champions roster/Meta → detail view: morph the shared Pokémon sprite
+   (named via view-transition-name in ChampionsRoster.jsx and
+   ChampionsMeta.jsx) while the rest of the view cross-fades. */
 ::view-transition-group(champ-detail-sprite) {
     animation-duration: 320ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);

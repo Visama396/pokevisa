@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import PokeTypeBadge from "../PokeTypeBadge";
 import { localized, typeEffectiveness } from "../../lib/champions";
+import { METAROLL_URL } from "../../lib/championsMeta";
 import { getTypeName, t } from "../../stores/translations";
 import {
   Select,
@@ -23,6 +24,33 @@ import { cn } from "@/lib/utils";
 //   ChampRadioCards    — card-styled radio group with labels + descriptions
 //   ChampCheckbox      — dark shadcn Checkbox for boolean toggles
 
+// Compact row of localized sprites/names for a saved or imported team.
+export function TeamPreview({ team, data, language }) {
+  const { pokemonById } = data;
+  const members = (Array.isArray(team) ? team : [])
+    .map((set) => (set?.pid ? { set, pokemon: pokemonById[set.pid] } : null))
+    .filter((entry) => entry?.pokemon);
+  if (members.length === 0) {
+    return <span className="text-[11px] text-slate-500">{t("champ.savedTeamEmpty", language)}</span>;
+  }
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {members.map(({ pokemon }, index) => (
+        <div
+          key={`${pokemon.id}-${index}`}
+          title={localized(pokemon.names, language)}
+          className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/50 px-1.5 py-1"
+        >
+          <ChampionSprite pokemon={pokemon} className="size-7" alt={localized(pokemon.names, language)} />
+          <span className="max-w-24 truncate text-[10px] font-medium text-slate-300">
+            {localized(pokemon.names, language)}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ChampionSprite({ pokemon, className = "size-20", alt, style }) {
   if (!pokemon?.sprite) return null;
   return (
@@ -34,6 +62,51 @@ export function ChampionSprite({ pokemon, className = "size-20", alt, style }) {
       style={style}
       className={`${className} object-contain select-none`}
     />
+  );
+}
+
+// MetaRoll attribution required whenever ranked-usage data is displayed.
+export function MetarollAttribution({ language, className = "" }) {
+  return (
+    <span className={className}>
+      {t("champ.usageDataFrom", language)}{" "}
+      <a
+        href={METAROLL_URL}
+        target="_blank"
+        rel="noreferrer noopener"
+        className="text-sky-400 underline decoration-sky-500/40 underline-offset-2 hover:text-sky-300"
+      >
+        MetaRoll (metaroll.app)
+      </a>
+    </span>
+  );
+}
+
+// Rank movement indicator shared by the Meta ladder table and the detail-view
+// usage panel. `previousRank` is yesterday's/previous snapshot rank.
+export function RankDelta({ rank, previousRank, language, className = "" }) {
+  if (previousRank == null) {
+    return (
+      <span className={`rounded-full bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-300 ${className}`}>
+        {t("champ.newEntry", language)}
+      </span>
+    );
+  }
+  const diff = previousRank - rank;
+  if (diff === 0) {
+    return <span className={`text-[11px] text-slate-500 ${className}`}>—</span>;
+  }
+  if (diff > 0) {
+    return (
+      <span className={`text-[11px] font-semibold text-emerald-300 ${className}`}>
+        ▲ {diff}
+      </span>
+    );
+  }
+  return (
+    <span className={`text-[11px] font-semibold text-red-300 ${className}`}>
+      ▼ {Math.abs(diff)}
+    </span>
   );
 }
 

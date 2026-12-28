@@ -7,12 +7,15 @@ import {
 } from "../../lib/champions";
 import { getStatLabel, getStatShortLabel, getTypeName, t } from "../../stores/translations";
 import { ChampionSprite, ChampSelect, TypeBadges, EffectBadge, MoveCategoryIcon, MoveFlagBadges } from "./shared";
+import ChampionUsage from "./ChampionUsage";
 
 // Champions roster browser + full-page detail view. Shows only Pokémon legal in
 // the selected Regulation (M-A..M-D) with localized names, Champions ability/move
-// descriptions, base stats, defensive profile and full learnset. Opening a card
-// replaces the roster grid with the detail view and morphs the sprite using the
-// View Transitions API (shared element named `champ-detail-sprite`).
+// descriptions, base stats, defensive profile, full learnset and a MetaRoll
+// ranked-usage panel. Opening a card replaces the roster grid with the detail
+// view and morphs the sprite using the View Transitions API (shared element
+// named `champ-detail-sprite`). `presetSelectedId` lets the Meta tab jump
+// straight to a Pokémon's detail view.
 
 const SPRITE_TRANSITION_NAME = "champ-detail-sprite";
 
@@ -43,19 +46,49 @@ function categoryAccent(category) {
   return "border-slate-600 bg-slate-800/70 text-slate-400";
 }
 
-export default function ChampionsRoster({ data, language, onAddToTeam, onCompare }) {
+export default function ChampionsRoster({
+  data,
+  language,
+  onAddToTeam,
+  onCompare,
+  presetSelectedId,
+  presetOrigin,
+  onPresetConsumed,
+  onBackToMeta,
+  onBackToMetaDone,
+}) {
   const { meta, pokemon, pokemonById, movesById, abilitiesById } = data;
   const [regulation, setRegulation] = useState(meta.latestRegulation);
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("dex");
   const [search, setSearch] = useState("");
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState(() =>
+    presetSelectedId && pokemonById[presetSelectedId] ? presetSelectedId : null
+  );
+  // Where the currently open detail view was launched from ("meta" when opened
+  // from the Meta ladder, null for the roster itself), so Back returns there.
+  const [detailOrigin, setDetailOrigin] = useState(() =>
+    presetSelectedId && pokemonById[presetSelectedId] ? presetOrigin || null : null
+  );
   // Id of the card whose sprite currently owns the shared view-transition name
   // during the open/close animation.
   const [transitionSpriteId, setTransitionSpriteId] = useState(null);
   const savedScrollRef = useRef(0);
 
   const selected = selectedId ? pokemonById[selectedId] : null;
+
+  // Jumping here from another tab (the Meta ladder) opens that Pokémon directly
+  // and clears the preset in the parent so a later Roster visit starts normal.
+  useEffect(() => {
+    if (!presetSelectedId) return;
+    if (pokemonById[presetSelectedId]) {
+      setSelectedId(presetSelectedId);
+      setDetailOrigin(presetOrigin || null);
+      savedScrollRef.current = 0;
+      window.scrollTo(0, 0);
+    }
+    onPresetConsumed?.();
+  }, [presetSelectedId, presetOrigin, pokemonById, onPresetConsumed]);
 
   // Build a search haystack once: all localized names, id, and ability/move
   // names in the current language and English.
@@ -103,6 +136,7 @@ export default function ChampionsRoster({ data, language, onAddToTeam, onCompare
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const openDetails = (id) => {
+    setDetailOrigin(null);
     savedScrollRef.current = window.scrollY;
     if (!supportsViewTransition()) {
       setSelectedId(id);
@@ -126,6 +160,22 @@ export default function ChampionsRoster({ data, language, onAddToTeam, onCompare
   const closeDetails = () => {
     const id = selectedId;
     if (!id) return;
+    // Opened from the Meta ladder: return to the Meta tab instead of the roster.
+    // Morph the detail sprite back into the Meta row's sprite when supported.
+    if (detailOrigin === "meta" && onBackToMeta) {
+      if (!supportsViewTransition()) {
+        setSelectedId(null);
+        setDetailOrigin(null);
+        onBackToMeta(null);
+        return;
+      }
+      const transition = document.startViewTransition(() => {
+        flushSync(() => onBackToMeta(id));
+      });
+      const clear = () => onBackToMetaDone?.();
+      transition.finished.then(clear, clear);
+      return;
+    }
     if (!supportsViewTransition()) {
       setSelectedId(null);
       window.scrollTo(0, savedScrollRef.current);
@@ -151,6 +201,11 @@ export default function ChampionsRoster({ data, language, onAddToTeam, onCompare
         data={data}
         language={language}
         currentRegulation={regulation}
+        backLabel={
+          detailOrigin === "meta"
+            ? t("champ.backToMeta", language)
+            : t("champ.backToRoster", language)
+        }
         onClose={closeDetails}
         onAddToTeam={() => onAddToTeam(selected.id)}
         onCompare={() => {
@@ -293,6 +348,7 @@ function PokemonDetailView({
   data,
   language,
   currentRegulation,
+  backLabel,
   onClose,
   onAddToTeam,
   onCompare,
@@ -377,7 +433,7 @@ function PokemonDetailView({
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5">
             <path d="M12 5l-7 5 7 5" />
           </svg>
-          {t("champ.backToRoster", language)}
+          {backLabel || t("champ.backToRoster", language)}
         </button>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -622,7 +678,7 @@ function PokemonDetailView({
             </section>
           </div>
 
-          {/* Right: stats + defenses */}
+          {/* Right: stats + defenses + ranked usage */}
           <div className="flex min-h-0 min-w-0 flex-col gap-3 lg:border-l lg:border-slate-800 lg:pl-6">
             {/* Base stats */}
             <section className="space-y-2">
@@ -685,6 +741,9 @@ function PokemonDetailView({
                 )}
               </div>
             </section>
+
+            {/* MetaRoll in-game ladder usage */}
+            <ChampionUsage pokemon={p} data={data} language={language} />
 
           </div>
         </div>

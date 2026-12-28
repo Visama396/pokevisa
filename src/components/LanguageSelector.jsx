@@ -1,55 +1,56 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
+import { Globe } from "lucide-react";
 import { getLanguage, setLanguage, subscribe, LANGUAGES } from "../stores/language";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+// Site-wide language picker. Uses the shadcn/Base UI Select so the dropdown is
+// portaled above sticky panels (e.g. the 1v1 Battle conditions bar) instead of
+// being clipped or covered by higher-z content on the page.
+const LANGUAGE_ITEMS = LANGUAGES.map(({ code, label }) => ({ value: code, label }));
 
 export default function LanguageSelector() {
-  const [open, setOpen] = useState(false);
   const [lang, setLang] = useState(getLanguage());
-  const ref = useRef(null);
 
   useEffect(() => subscribe(setLang), []);
 
-  useEffect(() => {
-    const handler = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
-  const current = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
-
   return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+    <Select
+      items={LANGUAGE_ITEMS}
+      value={lang}
+      onValueChange={(next) => {
+        if (!next) return;
+        setLanguage(next);
+        setLang(next);
+      }}
+    >
+      <SelectTrigger
+        size="sm"
+        aria-label="Language"
+        className="w-fit gap-1.5 rounded-lg border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-300 transition-colors hover:bg-slate-700 hover:text-white focus-visible:border-slate-500 focus-visible:ring-2 focus-visible:ring-slate-500/30 [&_svg]:text-slate-400"
       >
-        <svg className="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        {current.label}
-      </button>
-      {open && (
-        <ul className="absolute right-0 top-full z-20 mt-1 min-w-[140px] rounded-xl border border-slate-700 bg-slate-800 py-1 shadow-xl">
-          {LANGUAGES.map((l) => (
-            <li
-              key={l.code}
-              onClick={() => {
-                setLanguage(l.code);
-                setLang(l.code);
-                setOpen(false);
-              }}
-              className={`px-3 py-1.5 text-xs cursor-pointer transition-colors ${
-                l.code === lang
-                  ? "bg-slate-600 text-white"
-                  : "text-slate-300 hover:bg-slate-700"
-              }`}
-            >
-              {l.label}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+        <Globe className="size-3.5 shrink-0" aria-hidden="true" />
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent
+        align="end"
+        className="w-max min-w-(--anchor-width) border border-slate-700 bg-slate-900 text-slate-100 shadow-xl shadow-black/40 ring-0 [&_[data-slot=select-scroll-up-button]]:bg-slate-900 [&_[data-slot=select-scroll-down-button]]:bg-slate-900"
+      >
+        {LANGUAGE_ITEMS.map((item) => (
+          <SelectItem
+            key={item.value}
+            value={item.value}
+            className="focus:bg-slate-800 focus:text-slate-100 data-highlighted:bg-slate-800 data-highlighted:text-slate-100"
+          >
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

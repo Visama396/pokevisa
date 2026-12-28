@@ -193,7 +193,7 @@ sessions. When a phase is finished, mark it `[x]` here.
 - UI (`src/components/champions/*`): Roster browser with detail drawer and
   regulation/category/search/sort filters; Mechanics & Status guide (custom
   Champions paralysis/sleep/freeze odds + localized dataset field conditions,
-  core rules, full 18×18 type chart); 1v1 Calculator; Team Builder for Team A/B
+  core rules, full 18×18 type chart); 1v1 Calculator; single-team Team Builder
   (localStorage `pokevisa_champions_teams`); Team Compare with threat lists,
   matchup matrix and rule-based counterplay.
 - UI strings live in `src/stores/championsTranslations.js` (spread into
@@ -206,9 +206,38 @@ sessions. When a phase is finished, mark it `[x]` here.
   `AuthScreen`; saved teams live in `champions_teams` (migration `018`, one row
   per team with `name`, 6-slot `team` JSON, `is_public`; RLS allows public reads
   and owner-only private reads/writes). Community Teams sub-tab **Saved Teams**
-  (`ChampionsSavedTeams.jsx`) saves Team A/B as named private/public teams, lets
-  logged-in users load/toggle/delete their teams, and lists public community
-  teams loadable by anyone. CRUD helpers live in `src/lib/auth.js`.
+  (`ChampionsSavedTeams.jsx`) saves the single working team as a named
+  private/public team, lets logged-in users load/toggle/delete their teams, and
+  lists public community teams loadable by anyone. CRUD helpers live in
+  `src/lib/auth.js`.
+- Single-team workflow & Team Compare: the Team Builder edits one working team;
+  Team Compare picks any two teams from the user's saved teams and public
+  community teams (plus Showdown codes imported inside the tab) via two
+  selectors. With no available teams it shows a shadcn `Empty` state with a
+  Team Builder button and a Showdown import button. The old Team A/B switcher,
+  copy/swap, and Load into A/B controls were removed.
+- 1v1 Calculator controls: the Stats block is a `Collapsible` with a
+  horizontal `ButtonGroup` of SP stat cells (0SP reset, clickable value opens
+  the SP slider popover, and maxSP fill to 32 or remaining budget), plus a
+  second horizontal row of in-battle stat-boost steppers with - / + buttons
+  (Atk/Def/SpA/SpD/Spe, -6..+6 fed to `mods.stages` for damage and Speed;
+  no HP stage). A Clear button above the SP row resets that side's SP spread
+  and stat stages.
+  Battle conditions remains sticky while scrolling and is collapsible too
+  (starts collapsed on mobile), showing a compact summary when collapsed.
+- Ranked usage (MetaRoll): `src/lib/championsMeta.js` fetches MetaRoll's CORS-open
+  in-game ladder JSON (`ranking.json`, `megas.json`, `pokemon/{id}.json`; season
+  M-9 at time of writing) with module-level request caching and maps roster ids,
+  forms and megas to Showdown ids. `ChampionsMeta.jsx` is the **Meta** tab
+  (ladder table with rank movement, nature, Speed SP, search, and row click →
+  Roster detail); `ChampionUsage.jsx` adds a ranked-usage panel to the Roster
+  detail view (rank, most-used moves/items/abilities/natures, top SP spreads,
+  teammates and matchups). Moves/items/abilities/natures/teammates reuse the
+  roster's localized names. MetaRoll attribution is rendered via the shared
+  `MetarollAttribution` widget (required by its terms).
+- Roster detail is a full-page view (not a drawer) with a shared-sprite View
+  Transition (`champ-detail-sprite`) and a Back to Pokédex button; the detail
+  view keeps the `/champions` header/tabs visible.
 - Shared ability/move descriptions: the end of `scripts/build-champions.js`
   (`mergeChampionsTextIntoPokedex`) copies every Champions ability/move
   description (all 9 languages) into `public/abilities.json`
